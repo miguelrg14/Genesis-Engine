@@ -770,7 +770,10 @@ namespace engine::ui
             const auto place_field = [&] (float & place, float first, float last)
             {
                 ImGui::SetNextItemWidth (em () * 14.f);
-                return ImGui::SliderFloat ("Place", &place, first, std::max (first, last), "%.3f", ImGuiSliderFlags_AlwaysClamp);
+                const bool moved = ui::slide ("Place", place, first, std::max (first, last), "%.3f", ImGuiSliderFlags_AlwaysClamp);
+                ImGui::SameLine        ();
+                ImGui::TextUnformatted ("Place");
+                return moved;
             };
 
             bool edited = false;
@@ -778,7 +781,9 @@ namespace engine::ui
             if (state.opacity)
             {
                 ImGui::SetNextItemWidth (em () * 14.f);
-                edited |= ImGui::SliderFloat ("Opacity", &opacities[i].opacity, 0.f, 1.f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+                edited |= ui::slide ("Opacity", opacities[i].opacity, 0.f, 1.f, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+                ImGui::SameLine        ();
+                ImGui::TextUnformatted ("Opacity");
                 edited |= place_field (opacities[i].place, i > 0 ? opacities[i - 1].place : 0.f, i + 1 < opacities.size () ? opacities[i + 1].place : 1.f);
             }
             else

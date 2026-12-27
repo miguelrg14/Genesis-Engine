@@ -70,8 +70,8 @@ namespace engine
         if (stops)
         {
             ImGui::SameLine ();
-            ImGui::SetNextItemWidth (ui::em () * 8.f);
-            if (ImGui::SliderFloat ("##limit", &limit, 1.f, 100.f, "over %.1f ms", ImGuiSliderFlags_Logarithmic)) profiler.set_spike_limit (std::max (limit, 0.1f));
+            ImGui::SetNextItemWidth (ui::em () * 11.f);
+            if (ui::slide ("##limit", limit, 1.f, 100.f, "over %.1f ms", ImGuiSliderFlags_Logarithmic)) profiler.set_spike_limit (std::max (limit, 0.1f));
             if (ImGui::IsItemHovered ()) ImGui::SetTooltip ("The recording stops at the first frame that takes longer, to look at it.\nCtrl + click to write a number.");
         }
 

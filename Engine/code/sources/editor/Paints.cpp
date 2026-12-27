@@ -148,17 +148,9 @@ namespace engine
         }
     }
 
-    std::uint32_t Paints::ramp (const Theme & theme, float amount)
+    std::uint32_t Paints::ramp (const Theme & theme)
     {
-        std::string key = key_of (theme);
-
-        if (amount < 1.f)
-        {
-            append (key, theme.raised);
-            key += (theme.is_light () ? "L" : "D") + std::to_string (amount);
-        }
-
-        Picture & picture = ramps[key];
+        Picture & picture = ramps[key_of (theme)];
 
         picture.used = frame;
 
@@ -169,9 +161,7 @@ namespace engine
 
         for (int i = 0; i < ramp_width; ++i)
         {
-            glm::vec3 color = theme.along_gradient (float(i) / float(ramp_width - 1));
-
-            if (amount < 1.f) color = tone_over (theme, color, theme.raised, amount);
+            const glm::vec3 color = theme.along_gradient (float(i) / float(ramp_width - 1));
 
             for (int channel = 0; channel < 3; ++channel) pixels[std::size_t(i * 4 + channel)] = std::uint8_t(glm::clamp (color[channel], 0.f, 1.f) * 255.f + 0.5f);
 

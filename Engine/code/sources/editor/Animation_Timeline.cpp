@@ -186,7 +186,7 @@ namespace engine
 
         ImGui::SetNextItemWidth (-FLT_MIN);
 
-        if (ImGui::SliderFloat ("##phase", &phase, 0.f, 1.f, "%.2f"))
+        if (ui::slide ("##phase", phase, 0.f, 1.f))
         {
             playing = false;
             shown_player ().set_phase (index, phase);

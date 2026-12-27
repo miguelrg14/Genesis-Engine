@@ -167,18 +167,59 @@ TEST (a_theme_can_have_from_two_to_eight_stops)
     CHECK (thrown);
 }
 
-TEST (the_number_of_a_slider_can_be_read_in_every_theme)
+TEST (the_fill_of_a_slider_can_be_seen_in_every_theme)
 {
     for (const Theme & theme : get_themes ())
     {
-        CHECK (contrast_on_slider (theme) >= 4.5f);
+        const glm::vec3 card = glm::mix (theme.window, theme.raised, 0.42f);
 
-        for (int i = 0; i <= 64; ++i)
+        CHECK (compute_contrast (theme.accent, card) >= 3.f);
+
+        for (std::size_t i = 0; i < tint_count; ++i)
         {
-            const glm::vec3 fill = tone_over (theme, theme.along_gradient (float(i) / 64.f), theme.raised, fill_opacity);
-
-            CHECK (compute_contrast (theme.text, fill) >= 4.5f);
+            CHECK (compute_contrast (theme.tints[i], card) >= 3.f);
+            CHECK (compute_contrast (slider_end (theme, Tint(i)), card) >= 3.f);
         }
+    }
+}
+
+TEST (a_yellow_slider_goes_to_orange_and_not_to_olive)
+{
+    for (const Theme & theme : get_themes ())
+    {
+        const glm::vec3 end = slider_end (theme, Tint::yellow);
+
+        CHECK (end.g < end.r * 0.85f);
+    }
+}
+
+TEST (themes_do_not_look_alike)
+{
+    // As the eye sees it: mix_colors and this distance are both in OKLab.
+    const auto lab = [] (const glm::vec3 & color)
+    {
+        const auto linear = [] (float value) { return value <= 0.04045f ? value / 12.92f : std::pow ((value + 0.055f) / 1.055f, 2.4f); };
+
+        const float r = linear (color.r), g = linear (color.g), b = linear (color.b);
+        const float l = std::cbrt (0.4122214708f * r + 0.5363325363f * g + 0.0514459929f * b);
+        const float m = std::cbrt (0.2119034982f * r + 0.6806995451f * g + 0.1073969566f * b);
+        const float s = std::cbrt (0.0883024619f * r + 0.2817188376f * g + 0.6299787005f * b);
+
+        return glm::vec3(0.2104542553f * l + 0.7936177850f * m - 0.0040720468f * s,
+                         1.9779984951f * l - 2.4285922050f * m + 0.4505937099f * s,
+                         0.0259040371f * l + 0.7827717662f * m - 0.8086757660f * s);
+    };
+
+    const auto & themes = get_themes ();
+
+    for (std::size_t a = 0; a < themes.size (); ++a)
+    {
+        for (std::size_t b = a + 1; b < themes.size (); ++b) CHECK (glm::distance (lab (themes[a].accent), lab (themes[b].accent)) > 0.09f);
+
+        // Surfaces nearly neutral. Genesis is violet, which does not look dirty.
+        const glm::vec3 window = lab (themes[a].window);
+
+        if (themes[a].name != "Genesis") CHECK (std::hypot (window.y, window.z) <= 0.035f);
     }
 }
 

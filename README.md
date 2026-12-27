@@ -1,6 +1,6 @@
 # Genesis Engine
 
-[![Build](https://github.com/miguelrg14/ECS_Engine/actions/workflows/build.yml/badge.svg)](https://github.com/miguelrg14/ECS_Engine/actions/workflows/build.yml)
+[![Build](https://github.com/miguelrg14/Genesis-Engine/actions/workflows/build.yml/badge.svg)](https://github.com/miguelrg14/Genesis-Engine/actions/workflows/build.yml)
 
 A small game engine written from scratch in **C++20 and OpenGL 3.3 (Core Profile)**, built around a data-oriented **Entity Component System**, with physically based rendering, skeletal animation, a level editor, a playable demo and unit tests.
 
@@ -10,7 +10,7 @@ A small game engine written from scratch in **C++20 and OpenGL 3.3 (Core Profile
 
 It revisits the final assignment of the *Graphics Engines and Plugins* course (Game Design & Development degree): a task kernel, an entity/component subsystem and a messaging subsystem, split into an `Engine` static library and a `Game` executable. This version replaces the object-oriented entity model of the original assignment with a real ECS, and draws with my own renderer from [VS_3D-Renderer](https://github.com/miguelrg14/VS_3D-Renderer).
 
-**[Download the latest build](https://github.com/miguelrg14/ECS_Engine/releases/latest)** (Windows x64, unzip and run the program).
+**[Download the latest build](https://github.com/miguelrg14/Genesis-Engine/releases/latest)** (Windows x64, unzip and run the program).
 
 ---
 
@@ -41,7 +41,7 @@ It revisits the final assignment of the *Graphics Engines and Plugins* course (G
 | **Profiler** | What each thread and the graphics card did in each of the last 300 frames, with a pause at the first slow one. Traces open in Perfetto. |
 | **Console** | Log and commands with completion: open scenes, spawn prefabs, read and change any field of an entity. The game adds its own. |
 | **Asset browser** | Thumbnails of models, materials and textures, dragged to the scene or to a field; a material is edited with a double click and deleted after choosing what takes its place. Materials, which live in one file, are shown in their own folder. Folders with a menu on the right button to create, add, copy, move and delete, favourites, sorting, back and forward, and files dropped from Windows. What is moved or renamed is changed in everything that uses it; what is deleted goes to the recycle bin. |
-| **Tests and CI** | 483 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
+| **Tests and CI** | 485 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The editor: a bar of liquid paint in many colours, the hierarchy at the left, the arena in the middle with the handles of the selected object, the inspector at the right with a coloured card for each component, and the materials as spheres at the bottom" width="900">
@@ -230,7 +230,7 @@ Full write-up of each part in **[docs/architecture.md](docs/architecture.md)**.
 **Requirements:** Windows 10/11 x64, Visual Studio 2026 with *Desktop development with C++* (toolset v145), a GPU with OpenGL 3.3.
 
 ```text
-1. git clone https://github.com/miguelrg14/ECS_Engine.git
+1. git clone https://github.com/miguelrg14/Genesis-Engine.git
 2. Open Genesis_Engine.sln
 3. Select x64 and Debug or Release
 4. Press F5

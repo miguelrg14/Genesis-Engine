@@ -1185,11 +1185,21 @@ namespace engine
 
         ImGui::Separator ();
 
-        float percent = preferences.scale * 100.f;
+        // Kept while it is held: in the frame of the release it has to still say where it was left.
+        ImGuiStorage & storage = *ImGui::GetStateStorage ();
+        const ImGuiID  kept    = ImGui::GetID ("size kept");
 
-        ImGui::SetNextItemWidth (em * 9.f);
-        ImGui::SliderFloat      ("Size", &percent, 70.f, 200.f, "%.0f %%", ImGuiSliderFlags_AlwaysClamp);
+        float percent = storage.GetFloat (kept, preferences.scale * 100.f);
+
+        ImGui::SetNextItemWidth (em * 11.f);
+        ui::slide               ("Size", percent, 70.f, 200.f, "%.0f %%", ImGuiSliderFlags_AlwaysClamp);
         if (ImGui::IsItemDeactivatedAfterEdit ()) set_scale (percent / 100.f);          // not while it moves: the bar would run away from the mouse
+
+        if (ImGui::IsItemActive ()) storage.SetFloat (kept, percent);
+        else                        storage.SetFloat (kept, preferences.scale * 100.f);
+
+        ImGui::SameLine        ();
+        ImGui::TextUnformatted ("Size");
     }
 
     void Workspace::play_full ()

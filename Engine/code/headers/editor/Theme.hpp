@@ -22,7 +22,6 @@ namespace engine
 
     constexpr std::size_t most_stops    = 8;                // of a gradient
     constexpr float       glass_opacity = 0.68f;            // of `deep`, under the text that is over the paint
-    constexpr float       fill_opacity  = 0.28f;            // of the gradient, under the number of a slider
 
     /// The pill under the name of an object that is over the scene: dark in every theme.
     const glm::vec3       scene_label_color   = { 0.047f, 0.039f, 0.094f };
@@ -78,6 +77,9 @@ namespace engine
     /// dim yellow and a dim green make olive.
     Tint fading_into (Tint tint);
 
+    /// The colour at the end of the fill of a slider of that tint. Yellow goes to orange, not to olive.
+    glm::vec3 slider_end (const Theme & theme, Tint tint);
+
     /// The colour into which a tint melts in buttons and tabs. The same tint if the text would be lost there.
     glm::vec3 melted (const Theme & theme, Tint tint);
 
@@ -86,9 +88,6 @@ namespace engine
 
     /// The worst contrast of the text over the glass, whatever the paint has behind.
     float contrast_on_glass (const Theme & theme);
-
-    /// The same for the number of a slider.
-    float contrast_on_slider (const Theme & theme);
 
     // ---- Themes of the user
 

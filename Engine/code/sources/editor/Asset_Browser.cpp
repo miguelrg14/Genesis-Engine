@@ -590,7 +590,7 @@ namespace engine
 
         ImGui::SameLine ();
         ImGui::SetNextItemWidth (slider);
-        ImGui::SliderFloat ("##size", &cell, 3.6f, 12.f, "", ImGuiSliderFlags_NoInput);
+        ui::slide ("##size", cell, 3.6f, 12.f, "", ImGuiSliderFlags_NoInput);
         if (ImGui::IsItemHovered ()) ImGui::SetTooltip ("Size of the images");
 
         ImGui::SameLine ();

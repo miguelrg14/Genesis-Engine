@@ -45,9 +45,8 @@ namespace engine
         /// Deletes what has not been used for a while.
         void begin_frame ();
 
-        /// 256 x 1, the left end of the gradient first. With less than 1, that much of it over the
-        /// buttons of the theme, as under the number of a slider.
-        std::uint32_t ramp (const Theme & theme, float amount = 1.f);
+        /// 256 x 1, the left end of the gradient first.
+        std::uint32_t ramp (const Theme & theme);
 
         /// Of that exact size in pixels, with the first row at the bottom; 0 if it has no size. The
         /// same picture is drawn again when `time` changes.

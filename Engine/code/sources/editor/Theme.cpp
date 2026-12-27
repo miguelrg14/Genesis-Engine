@@ -249,25 +249,25 @@ namespace engine
               { hex (0x3A2BD6), hex (0x7A2BE8), hex (0xC42BC4), hex (0xF0307F), hex (0xFF6A4D), hex (0xFFA83D) },
               { hex (0xFE677E), hex (0xFE9C53), hex (0xFAD03E), hex (0x56DC85), hex (0x16D9D4), hex (0x67AAFF), hex (0xB18BFF), hex (0xFC76CD) } },
 
-            { "Lagoon", hex (0x001620), hex (0x002631), hex (0x004352), hex (0xECFAFD), hex (0x8FBBC7), hex (0x2AD9C7),
-              { hex (0x1B3FC4), hex (0x0A74E0), hex (0x00A8D8), hex (0x00C2B2), hex (0x3FD98A), hex (0xB4EC5E) },
-              { hex (0xFA7C77), hex (0xFBA95B), hex (0xEEDD6C), hex (0x82E27D), hex (0x3ADCCD), hex (0x4EB6F3), hex (0xA09CF3), hex (0xF688BB) } },
+            { "Lagoon", hex (0x030E14), hex (0x081B24), hex (0x153542), hex (0xECF8FA), hex (0x96B7C3), hex (0x25E0CF),
+              { hex (0x0A3FB0), hex (0x0A78EA), hex (0x00B2E8), hex (0x0FD8C6), hex (0x7FEFB4), hex (0xFFD98A), hex (0xFF9E7D) },
+              { hex (0xFE6B68), hex (0xFE9A42), hex (0xFDD343), hex (0x59DC7F), hex (0x1FE1D2), hex (0x48ADFE), hex (0x9F91FD), hex (0xFF7CBF) } },
 
-            { "Aurora", hex (0x070A22), hex (0x0B1933), hex (0x02403D), hex (0xE8F9F8), hex (0x82B8C6), hex (0x34E4B1),
-              { hex (0x5B2BC4), hex (0x2F4FD6), hex (0x0A93DE), hex (0x06C4C8), hex (0x2FE39A), hex (0xA6F57A) },
-              { hex (0xF5688A), hex (0xF9A275), hex (0xE9E882), hex (0x45DD8E), hex (0x47DEEE), hex (0x689CFE), hex (0xBC88F4), hex (0xF08CDB) } },
+            { "Aurora", hex (0x020607), hex (0x061212), hex (0x132B2A), hex (0xF1F9F5), hex (0x9BB5AD), hex (0x46F29B),
+              { hex (0xC6FF6E), hex (0x3BF59A), hex (0x06C9B4), hex (0x1C7FE0), hex (0x5A45EE), hex (0xA83BF0), hex (0xF24FC4) },
+              { hex (0xFF5C87), hex (0xFF985B), hex (0xF5DB2B), hex (0x39EF84), hex (0x2AE1EA), hex (0x679CFF), hex (0xB77BFE), hex (0xF569DC) } },
 
-            { "Ember", hex (0x1E0611), hex (0x310F1C), hex (0x561E2E), hex (0xFEF0EC), hex (0xD3A5A7), hex (0xFF8559),
-              { hex (0x7A1470), hex (0xB80F5F), hex (0xE8243F), hex (0xFA5A22), hex (0xFF9430), hex (0xFFD04A) },
-              { hex (0xFF5352), hex (0xFE9045), hex (0xFFCD56), hex (0x97CE67), hex (0x61D4CA), hex (0x79A8F6), hex (0xCA7EE1), hex (0xFF7BB1) } },
+            { "Ember", hex (0x110909), hex (0x221516), hex (0x442B2C), hex (0xFCF4F0), hex (0xC8ABA7), hex (0xFF8A3C),
+              { hex (0x5B1038), hex (0xB0123C), hex (0xF0302A), hex (0xFF6A1E), hex (0xFFA526), hex (0xFFE07A) },
+              { hex (0xFE4C4C), hex (0xFE9045), hex (0xFFCE59), hex (0x6FD675), hex (0x4DD2CB), hex (0x61A6F8), hex (0xBF7FEC), hex (0xFF70AF) } },
 
-            { "Jungle", hex (0x02150A), hex (0x0A2514), hex (0x1D4324), hex (0xEFFBED), hex (0x9FC09F), hex (0x86E15C),
-              { hex (0x00606B), hex (0x00875A), hex (0x2FAE3F), hex (0x86CC36), hex (0xD6DD3E), hex (0xFFC23A) },
-              { hex (0xFA6349), hex (0xFA9B1D), hex (0xFBDA37), hex (0x76DA4E), hex (0x5AD3B2), hex (0x57BAEA), hex (0xB392E3), hex (0xFA82A6) } },
+            { "Jungle", hex (0x0A140E), hex (0x15251B), hex (0x284130), hex (0xF5F8EE), hex (0xA8BEAA), hex (0xC4E63F),
+              { hex (0x00595A), hex (0x008F57), hex (0x4DB935), hex (0xB4DC2C), hex (0xFFD836), hex (0xFF9A4A), hex (0xFF5F7E) },
+              { hex (0xFD5F52), hex (0xFF9D36), hex (0xFBDA1B), hex (0x5EDE5B), hex (0x43D9BE), hex (0x4BB3F5), hex (0xB38AF5), hex (0xFE78B0) } },
 
-            { "Candy", hex (0xF0D6EE), hex (0xFEF8FC), hex (0xF5DEF5), hex (0x361A4C), hex (0x795A8C), hex (0xCA2D8E),
-              { hex (0x7CC8FC), hex (0x93A0FF), hex (0xCB8CF7), hex (0xFF8ACF), hex (0xFF9E9E), hex (0xFEC675) },
-              { hex (0xD01840), hex (0xB45002), hex (0xB27600), hex (0x067E3F), hex (0x067B80), hex (0x2D66D8), hex (0x7C42D3), hex (0xC41C83) } },
+            { "Candy", hex (0xFADFE4), hex (0xFEFAF9), hex (0xFCE8EC), hex (0x3E132A), hex (0x825269), hex (0x8636D9),
+              { hex (0xFF86BE), hex (0xFFA9A0), hex (0xFFDC86), hex (0xA6EBBE), hex (0x8CD6FA), hex (0xC0A4FF) },
+              { hex (0xD61935), hex (0xB95100), hex (0xB47802), hex (0x028146), hex (0x007D80), hex (0x006BD0), hex (0x8738D4), hex (0xCC1888) } },
 
             { "Studio", hex (0x0E0F17), hex (0x1A1D27), hex (0x303649), hex (0xF1F3F8), hex (0xA5ACBF), hex (0x58BAF5),
               { hex (0x3B3A63), hex (0x415D9F), hex (0x3F8FD0), hex (0x49C1EA) },
@@ -341,6 +341,8 @@ namespace engine
 
     Tint fading_into (Tint tint) { return tint == Tint::yellow ? Tint::red : next_tint (tint); }
 
+    glm::vec3 slider_end (const Theme & theme, Tint tint) { return mix_colors (theme.get (tint), theme.get (fading_into (tint)), 0.55f); }
+
     glm::vec3 melted (const Theme & theme, Tint tint)
     {
         const glm::vec3 & from  = theme.get (tint);
@@ -389,20 +391,6 @@ namespace engine
                     worst = std::min (worst, compute_contrast (theme.text, glass));
                 }
             }
-        }
-
-        return worst;
-    }
-
-    float contrast_on_slider (const Theme & theme)
-    {
-        float worst = 21.f;
-
-        for (int i = 0; i <= 16; ++i)
-        {
-            const glm::vec3 fill = tone_over (theme, theme.along_gradient (float(i) / 16.f), theme.raised, fill_opacity);
-
-            worst = std::min (worst, compute_contrast (theme.text, fill));
         }
 
         return worst;
@@ -519,7 +507,6 @@ namespace engine
         }
 
         need (contrast_on_glass  (theme), 4.5f, "The menus are hard to read over the paint");
-        need (contrast_on_slider (theme), 4.5f, "The numbers are hard to read over the sliders");
 
         // Not a contrast: how far the two most alike are.
         if (const float closest = closest_tints (theme); closest <= 0.1f) problems.push_back ({ "Two of the tints are almost the same colour", closest, 0.1f });
@@ -590,9 +577,9 @@ namespace engine
             move_until (tint, end, [&] { return compute_contrast (tint, theme.window) >= 3.f && contrast_over (tint) >= 4.5f; });
         }
 
-        // Over the paint and the sliders the text is read when what is under it goes away from it.
+        // Over the paint the text is read when what is under it goes away from it.
 
-        for (int step = 0; step < 50 && (contrast_on_glass (theme) < 4.5f || contrast_on_slider (theme) < 4.5f); ++step)
+        for (int step = 0; step < 50 && contrast_on_glass (theme) < 4.5f; ++step)
         {
             move_towards (theme.deep,   far);
             move_towards (theme.raised, far);

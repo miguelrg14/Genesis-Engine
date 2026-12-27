@@ -23,6 +23,7 @@
 #include <cstring>
 #include <filesystem>
 #include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -38,6 +39,8 @@ namespace engine::ui
         Paints * painter   = nullptr;
 
         Style_Options current_options;
+
+        std::optional< Tint > card_tint;                 // of the card being filled, for its sliders
 
         /// Inside a function: the themes may not be built yet when the variables of this file are.
         Theme & current_theme ()
@@ -994,60 +997,158 @@ namespace engine::ui
     bool slider (const char * label, float & value, float low, float high, const char * format)
     {
         property (label);
+        return slide (label, value, low, high, format);
+    }
 
-        // The part under the value is filled with the gradient of the theme.
+    bool slide (const char * id, float & value, float low, float high, const char * format, ImGuiSliderFlags flags)
+    {
+        ImGuiWindow * const window = ImGui::GetCurrentWindow ();
 
-        const ImVec2 corner = ImGui::GetCursorScreenPos ();
-        const float  width  = ImGui::CalcItemWidth (), height = ImGui::GetFrameHeight ();
-        const float  place  = std::clamp ((value - low) / (high - low), 0.f, 1.f);
-        const float  round  = ImGui::GetStyle ().FrameRounding;
+        if (window->SkipItems) return false;
 
-        ImDrawList & list = *ImGui::GetWindowDrawList ();
+        ImGuiContext & g = *ImGui::GetCurrentContext ();
 
-        list.AddRectFilled (corner, { corner.x + width, corner.y + height }, color (theme ().raised), round);
+        const Theme &   look     = theme ();
+        const glm::vec3 own      = card_tint ? look.get (*card_tint) : look.accent;
+        const glm::vec3 end      = card_tint ? slider_end (look, *card_tint) : look.accent;
+        const float     unit     = em ();
+        const float     width    = ImGui::CalcItemWidth (), height = ImGui::GetFrameHeight ();
+        const bool      numbered = format[0] != '\0';
+        const bool      disabled = (g.CurrentItemFlags & ImGuiItemFlags_Disabled) != 0;
 
-        // The gradient is over the whole track, cut at the value: soft, so that the number is read, and
-        // solid in a line at the bottom.
-        if (place > 0.f && painter)
+        // Through the style: disabled widgets and the fade of the cards apply.
+        const auto paint = [] (const glm::vec3 & value_of, float opacity = 1.f) { return ImGui::GetColorU32 (color4 (value_of, opacity)); };
+
+        // From the ends of the range, never from the value: the track keeps its size while dragging.
+        float number = 0.f;
+
+        if (numbered)
         {
-            const ImVec2 to (corner.x + width, corner.y + height);
+            number = unit * 3.9f;
 
-            list.PushClipRect (corner, { corner.x + width * place, to.y }, true);
-            draw_strip        (list, corner, to, painter->ramp (theme (), fill_opacity), 1.f, round, 0);
-            list.PopClipRect  ();
-
-            list.PushClipRect (corner.x < to.x ? ImVec2(corner.x, to.y - std::round (px (4.f))) : corner, { corner.x + width * place, to.y }, true);
-            draw_strip        (list, corner, to, painter->ramp (theme ()), 1.f, round, 0);
-            list.PopClipRect  ();
+            for (const float each : { low, high })
+            {
+                char text[64];
+                std::snprintf (text, sizeof(text), format, double(each));
+                number = std::max (number, ImGui::CalcTextSize (text).x + unit * 0.6f);
+            }
         }
 
-        // The mark of the value. Where the number is, in the middle, only its two ends: it would read "5|00".
-        const float line = corner.x + std::clamp (width * place, 2.f, width - 2.f);
+        const bool alone   = numbered && width < unit * 7.f;
+        bool       changed = false, typed = false, dragged = false;
 
-        char number[64];
-        std::snprintf (number, sizeof(number), format, double(value));
+        ImGui::PushID     (id);
+        ImGui::BeginGroup ();                   // IsItemActive, IsItemDeactivatedAfterEdit and tooltips are of both parts
 
-        const ImU32 mark = color (theme ().text, 0.9f);
-
-        if (std::abs (line - (corner.x + width * 0.5f)) < ImGui::CalcTextSize (number).x * 0.5f + px (3.f))
+        if (!alone)
         {
-            const float end = ImGui::GetStyle ().FramePadding.y + px (1.f);
+            const float   gap    = unit * 0.45f;
+            const float   length = std::max (numbered ? width - number - gap : width, 1.f);
+            const ImVec2  at     = window->DC.CursorPos;
+            const ImRect  box (at, { at.x + length, at.y + height });
+            const ImGuiID track  = window->GetID ("##value");
 
-            list.AddLine ({ line, corner.y + px (1.f) },          { line, corner.y + end },                mark, px (2.f));
-            list.AddLine ({ line, corner.y + height - end },      { line, corner.y + height - px (1.f) },  mark, px (2.f));
+            ImGui::ItemSize (box, ImGui::GetStyle ().FramePadding.y);
+
+            // No stop of Tab of its own when there is a number beside it, which has one.
+            if (ImGui::ItemAdd (box, track, &box, numbered ? ImGuiItemFlags_NoTabStop : 0))
+            {
+                // As SliderFloat does it, by hand to draw it and to type in the number beside it.
+                const bool hovered = ImGui::ItemHoverable (box, track, g.LastItemData.ItemFlags);
+                const bool clicked = hovered && ImGui::IsMouseClicked (0, ImGuiInputFlags_None, track);
+
+                typed = numbered && !(flags & ImGuiSliderFlags_NoInput) &&
+                        ((clicked && (g.IO.KeyCtrl || g.IO.MouseClickedCount[0] == 2)) ||
+                         (g.NavActivateId == track && (g.NavActivateFlags & ImGuiActivateFlags_PreferInput)));
+
+                if (typed) ImGui::FocusWindow (window);
+                else if (clicked || g.NavActivateId == track)
+                {
+                    if (clicked) ImGui::SetKeyOwner (ImGuiKey_MouseLeft, track);
+
+                    std::memcpy (&g.ActiveIdValueOnActivation, &value, sizeof(value));      // for Escape
+
+                    ImGui::SetActiveID (track, window);
+                    ImGui::SetFocusID  (track, window);
+                    ImGui::FocusWindow (window);
+
+                    g.ActiveIdUsingNavDirMask |= (1 << ImGuiDir_Left) | (1 << ImGuiDir_Right);
+                }
+
+                ImGui::RenderNavCursor (box, track);
+
+                // The grab of ImGui is as wide as the handle: the handle is always under the mouse.
+                ImRect grab;
+
+                ImGui::PushStyleVar (ImGuiStyleVar_GrabMinSize, unit * 0.8f);
+
+                if (ImGui::SliderBehavior (box, track, ImGuiDataType_Float, &value, &low, &high, format, flags, &grab))
+                {
+                    ImGui::MarkItemEdited (track);
+                    changed = true;
+                }
+
+                ImGui::PopStyleVar ();
+
+                dragged = g.ActiveId == track;
+
+                const bool   lifted = dragged || hovered;
+                const float  halo   = animate (ImHashStr ("halo", 0, track), dragged ? 0.8f : hovered ? 0.7f : 0.f);
+                const float  radius = unit * (0.4f + 0.05f * animate (ImHashStr ("lift", 0, track), lifted ? 1.f : 0.f));
+                const ImVec2 center (grab.GetCenter ().x, box.GetCenter ().y);
+                const float  thick  = unit * 0.3f, top = center.y - thick * 0.5f;
+
+                ImDrawList & list = *window->DrawList;
+
+                list.AddRectFilled ({ box.Min.x, top }, { box.Max.x, top + thick }, paint (blend (look.raised, look.text, 0.12f)), thick * 0.5f);
+
+                if (center.x - box.Min.x >= thick)
+                {
+                    const glm::vec3 first = disabled ? look.dim : own, last = disabled ? look.dim : end;
+                    const int       start = list.VtxBuffer.Size;
+
+                    list.AddRectFilled ({ box.Min.x, top }, { center.x, top + thick }, paint (first), thick * 0.5f);
+                    ImGui::ShadeVertsLinearColorGradientKeepAlpha (&list, start, list.VtxBuffer.Size, { box.Min.x, top }, { center.x, top }, color (first), color (last));
+                }
+
+                if (halo > 0.f) list.AddCircleFilled (center, unit * halo, paint (own, dragged ? 0.34f : 0.2f));
+
+                list.AddCircleFilled (center, radius,       paint (disabled ? look.dim : end));
+                list.AddCircleFilled (center, unit * 0.25f, paint (glm::vec3(1.f)));
+            }
+
+            if (numbered) ImGui::SameLine (0.f, gap);
         }
-        else list.AddLine ({ line, corner.y + px (3.f) }, { line, corner.y + height - px (3.f) }, mark, px (2.f));
 
-        for (const ImGuiCol place_of_color : { ImGuiCol_FrameBg, ImGuiCol_FrameBgHovered, ImGuiCol_FrameBgActive, ImGuiCol_SliderGrab, ImGuiCol_SliderGrabActive })
+        if (numbered)
         {
-            ImGui::PushStyleColor (place_of_color, IM_COL32(0, 0, 0, 0));
+            if (typed) ImGui::SetKeyboardFocusHere ();
+
+            const ImGuiID field = window->GetID ("##number");
+
+            ImGui::SetNextItemWidth (alone ? width : number);
+            changed |= ImGui::DragFloat ("##number", &value, (high - low) * 0.002f, low, high, format, flags);
+
+            const ImVec2 from  = ImGui::GetItemRectMin (), to = ImGui::GetItemRectMax ();
+            const float  round = ImGui::GetStyle ().FrameRounding;
+
+            if (dragged || (g.ActiveId == field && !ImGui::TempInputIsActive (field)))
+            {
+                window->DrawList->AddRect (from, to, paint (own), round, px (1.5f));
+            }
+
+            // Too narrow for a track: a line under the number says how much of the range it is.
+            if (alone && high > low)
+            {
+                const float place = std::clamp ((value - low) / (high - low), 0.f, 1.f);
+                const float left  = from.x + round, length = std::max (to.x - from.x - round * 2.f, 0.f);
+
+                if (place > 0.f) window->DrawList->AddRectFilled ({ left, to.y - px (3.f) }, { left + length * place, to.y }, paint (disabled ? look.dim : own));
+            }
         }
 
-        ImGui::PushID (label);
-        const bool changed = ImGui::SliderFloat ("##value", &value, low, high, format);
-        ImGui::PopID ();
-
-        ImGui::PopStyleColor (5);
+        ImGui::EndGroup ();
+        ImGui::PopID    ();
 
         return changed;
     }
@@ -1224,6 +1325,8 @@ namespace engine::ui
         const glm::vec3 & own  = theme ().get (tint);
         const ImGuiID     id   = ImGui::GetID (label);
 
+        card_tint = tint;
+
         bool & open = *ImGui::GetStateStorage ()->GetBoolRef (id, true);
 
         const float height = em () * 1.9f, round = ImGui::GetStyle ().ChildRounding;
@@ -1321,6 +1424,8 @@ namespace engine::ui
 
     void end_card ()
     {
+        card_tint.reset ();
+
         ImGui::PopID       ();
         ImGui::PopStyleVar ();                                          // of the fade
 

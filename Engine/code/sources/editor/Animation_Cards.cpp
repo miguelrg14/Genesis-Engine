@@ -239,7 +239,7 @@ namespace engine
 
                     ui::property ("Offset", 6.f);
                     ImGui::SetNextItemWidth (-FLT_MIN);
-                    if (ImGui::SliderFloat ("##offset", &place.offset, 0.f, 1.f, "%.2f")) changed ();
+                    if (ui::slide ("##offset", place.offset, 0.f, 1.f)) changed ();
                     ImGui::SetItemTooltip ("The part of the clip where the state begins, so that the feet go in step");
                 }
 
@@ -493,7 +493,7 @@ namespace engine
 
             ui::property ("Weight", 6.f);
             ImGui::SetNextItemWidth (-FLT_MIN);
-            if (ImGui::SliderFloat ("##weight", &current->weight, 0.f, 1.f, "%.2f")) changed ();
+            if (ui::slide ("##weight", current->weight, 0.f, 1.f)) changed ();
 
             ui::property ("Weight times", 7.f);
             ImGui::SetNextItemWidth (-FLT_MIN);

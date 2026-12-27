@@ -190,6 +190,10 @@ namespace engine::ui
     bool edit        (const char * label, std::string & value);
     bool edit_color  (const char * label, glm::vec3 & value);
 
+    /// The same as slider without a label, with the width of the next item: a track with a round handle in
+    /// the tint of the card, and the number apart. An empty format leaves only the track.
+    bool slide       (const char * id, float & value, float low, float high, const char * format = "%.2f", ImGuiSliderFlags flags = 0);
+
     /// The same without a label, over the whole width if there is none.
     bool edit_text   (const char * id, std::string & value, const char * placeholder = "", float width = 0.f);
 
