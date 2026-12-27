@@ -86,6 +86,7 @@ namespace engine
 
             ui::toggle ("Maximized", project.maximized);
             ui::toggle ("Vsync",     project.vsync);
+            ui::toggle ("The game takes the mouse", project.captures_mouse);
         }
         ui::end_card ();
     }

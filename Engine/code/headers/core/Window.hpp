@@ -65,6 +65,8 @@ namespace engine
         void set_vsync (bool enabled);
 
         /// Hides the cursor and reports only relative motion (for mouse-look).
+        /// Input_System calls it in every change of Input::takes_mouse, so a game asks Input instead:
+        /// a direct call is overridden.
         void set_mouse_captured (bool captured);
         bool is_mouse_captured  () const;
 

@@ -1091,7 +1091,7 @@
           "visible": true
         },
         "Ui_Text": {
-          "text": "WASD  move     Space  jump     Shift  run     Right mouse  look around     R  restart",
+          "text": "WASD  move     Space  jump     Shift  run     Mouse  look around     R  restart",
           "size": 25.0,
           "color": [1.0,1.0,1.0],
           "alignment": [0.5,0.5],

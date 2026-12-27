@@ -37,7 +37,7 @@ namespace engine
     /// Gives and takes Editor_Hidden and Editor_Locked. With `editing` false, takes all of them.
     void mark_folders (Registry & registry, bool editing);
 
-    enum class Object_Kind { light, camera, physics, ui, count };          // not "interface": it is a macro of Windows
+    enum class Object_Kind { light, camera, physics, ui, sound, script, particles, animation, count };          // not "interface": it is a macro of Windows
 
     bool is_of_kind (const Registry & registry, Entity entity, Object_Kind kind);
 

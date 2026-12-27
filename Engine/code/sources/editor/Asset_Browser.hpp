@@ -3,12 +3,15 @@
 
 #pragma once
 
+#include "Material_Preview.hpp"
+#include "audio/Mixer.hpp"
 #include "editor/Asset_Files.hpp"
 #include "editor/Asset_List.hpp"
 #include "editor/Editor.hpp"
 #include "editor/Workspace.hpp"
 
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -115,6 +118,11 @@ namespace engine
         std::vector< std::string > users;                   // of the one in the inspector
         std::string                users_of;
 
+        Mixer::Voice_Id heard       = 0;                    // the sound that is being listened to
+        const Sound   * heard_sound = nullptr;
+
+        std::unique_ptr< Material_Preview > material_preview;       // made the first time it is seen
+
     public:
 
         Asset_Browser (Editor_Services & given_services, Workspace & given_workspace, Thumbnails & given_thumbnails)
@@ -134,6 +142,9 @@ namespace engine
 
         /// The selected one, for the inspector.
         void draw_details ();
+
+        /// The button that listens to a sound while editing, or that stops it. One at a time.
+        void draw_listen_button (const std::shared_ptr< Sound > & sound, const char * label, Tint tint);
 
         /// What a double click does: open, play or place.
         void activate (const Asset & asset);
@@ -182,6 +193,8 @@ namespace engine
         bool is_chosen  (const Item & item) const;
         bool can_change () const;                           // nothing is moved or deleted while playing
         std::string get_root () const;
+
+        void listen (const std::shared_ptr< Sound > & sound);       // from its start, instead of the one before
 
         std::vector< Asset_Entry > gather_cells () const;
 

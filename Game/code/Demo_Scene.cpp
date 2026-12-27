@@ -54,8 +54,8 @@ void Demo_Scene::initialize ()
     add_debug_ui ();
 
     log_info ("Demo_Scene: %zu entities. Collect the 5 orbs before time runs out, avoid the drones, knock the tower down. "
-              "WASD = move, Space = jump, Shift = run, right mouse = orbit, wheel = zoom, R = restart, "
-              "Tab = fly camera, F1 = editor or whole window, F2 = play and stop, C = 1000 cubes, L = light, T (hold) = time of day, F = fog, X = wireframe, V = vsync, M = mute, Esc = stop",
+              "WASD = move, Space = jump, Shift = run, mouse = orbit, wheel = zoom, R = restart, "
+              "Tab = fly camera, F1 = editor or whole window, F2 = play and stop, C = 1000 cubes, L = light, T (hold) = time of day, F = fog, X = wireframe, V = vsync, M = mute, Esc = free the mouse",
               application.get_registry ().alive_count ());
 }
 
@@ -89,7 +89,6 @@ void Demo_Scene::finalize ()
 {
     application.get_events ().unsubscribe (landed_subscription);
     application.get_events ().unsubscribe (loaded_subscription);
-    application.get_window ().set_mouse_captured (false);
 }
 
 void Demo_Scene::switch_camera ()
@@ -109,8 +108,6 @@ void Demo_Scene::switch_camera ()
 
     follow.active = !follow.active;
     fly   .active = !fly.active;
-
-    application.get_window ().set_mouse_captured (false);
 
     log_info ("Demo_Scene: %s camera", follow.active ? "follow" : "fly");
 }
@@ -168,10 +165,10 @@ void Demo_Scene::handle_input (float delta_time)
 
     if (input.was_pressed ("leave"))
     {
-        // Inside the editor, back to editing. In the whole window, the program ends.
-        if (application.get_debug_ui ().is_visible ()) { application.get_editor ().stop (); return; }
-
-        application.get_workspace ().quit ();
+        // In the editor, Escape only lets the mouse go (the engine does it). A button of the game
+        // that leaves goes back to editing.
+        if      (application.get_debug_ui ().is_locked ())        application.get_workspace ().quit ();       // an exported game
+        else if (!input.was_key_pressed (SDL_SCANCODE_ESCAPE))    application.get_editor ().stop ();
     }
 
     // The rest belongs to the demo: other projects do not have these actions.

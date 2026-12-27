@@ -26,20 +26,12 @@
 #include <exception>
 #include <filesystem>
 #include <string>
-#include <unordered_map>
 
 namespace engine
 {
 
     namespace
     {
-
-        bool contains (std::string_view text, std::string_view part)
-        {
-            const auto same = [] (char a, char b) { return std::tolower (std::uint8_t(a)) == std::tolower (std::uint8_t(b)); };
-
-            return !std::ranges::search (text, part, same).empty () || part.empty ();
-        }
 
         /// Also while a button on the row is held: or it would be gone before it is released.
         bool row_hovered ()
@@ -274,95 +266,33 @@ namespace engine
 
     void Hierarchy_View::gather_rows ()
     {
-        rows.clear ();
+        const Hierarchy_Filter wanted { filter, filters };
 
-        Registry & registry = services.registry;
-
-        const bool of_a_kind = std::ranges::find (filters, true) != filters.end ();
-
-        if (filter[0] || of_a_kind)
+        if (wanted != filtering)
         {
-            // A list, without the tree.
-            registry.each ([&] (Entity entity)
-            {
-                const bool is_folder = registry.has< Scene_Folder >(entity);
+            // Without the filter, the tree as it was, with what is selected open.
+            if (filtering.is_active () && !wanted.is_active ()) reveal (services.debug_ui.get_selected ());
 
-                if (of_a_kind)
-                {
-                    bool is_wanted = false;
-
-                    for (std::size_t i = 0; i < filters.size (); ++i) is_wanted |= filters[i] && is_of_kind (registry, entity, Object_Kind(i));
-
-                    if (!is_wanted) return;
-                }
-
-                if (contains (name_of (registry, entity), filter)) rows.push_back ({ entity, 0, false, is_folder, is_folder ? int(objects_in (registry, entity).size ()) : 0 });
-            });
-            return;
+            folded_in_filter.clear ();
+            filtering = wanted;
         }
 
-        std::unordered_map< Entity, std::vector< Entity > > children, objects, folders;
-        std::vector< Entity > roots;
+        rows = build_hierarchy_rows (services.registry, filtering, services.editor.get_unfolded (), folded_in_filter);
+    }
 
-        registry.each ([&] (Entity entity)
+    bool Hierarchy_View::is_open (Entity entity) const
+    {
+        return filtering.is_active () ? !folded_in_filter.contains (entity) : services.editor.get_unfolded ().contains (entity);
+    }
+
+    void Hierarchy_View::set_open (Entity entity, bool open)
+    {
+        if (filtering.is_active ())
         {
-            const Transform * transform = registry.try_get< Transform >(entity);
-
-            if      (registry.has< Scene_Folder >(entity))                                              folders[folder_of (registry, entity)].push_back (entity);
-            else if (transform && registry.valid (transform->parent) && transform->parent != entity)   children[transform->parent].push_back (entity);
-            else if (const Entity folder = folder_of (registry, entity); folder != null_entity)        objects[folder].push_back (entity);
-            else                                                                                        roots.push_back (entity);
-        });
-
-        for (auto & [above, inside] : folders)
-        {
-            std::ranges::stable_sort (inside, [&] (Entity a, Entity b)
-            {
-                const std::string first = name_of (registry, a), second = name_of (registry, b);
-
-                return std::ranges::lexicographical_compare (first, second, [] (char x, char y) { return std::tolower (std::uint8_t(x)) < std::tolower (std::uint8_t(y)); });
-            });
+            if (open) folded_in_filter.erase (entity); else folded_in_filter.insert (entity);
         }
-
-        const auto & unfolded = services.editor.get_unfolded ();
-
-        const auto add = [&] (const auto & self, Entity entity, int depth) -> void
-        {
-            const auto found = children.find (entity);
-
-            rows.push_back ({ entity, depth, found != children.end () });
-
-            if (found == children.end () || !unfolded.contains (entity) || depth > 64) return;
-
-            for (const Entity child : found->second) self (self, child, depth + 1);
-        };
-
-        const auto count = [&] (const auto & self, Entity folder, int depth) -> int
-        {
-            int total = objects.contains (folder) ? int(objects.at (folder).size ()) : 0;
-
-            if (folders.contains (folder) && depth < 64) for (const Entity inside : folders.at (folder)) total += self (self, inside, depth + 1);
-
-            return total;
-        };
-
-        const auto add_folder = [&] (const auto & self, Entity folder, int depth, bool hidden, bool locked) -> void
-        {
-            const bool has_children = objects.contains (folder) || folders.contains (folder);
-
-            rows.push_back ({ folder, depth, has_children, true, count (count, folder, 0), hidden, locked });
-
-            if (!has_children || !unfolded.contains (folder) || depth > 64) return;
-
-            const Scene_Folder & data = registry.get< Scene_Folder >(folder);
-
-            if (folders.contains (folder)) for (const Entity inside : folders.at (folder)) self (self, inside, depth + 1, hidden || data.hidden, locked || data.locked);
-            if (objects.contains (folder)) for (const Entity object : objects.at (folder)) add (add, object, depth + 1);
-        };
-
-        if (folders.contains (null_entity)) for (const Entity folder : folders.at (null_entity)) add_folder (add_folder, folder, 0, false, false);
-
-        for (const Entity root : roots) add (add, root, 0);
+        else if (open) services.editor.get_unfolded ().insert (entity);
+        else           services.editor.get_unfolded ().erase  (entity);
     }
 
     void Hierarchy_View::reveal (Entity entity)
@@ -379,9 +309,16 @@ namespace engine
 
             entity = transform->parent;
             services.editor.get_unfolded ().insert (entity);
+            folded_in_filter.erase (entity);
         }
 
-        services.editor.unfold_folder (folder_of (registry, entity));
+        const Entity folder = folder_of (registry, entity);
+
+        services.editor.unfold_folder (folder);
+
+        Entity each = folder;
+
+        for (int i = 0; i < 64 && each != null_entity; ++i, each = folder_of (registry, each)) folded_in_filter.erase (each);
     }
 
     void Hierarchy_View::draw_row (const Row & row, float height)
@@ -391,8 +328,6 @@ namespace engine
         if (!registry.valid (row.entity)) return;           // removed by the row above
 
         if (row.is_folder) { draw_folder_row (row, height); return; }
-
-        auto & unfolded = services.editor.get_unfolded ();
 
         const Entity      entity   = row.entity;
         const bool        selected = services.debug_ui.is_selected (entity);
@@ -460,11 +395,11 @@ namespace engine
         {
             const bool over_arrow = ImGui::GetIO ().MousePos.x < left + em * 1.1f && ImGui::GetIO ().MousePos.x >= left - em * 0.2f;
 
-            ui::draw_icon (list, unfolded.contains (entity) ? Icon::down : Icon::right, { left, corner.y + (height - arrow) * 0.5f }, arrow, ui::color (over_arrow && hovered ? ui::theme ().text : ui::theme ().dim));
+            ui::draw_icon (list, is_open (entity) ? Icon::down : Icon::right, { left, corner.y + (height - arrow) * 0.5f }, arrow, ui::color (over_arrow && hovered ? ui::theme ().text : ui::theme ().dim));
 
             if (pressed && over_arrow)
             {
-                if (!unfolded.erase (entity)) unfolded.insert (entity);
+                set_open (entity, !is_open (entity));
             }
             else if (pressed) click (entity);
         }
@@ -482,7 +417,7 @@ namespace engine
         const bool away   = registry.has< Editor_Hidden >(entity);
         const bool locked = registry.has< Editor_Locked >(entity);
 
-        ui::draw_icon (list, look.icon, { left + em * 0.95f, middle }, picture, ui::color (look.tint, hidden || away ? 0.4f : 1.f));
+        ui::draw_icon (list, look.icon, { left + em * 0.95f, middle }, picture, ui::color (look.tint, hidden || away ? 0.4f : row.matches ? 1.f : 0.45f));
 
         if (renamed == entity)
         {
@@ -492,7 +427,7 @@ namespace engine
         {
             // Its own things (a copy of a prefab, something that will not be saved) have a colour of their own.
 
-            const glm::vec3 & tone = registry.has< Transient >(entity) || hidden || away || locked ? ui::theme ().dim : registry.has< Prefab_Instance >(entity) || registry.has< Prefab_Part >(entity) ? ui::theme ().get (Tint::teal) : ui::theme ().text;
+            const glm::vec3 & tone = registry.has< Transient >(entity) || hidden || away || locked || !row.matches ? ui::theme ().dim : registry.has< Prefab_Instance >(entity) || registry.has< Prefab_Part >(entity) ? ui::theme ().get (Tint::teal) : ui::theme ().text;
 
             list.PushClipRect (corner, { end.x - (mesh_renderer ? height : 0.f), end.y }, true);
             list.AddText      ({ text_x, corner.y + (height - ImGui::GetTextLineHeight ()) * 0.5f }, ui::color (tone), name.c_str ());
@@ -521,13 +456,20 @@ namespace engine
             { "cameras",   Icon::camera, Tint::violet, "Only cameras"           },
             { "physics",   Icon::body,   Tint::red,    "Only what has physics"  },
             { "interface", Icon::layout, Tint::pink,   "Only the interface"     },
+            { "sounds",    Icon::sound,     Tint::teal,   "Only sounds"             },
+            { "scripts",   Icon::script,    Tint::violet, "Only what has scripts"   },
+            { "particles", Icon::particles, Tint::pink,   "Only particles"          },
+            { "animation", Icon::animation, Tint::pink,   "Only what is animated"   },
         };
 
         static_assert(std::size(kinds) == std::size_t(Object_Kind::count));
 
+        const float right = ImGui::GetCursorScreenPos ().x + ImGui::GetContentRegionAvail ().x;
+
         for (std::size_t i = 0; i < std::size(kinds); ++i)
         {
-            if (i > 0) ImGui::SameLine (0.f, ui::px (4.f));
+            // In a narrow panel they go on to another line.
+            if (i > 0 && ImGui::GetItemRectMax ().x + ui::px (4.f) + ImGui::GetItemRectSize ().x <= right) ImGui::SameLine (0.f, ui::px (4.f));
 
             if (ui::icon_button (kinds[i].id, kinds[i].icon, kinds[i].tint, kinds[i].tooltip, filters[i])) filters[i] = !filters[i];
         }
@@ -625,13 +567,11 @@ namespace engine
         const float arrow = em * 0.75f, picture = em * 1.05f;
         const bool  over_arrow = row.has_children && ImGui::GetIO ().MousePos.x < left + em * 1.1f && ImGui::GetIO ().MousePos.x >= left - em * 0.2f;
 
-        auto & unfolded = services.editor.get_unfolded ();
-
-        if (row.has_children) ui::draw_icon (list, unfolded.contains (folder) ? Icon::down : Icon::right, { left, corner.y + (height - arrow) * 0.5f }, arrow, ui::color (over_arrow && hovered ? ui::theme ().text : ui::theme ().dim));
+        if (row.has_children) ui::draw_icon (list, is_open (folder) ? Icon::down : Icon::right, { left, corner.y + (height - arrow) * 0.5f }, arrow, ui::color (over_arrow && hovered ? ui::theme ().text : ui::theme ().dim));
 
         if (pressed && over_arrow)
         {
-            if (!unfolded.erase (folder)) unfolded.insert (folder);
+            set_open (folder, !is_open (folder));
         }
         else if (pressed) choose_folder (folder);
 
@@ -640,7 +580,7 @@ namespace engine
         const float text_x = left + em * 2.25f;
         const float text_y = corner.y + (height - ImGui::GetTextLineHeight ()) * 0.5f;
 
-        ui::draw_icon (list, look.icon, { left + em * 0.95f, corner.y + (height - picture) * 0.5f }, picture, ui::color (look.tint, hidden ? 0.4f : 1.f));
+        ui::draw_icon (list, look.icon, { left + em * 0.95f, corner.y + (height - picture) * 0.5f }, picture, ui::color (look.tint, hidden ? 0.4f : row.matches ? 1.f : 0.45f));
 
         if (renamed == folder)
         {
@@ -650,7 +590,7 @@ namespace engine
         {
             const float      size  = ImGui::GetFontSize ();
             const float      wide  = ui::bold ()->CalcTextSizeA (size, FLT_MAX, 0.f, name.c_str ()).x;
-            const glm::vec3 & tone = hidden || data.locked || row.locked ? ui::theme ().dim : ui::theme ().text;
+            const glm::vec3 & tone = hidden || data.locked || row.locked || !row.matches ? ui::theme ().dim : ui::theme ().text;
 
             list.PushClipRect (corner, { end.x - height * 2.f, end.y }, true);
             list.AddText      (ui::bold (), size, { text_x, text_y }, ui::color (tone), name.c_str ());
@@ -892,7 +832,7 @@ namespace engine
 
             std::vector< Entity > chosen = io.KeyCtrl ? services.debug_ui.get_selection () : std::vector< Entity >{};
 
-            for (auto row = std::min (from, to); row <= std::max (from, to); ++row) if (row->entity != entity && !row->is_folder) chosen.push_back (row->entity);
+            for (auto row = std::min (from, to); row <= std::max (from, to); ++row) if (row->entity != entity && !row->is_folder && row->matches) chosen.push_back (row->entity);
 
             std::erase       (chosen, entity);
             chosen.push_back (entity);
@@ -1005,8 +945,8 @@ namespace engine
 
         if (current < 0) return;
 
-        if (ImGui::IsKeyPressed (ImGuiKey_RightArrow)) services.editor.get_unfolded ().insert (place->entity);
-        if (ImGui::IsKeyPressed (ImGuiKey_LeftArrow))  services.editor.get_unfolded ().erase  (place->entity);
+        if (ImGui::IsKeyPressed (ImGuiKey_RightArrow)) set_open (place->entity, true);
+        if (ImGui::IsKeyPressed (ImGuiKey_LeftArrow))  set_open (place->entity, false);
         if (ImGui::IsKeyPressed (ImGuiKey_Enter, false)) start_rename (place->entity);
     }
 

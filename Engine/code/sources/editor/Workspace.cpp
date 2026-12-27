@@ -28,6 +28,7 @@
 #include "World_View.hpp"
 #include "core/Console.hpp"
 #include "core/Kernel.hpp"
+#include "core/Input.hpp"
 #include "core/Log.hpp"
 #include "core/Log_History.hpp"
 #include "core/Platform.hpp"
@@ -402,6 +403,90 @@ namespace engine
         ImGui::End ();
     }
 
+    void Workspace::draw_play_control ()
+    {
+        Editor & editor = services.editor;
+
+        // Never in a finished game, nor in one that was started to play it.
+        if (!seen_editing || services.debug_ui.is_locked () || services.debug_ui.is_visible () || editor.get_mode () == Editor::Mode::editing) return;
+
+        const ImGuiViewport & screen = *ImGui::GetMainViewport ();
+
+        const float em       = ui::em (), side = std::floor (em * 1.9f);
+        const bool  captured = services.input.is_mouse_hidden ();
+        const bool  paused   = editor.get_mode () == Editor::Mode::paused;
+        const float under    = quick_console ? screen.Size.y * 0.42f : 0.f;
+
+        // In the top right corner, where it is less likely to cover the interface of the game; moved by
+        // what it was dragged, and never out of the window.
+        const float right = screen.Size.x - em * 0.5f;
+        const float x     = std::clamp (right + control_moved.x, em * 12.f, std::max (screen.Size.x, em * 12.f));
+        const float y = std::clamp (em * 0.5f + under + control_moved.y, 0.f, std::max (screen.Size.y - side * 2.f, 0.f));
+
+        ImGui::SetNextWindowPos      ({ screen.Pos.x + x, screen.Pos.y + y }, ImGuiCond_Always, { 1.f, 0.f });
+        ImGui::SetNextWindowViewport (screen.ID);
+
+        // It lets the game be seen while the mouse cannot reach it.
+        ImGui::PushStyleVar (ImGuiStyleVar_Alpha,          captured ? 0.5f : 1.f);
+        ImGui::PushStyleVar (ImGuiStyleVar_WindowPadding,  { em * 0.35f, em * 0.35f });
+        ImGui::PushStyleVar (ImGuiStyleVar_WindowRounding, em * 0.6f);
+        ImGui::PushStyleVar (ImGuiStyleVar_ItemSpacing,    { em * 0.25f, 0.f });
+
+        const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoDocking
+                                     | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoMove;
+
+        if (ImGui::Begin ("##play control", nullptr, flags))
+        {
+            // The grip, to take it somewhere else.
+
+            const ImVec2 grip = ImGui::GetCursorScreenPos ();
+            ImGui::InvisibleButton ("grip", { em * 0.8f, side });
+
+            if (ImGui::IsItemActive ())
+            {
+                control_moved.x = x - right + ImGui::GetIO ().MouseDelta.x;
+                control_moved.y = y - em * 0.5f - under    + ImGui::GetIO ().MouseDelta.y;
+            }
+
+            const ImU32 dots = ui::color (ui::theme ().dim, ImGui::IsItemHovered () ? 1.f : 0.6f);
+
+            for (int i = 0; i < 6; ++i) ImGui::GetWindowDrawList ()->AddCircleFilled ({ grip.x + em * (i % 2 ? 0.55f : 0.25f), grip.y + side * 0.5f + float(i / 2 - 1) * em * 0.35f }, em * 0.08f, dots);
+
+            const auto help = [&] (const char * action, const char * text) { return services.actions.get_help (action, text); };
+
+            ImGui::SameLine ();
+            if (ui::icon_button ("stop", Icon::stop, Tint::red, help ("game.play", "Stop and bring the scene back").c_str (), false, side)) services.actions.run ("game.play");
+
+            ImGui::SameLine ();
+            if (ui::icon_button ("pause", paused ? Icon::play : Icon::pause, paused ? Tint::green : Tint::yellow, help ("game.pause", paused ? "Continue" : "Pause").c_str (), paused, side))
+            {
+                services.actions.run ("game.pause");
+            }
+
+            ImGui::SameLine ();
+            ImGui::BeginDisabled (!paused);
+            if (ui::icon_button ("step", Icon::step, Tint::yellow, help ("game.step", "One frame").c_str (), false, side)) services.actions.run ("game.step");
+            ImGui::EndDisabled ();
+
+            ImGui::SameLine ();
+            if (ui::icon_button ("tools", Icon::layout, Tint::teal, help ("view.full", "Show the tools").c_str (), false, side)) services.actions.run ("view.full");
+
+            if (captured)
+            {
+                ImGui::SameLine ();
+                ImGui::SetCursorPosY (ImGui::GetCursorPosY () + (side - ImGui::GetTextLineHeight ()) * 0.5f);
+                ImGui::TextDisabled ("Esc: mouse");
+            }
+
+            const ImVec2 corner = ImGui::GetWindowPos (), size = ImGui::GetWindowSize ();
+
+            ui::draw_gradient (*ImGui::GetWindowDrawList (), { corner.x + em * 0.6f, corner.y + size.y - ui::px (3.f) }, { corner.x + size.x - em * 0.6f, corner.y + size.y - ui::px (1.f) });
+        }
+
+        ImGui::End ();
+        ImGui::PopStyleVar (4);
+    }
+
     // ------------------------------------------------------------------------
     // Actions
 
@@ -411,6 +496,7 @@ namespace engine
         {
             quick_console = !quick_console;
             just_opened   = quick_console;
+            if (quick_console) services.editor.free_mouse ();
             return;
         }
 
@@ -1351,12 +1437,22 @@ namespace engine
 
             list.AddText ({ counts_x, text_y }, ui::color (ui::theme ().dim), counts);
 
+            // Before them, how to take or leave the mouse of the game.
+            const Input & keys = services.input;
+
+            const char * const hint = mode != Editor::Mode::playing || !keys.wants_mouse () || keys.is_menu_open () ? nullptr
+                                    : keys.is_mouse_hidden () ? "Esc frees the mouse" : "Click the scene to play";
+
+            const float hint_x = hint ? counts_x - ImGui::CalcTextSize (hint).x - em * 1.2f : counts_x;
+
+            if (hint) list.AddText ({ hint_x, text_y }, ui::color (ui::theme ().get (Tint::teal)), hint);
+
             // At the left: the last message. A click opens the console.
 
             const Icon icon  = last_level == int(Level::error) ? Icon::error : last_level == int(Level::warning) ? Icon::warning : Icon::info;
             const Tint color = last_level == int(Level::error) ? Tint::red   : last_level == int(Level::warning) ? Tint::yellow  : Tint::teal;
 
-            const float room = std::max (counts_x - corner.x - em * 2.f, 1.f);
+            const float room = std::max (hint_x - corner.x - em * 2.f, 1.f);
 
             ImGui::SetCursorScreenPos (corner);
             if (ImGui::InvisibleButton ("message", { room, size.y })) focus (Panel::console);

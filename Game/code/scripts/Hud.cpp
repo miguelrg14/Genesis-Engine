@@ -29,7 +29,7 @@ void Hud::on_update (float )
     if (Ui_Element * element = registry ().try_get< Ui_Element >(message)) element->visible = state->round == Round::playing && state->invulnerable > 0.f;
 
     write (hint, input ().has_gamepad () ? "Left stick  move     A  jump     X  run     Right stick  look around     Start  restart"
-                                         : "WASD  move     Space  jump     Shift  run     Right mouse  look around     R  restart", white);
+                                         : "WASD  move     Space  jump     Shift  run     Mouse  look around     R  restart", white);
 
     Ui_Canvas * end = registry ().try_get< Ui_Canvas >(result);
 

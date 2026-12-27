@@ -23,6 +23,7 @@ namespace engine
         unsigned    height      = 720;
         bool        maximized   = false;
         bool        vsync       = true;
+        bool        captures_mouse = false;             // the game has the mouse from its start
         bool        is_exported = false;                // a finished game: it starts without the editor
         Input_Map   input;
         Collision_Layers layers;

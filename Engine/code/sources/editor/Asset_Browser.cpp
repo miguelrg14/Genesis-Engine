@@ -905,7 +905,7 @@ namespace engine
             case Asset_Type::scene: workspace.open_scene (asset.path); break;
 
             case Asset_Type::sound:
-                try                                      { services.audio.play (services.resources.sound (asset.path)); }
+                try                                      { listen (services.resources.sound (asset.path)); }
                 catch (const std::exception & exception) { log_error ("%s", exception.what ()); }
                 break;
 
@@ -923,6 +923,25 @@ namespace engine
 
             default: break;
         }
+    }
+
+    void Asset_Browser::listen (const std::shared_ptr< Sound > & sound)
+    {
+        services.audio.stop (heard);
+
+        // The sounds of the game wait while editing: this one is of the tools.
+        heard       = services.audio.play (sound, { .always = true });
+        heard_sound = sound.get ();
+    }
+
+    void Asset_Browser::draw_listen_button (const std::shared_ptr< Sound > & sound, const char * label, Tint tint)
+    {
+        const bool playing = sound.get () == heard_sound && services.audio.is_playing (heard);
+
+        if (!ui::big_button (playing ? "Stop###listen" : (std::string(label) + "###listen").c_str (), playing ? Icon::stop : Icon::play, tint, { -1.f, ui::em () * 2.2f })) return;
+
+        if (playing) services.audio.stop (heard);
+        else listen (sound);
     }
 
     void Asset_Browser::draw_details ()
@@ -988,7 +1007,15 @@ namespace engine
 
                 case Asset_Type::material:
                 {
-                    show (thumbnails.material (asset.path), 0.6f);
+                    // Not the thumbnail: it is small, square and with a simpler shader than the scene.
+                    if (!material_preview) material_preview = std::make_unique< Material_Preview >();
+
+                    const float side = std::min (ImGui::GetContentRegionAvail ().x, ui::em () * 18.f);
+
+                    ImGui::SetCursorPosX  (ImGui::GetCursorPosX () + (ImGui::GetContentRegionAvail ().x - side) * 0.5f);
+                    material_preview->draw (services, *services.resources.material (asset.path), nullptr, { side, side });
+                    ImGui::Spacing ();
+
                     draw_material (services, thumbnails, *services.resources.material (asset.path));
                     ImGui::Spacing ();
                     ui::hint ("Drag it onto an object. Everything that has it changes with it.");
@@ -998,7 +1025,7 @@ namespace engine
                 case Asset_Type::sound:
                     ImGui::Text ("%.2f seconds", double(services.resources.sound (asset.path)->samples.size ()) / Mixer::rate);
                     ImGui::Spacing ();
-                    if (ui::big_button ("Play", Icon::play, look.tint, { -1.f, ui::em () * 2.2f })) activate (asset);
+                    draw_listen_button (services.resources.sound (asset.path), "Play", look.tint);
                     break;
 
                 case Asset_Type::prefab: if (ui::big_button ("Place in the scene", Icon::plus, look.tint, { -1.f, ui::em () * 2.2f })) activate (asset); break;

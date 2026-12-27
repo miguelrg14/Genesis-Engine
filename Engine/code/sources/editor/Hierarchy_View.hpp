@@ -5,6 +5,7 @@
 
 #include "ecs/Registry.hpp"
 #include "editor/Editor.hpp"
+#include "editor/Hierarchy_Tree.hpp"
 #include "editor/Icons.hpp"
 #include "editor/Scene_Folders.hpp"
 #include "editor/Theme.hpp"
@@ -13,6 +14,7 @@
 #include <array>
 #include <span>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 namespace engine
@@ -23,16 +25,7 @@ namespace engine
     /// Only the rows that are seen are drawn, so it works with tens of thousands of entities.
     class Hierarchy_View
     {
-        struct Row
-        {
-            Entity entity;
-            int    depth;
-            bool   has_children;
-            bool   is_folder = false;
-            int    count     = 0;               // of a folder: its objects, and the ones of the folders inside
-            bool   hidden    = false;           // of a folder: because of one above
-            bool   locked    = false;
-        };
+        using Row = Hierarchy_Row;
 
         Editor_Services & services;
 
@@ -40,6 +33,9 @@ namespace engine
         char                         filter[64] {};
 
         std::array< bool, std::size_t(Object_Kind::count) > filters {};     // only these kinds; none: everything
+
+        Hierarchy_Filter             filtering;                             // what the rows are of
+        std::unordered_set< Entity > folded_in_filter;                      // with a filter all is open but these
 
         Entity                      chosen_folder = null_entity;                // highlighted, until something else is selected
         unsigned                    chosen_at     = 0;                          // the count of selections when it was chosen
@@ -66,6 +62,8 @@ namespace engine
     private:
 
         void gather_rows  ();
+        bool is_open      (Entity entity) const;
+        void set_open     (Entity entity, bool open);
         void reveal       (Entity entity);
         void draw_row     (const Row & row, float height);
         void draw_context (Entity entity);

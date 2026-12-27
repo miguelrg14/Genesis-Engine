@@ -81,6 +81,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="..\code\Test_Framework.hpp" />
+    <ClInclude Include="..\code\Input_Tester.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\code\Test_Collisions.cpp" />
@@ -117,6 +118,8 @@
     <ClCompile Include="..\code\Test_Animation_History.cpp" />
     <ClCompile Include="..\code\Test_Graph_Layout.cpp" />
     <ClCompile Include="..\code\Test_Preview_Choice.cpp" />
+    <ClCompile Include="..\code\Test_Hierarchy_Tree.cpp" />
+    <ClCompile Include="..\code\Test_Input_Mouse.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Engine\project\Engine.vcxproj">

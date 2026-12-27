@@ -13,14 +13,14 @@ void Follow_Camera::on_update (float delta_time)
 {
     if (!get< Camera_Component >().active) { snap = true; return; }
 
+    if (snap) capture_mouse (true);                         // it has just become the camera
+
     if (!registry ().valid (target) || !registry ().has< Transform >(target)) return;
 
     const Input & keys = input ();
 
-    if (keys.was_pressed  ("orbit") && window ()) window ()->set_mouse_captured (true );
-    if (keys.was_released ("orbit") && window ()) window ()->set_mouse_captured (false);
-
-    if (keys.is_down ("orbit"))
+    // Without holding a button: in the editor, Escape lets the mouse go.
+    if (keys.is_mouse_hidden ())
     {
         const glm::ivec2 delta = keys.get_mouse_delta ();
 

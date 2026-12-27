@@ -304,6 +304,11 @@ namespace engine
 
                     type.visit (registry, entity, archive);
                 }
+
+                if (type.name == "Audio_Source")
+                {
+                    if (const auto & sound = registry.get< Audio_Source >(entity).sound) assets.draw_listen_button (sound, "Listen", look.tint);
+                }
             }
 
             if (more) ImGui::OpenPopup ("options");

@@ -83,7 +83,7 @@ namespace engine
             action.default_keys = keys;
             action.repeats      = action.id == "edit.undo" || action.id == "edit.redo";
             action.in_values    = action.repeats;
-            action.always       = action.id == "view.full" || action.id == "game.play" || action.id == "game.pause";
+            action.always       = action.id == "view.full" || action.id == "game.play" || action.id == "game.pause" || action.id == "game.step";
             action.run          = std::move(run);
             action.can_run      = std::move(can_run);
             action.is_on        = std::move(is_on);
@@ -112,11 +112,14 @@ namespace engine
 
         add ("view.full", "Game", "Show or hide the tools", Icon::expand, Tint::green, "F1", [this, editing]
         {
+            // Back from a paused game in the whole window, the scene is seen as it was being seen.
+            if (!services.debug_ui.is_visible () && services.editor.get_mode () == Editor::Mode::paused) services.editor.take_game_camera ();
+
             services.debug_ui.set_visible (!services.debug_ui.is_visible () || editing ());
         });
         add ("game.play",      "Game", "Play or stop",             Icon::play,   Tint::green,  "F2", [&editor] { editor.toggle_play  (); });
         add ("game.pause",     "Game", "Pause or continue",        Icon::pause,  Tint::yellow, "F3", [&editor] { editor.toggle_pause (); }, [editing] { return !editing (); });
-        add ("game.step",      "Game", "One frame",                Icon::step,   Tint::yellow, "",   [this]    { services.kernel.step_simulation (); }, paused);
+        add ("game.step",      "Game", "One frame",                Icon::step,   Tint::yellow, "F4", [this]    { services.kernel.step_simulation (); }, paused);
         add ("game.play_full", "Game", "Play in the whole window", Icon::expand, Tint::teal,   "",   [this]    { play_full (); });
 
         // Edit.
@@ -257,6 +260,10 @@ namespace engine
             { "show.only_cameras",   "Only cameras",   Icon::camera, Tint::violet },
             { "show.only_physics",   "Only physics",   Icon::body,   Tint::red    },
             { "show.only_interface", "Only interface", Icon::layout, Tint::pink   },
+            { "show.only_sounds",    "Only sounds",    Icon::sound,     Tint::teal   },
+            { "show.only_scripts",   "Only scripts",   Icon::script,    Tint::violet },
+            { "show.only_particles", "Only particles", Icon::particles, Tint::pink   },
+            { "show.only_animation", "Only animated",  Icon::animation, Tint::pink   },
         };
 
         for (std::size_t i = 0; i < std::size (only); ++i)

@@ -58,6 +58,17 @@ namespace engine
 
     void Input_System::execute (float )
     {
+        // Before the frame starts: what the menus of the game said in the last one still holds.
+        const bool takes   = input.takes_mouse ();
+        const bool changed = takes != took_mouse;
+
+        if (changed)
+        {
+            window.set_mouse_captured (takes);
+            SDL_GetRelativeMouseState (nullptr, nullptr);
+            took_mouse = takes;
+        }
+
         input.begin_frame ();
         input.mouse_hidden = window.is_mouse_captured ();
 
@@ -165,6 +176,9 @@ namespace engine
                 }
             }
         }
+
+        // The pointer jumps when it is taken or let go: that is not the player turning.
+        if (changed) input.mouse_delta = { 0, 0 };
     }
 
 }

@@ -170,6 +170,7 @@
     <ClInclude Include="..\code\headers\editor\Animation_History.hpp" />
     <ClInclude Include="..\code\headers\editor\Graph_Layout.hpp" />
     <ClInclude Include="..\code\headers\editor\Preview_Choice.hpp" />
+    <ClInclude Include="..\code\headers\editor\Hierarchy_Tree.hpp" />
     <ClInclude Include="..\code\headers\animation\Model.hpp" />
     <ClInclude Include="..\code\headers\animation\Skeleton.hpp" />
     <ClInclude Include="..\code\headers\animation\Animation_Graph.hpp" />
@@ -355,6 +356,7 @@
     <ClCompile Include="..\code\sources\editor\Graph_Canvas.cpp" />
     <ClCompile Include="..\code\sources\editor\Graph_Layout.cpp" />
     <ClCompile Include="..\code\sources\editor\Preview_Choice.cpp" />
+    <ClCompile Include="..\code\sources\editor\Hierarchy_Tree.cpp" />
     <ClCompile Include="..\code\sources\animation\Gltf_Loader.cpp" />
     <ClCompile Include="..\code\sources\animation\Skeleton.cpp" />
     <ClCompile Include="..\code\sources\animation\Animation_Graph.cpp" />

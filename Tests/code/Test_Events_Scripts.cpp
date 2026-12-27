@@ -221,6 +221,11 @@ namespace
         }
     };
 
+    class Taker : public Script
+    {
+        void on_create () override { capture_mouse (true); }
+    };
+
 }
 
 TEST (script_lifecycle_order)
@@ -239,6 +244,19 @@ TEST (script_lifecycle_order)
     system.finalize ();
 
     CHECK (log.lines == std::vector< std::string >{ "create", "update 1", "update 2", "destroy" });
+}
+
+TEST (a_script_asks_for_the_mouse)
+{
+    Registry registry;
+    Event_Bus events;
+    Input input;
+    Script_System system (registry, events, input);
+
+    registry.add< Script_Component >(registry.create ()).bind< Taker >();
+    system.execute (0.1f);
+
+    CHECK (input.wants_mouse ());
 }
 
 TEST (scripts_reach_their_own_components)

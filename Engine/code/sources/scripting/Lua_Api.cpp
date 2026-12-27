@@ -8,6 +8,7 @@
 #include "components/Name.hpp"
 #include "components/Transform.hpp"
 #include "core/Input.hpp"
+#include "systems/Script_System.hpp"
 #include "core/Log.hpp"
 #include "ecs/Registry.hpp"
 #include "editor/Asset_List.hpp"
@@ -265,6 +266,16 @@ namespace engine
         int input_was_pressed  (lua_State * lua) { lua_pushboolean (lua, input_of (lua).was_pressed  (luaL_checkstring (lua, 1))); return 1; }
         int input_was_released (lua_State * lua) { lua_pushboolean (lua, input_of (lua).was_released (luaL_checkstring (lua, 1))); return 1; }
         int input_is_menu_open (lua_State * lua) { lua_pushboolean (lua, input_of (lua).is_menu_open ()); return 1; }
+
+        int input_is_mouse_captured (lua_State * lua) { lua_pushboolean (lua, input_of (lua).is_mouse_hidden ()); return 1; }
+
+        int input_capture_mouse (lua_State * lua)
+        {
+            luaL_checktype (lua, 1, LUA_TBOOLEAN);
+
+            if (Script_System * scripts = state_of (lua).scripts) scripts->capture_mouse (lua_toboolean (lua, 1) != 0);
+            return 0;
+        }
 
         int input_direction (lua_State * lua)
         {
@@ -910,6 +921,9 @@ namespace engine
         lua_pushcfunction (lua, &guarded< input_direction    >); lua_setfield (lua, -2, "direction");
         lua_pushcfunction (lua, &guarded< input_is_menu_open >); lua_setfield (lua, -2, "is_menu_open");
         lua_pushcfunction (lua, &guarded< input_mouse_delta  >); lua_setfield (lua, -2, "mouse_delta");
+
+        lua_pushcfunction (lua, &guarded< input_capture_mouse     >); lua_setfield (lua, -2, "capture_mouse");
+        lua_pushcfunction (lua, &guarded< input_is_mouse_captured >); lua_setfield (lua, -2, "is_mouse_captured");
 
         lua_setfield (lua, globals, "input");
     }

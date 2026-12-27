@@ -41,6 +41,7 @@ namespace engine
             bool      in_world = false;             // false: the same in both ears, at any distance
             glm::vec3 position { 0.f };
             float     radius   = 20.f;              // silent beyond it
+            bool      always   = false;             // heard while paused too: the sounds of the tools
         };
 
     private:
@@ -58,6 +59,7 @@ namespace engine
         std::vector< Voice > voices;
         Voice_Id             last_id = 0;
         float                volume  = 1.f;
+        bool                 paused  = false;
         glm::vec3            ears       { 0.f };
         glm::vec3            ears_right { 1.f, 0.f, 0.f };
 
@@ -74,6 +76,9 @@ namespace engine
         /// Where the listener is and which way its right ear points.
         void     set_listener (const glm::vec3 & position, const glm::vec3 & right) { ears = position; ears_right = right; }
         void     set_volume   (float value) { volume = value; }
+
+        /// While paused only the voices with `always` are heard; the rest wait where they are.
+        void     set_paused   (bool value)  { paused = value; }
 
         /// Writes `frames` pairs of samples, left and right.
         void     mix          (float * output, std::size_t frames);

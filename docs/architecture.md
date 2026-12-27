@@ -183,7 +183,7 @@ From inside a script: `entity()`, `registry()`, `get<T>()` / `try_get<T>()` / `h
 |---|---|---|
 | `Player_Controller` | Player root | Moves relative to the camera, turns towards the movement, jumps with gravity. Publishes `Jumped` and `Landed`. |
 | `Squash_And_Stretch` | Player root | Listens to `Jumped` / `Landed` and deforms the root's scale; it does not know how the player moves. |
-| `Follow_Camera` | Follow camera | Orbits the player with the mouse, zooms with the wheel, eases towards its ideal position. |
+| `Follow_Camera` | Follow camera | Takes the mouse, orbits the player with it, zooms with the wheel, eases towards its ideal position. |
 | `Fly_Camera` | Fly camera | Free debug camera, active after `Tab`. |
 | `Bob` | Checker cube | Moves it up and down. |
 
@@ -236,7 +236,7 @@ Dear ImGui is compiled into `Engine` with its SDL2 and OpenGL 3 backends. `Debug
 | Window | Contents |
 |---|---|
 | Stats | Frame-time graph, FPS, entities, draw calls and triangles, rigid bodies and how many are awake, colliders and the boxes tested by the broad phase against all possible pairs, and the time spent in each task (the `Kernel` measures every `execute` and keeps a moving average). |
-| Scene | Every live entity (`Registry::each`) as a tree built from `Transform::parent`, with a name filter and a button to create entities. |
+| Scene | Every live entity (`Registry::each`) as a tree built from `Transform::parent`, with filters by name and kind that keep the parents of what matches (`Hierarchy_Tree`, without a window), and a button to create entities. |
 | Inspector | The selected entity's components, editable while the game runs: name, transform (rotation as Euler angles, written back only when edited), velocity, mesh renderer and its shared material, camera, light, box collider, rigid body, the names of its scripts. Entities can be destroyed from here. |
 | Render | Fog, clear colour, wireframe, vsync, and collider boxes drawn in wireframe (red static, green dynamic, yellow trigger, blue rigid body) with a flat-colour shader embedded in the engine. |
 
@@ -364,7 +364,7 @@ Loading a scene destroys every entity, so undo, redo and stop wait for the start
 - Changing `Animator::clip` fades from the old clip.
 - Limits: one mesh and one texture per file, 256 bones, no morph targets, and cubic splines are read as linear.
 
-**Sound.** `Mixer` adds up the voices that are playing (volume, pitch, loop, position) and knows nothing about the sound card, so its tests run without one. `Audio` connects it to SDL, which asks for samples from its own thread. `Audio_Source` is for what repeats and `Script::play_sound` for what happens once. Volumes are interpolated along each block because a jump is heard as a click. `tools/make_sounds.js` generates all the sounds of the demo.
+**Sound.** `Mixer` adds up the voices that are playing (volume, pitch, loop, position) and knows nothing about the sound card, so its tests run without one. `Audio` connects it to SDL, which asks for samples from its own thread. `Audio_Source` is for what repeats and `Script::play_sound` for what happens once. While the game is not running the mixer pauses its voices where they are, except the ones that the editor plays to be listened to (`Settings::always`). Volumes are interpolated along each block because a jump is heard as a click. `tools/make_sounds.js` generates all the sounds of the demo.
 
 **Particles.** A `Particle_Emitter` keeps its own particles in world space. They are drawn in one instanced call, inside the HDR image and before the tone mapping. The same blending adds light (sparks) or covers (dust) depending on the alpha of each one, so they need no sorting by type. Dust is not sorted by depth. The size and the colour of a particle along its life are a `Curve` and a `Gradient` (see below); emitters with more than 64 particles read them from a table of 65 values made once in each frame. Scenes and prefabs with the older fields (`size_start`, `size_end`, `color_start`, `color_end`) are still read.
 
@@ -466,6 +466,8 @@ Until here the tools were windows floating over the game. Now the game is one mo
 **The scene in a window.** `Render_System::set_output` takes a framebuffer and a size, and `Scene_View` gives it a texture as large as its window. The aspect ratio, the rays through the mouse, the handles and the names of the objects use that rectangle (`View_Area`) instead of the window of the program. With the tools hidden there is no texture: the game is drawn straight to the window, so a finished game pays nothing for the editor. The change of mode waits one frame when the editor appears, because the frame that has just been drawn is in the other place; without that, one frame would be empty.
 
 **Who has the keys.** The events reach Dear ImGui first. With the editor visible, the game gets the keyboard only while the scene window has the focus and nobody is writing, and the mouse only while it is over the scene. Pressing Play gives the focus to the scene.
+
+**Who has the mouse.** A game asks for it (the setting of the project, `Script::capture_mouse` or `input.capture_mouse` in Lua), the editor permits it only while playing, and a menu of the game takes it back: `Input::takes_mouse` is the three together, without a window, so it is tested. `Input_System` is the only one that captures the window, when that answer changes, and ignores the movement of that frame. `Escape`, leaving for another program and the quick console take the permission away; a click on the scene gives it back. While the game has the mouse it has all the events, and Dear ImGui neither sees the mouse nor moves between widgets with the keys.
 
 **A language for the eyes.** There are eight tints, and each kind of thing always has the same one: lights are yellow, cameras violet, meshes blue, in the hierarchy, in the inspector, in the assets and over the scene (`Look`). A theme is a small table: backgrounds, text, a gradient of two to eight colours and the eight tints, tuned to each theme with the same meaning in all of them. The tests compute the contrast of each combination as the WCAG guidelines define it, so a built-in theme that cannot be read does not build.
 
@@ -588,7 +590,7 @@ Everything that the editor can be asked to do is an `Action`: an id, a name, an 
 
 - The modifiers have to be exactly the ones of the action.
 - While a text is being written only function keys and combinations with `Ctrl` that the field does not use work. `Ctrl+Alt` never does: it is `AltGr`.
-- An open popup stops everything except `F1`, `F2` and `F3`; a dialog that waits for an answer stops those too.
+- An open popup stops everything except `F1`, `F2`, `F3` and `F4`; a dialog that waits for an answer stops those too.
 
 ### Command palette
 `Ctrl+P` finds commands, objects, assets, and components to add to the selection. The letters do not need to be together: `fuzzy_match` gives more points to whole words and to their starts, and says which letters to highlight. What is chosen runs at the start of the next frame, outside of the popup.
@@ -744,6 +746,7 @@ A script of the project is a `.lua` file of its assets ([how to write one](scrip
 | `resources/Asset_Paths` | `Asset_Paths.hpp/.cpp` | Where each asset is, moving and renaming them, and what uses each one. |
 | `editor/*` | `Editor`, `Gizmo`, `Ui_Archive` | Level editor. |
 | `editor/Scene_Folders` | `Scene_Folders.hpp/.cpp` | What the folders of the hierarchy do: moving, removing, marks and kinds. |
+| `editor/Hierarchy_Tree` | `Hierarchy_Tree.hpp/.cpp` | The rows of the hierarchy, filtered or not. |
 | `editor/Workspace` | `Scene_View`, `Hierarchy_View`, `Inspector_View`, `World_View`, `Stats_View`, `Console_View`, `Profiler_View`, `Asset_Browser` | Main window of the editor and what is docked in it. |
 | `scripting/Lua_*` | `Lua_Runtime`, `Lua_Script` | The state of Lua, what scripts can reach, and the scripts that are files. |
 | `scripting/Script_Help`, `editor/Script_Help_View` | `.hpp/.cpp` | What scripts can use, the window that shows it and the files for code completion. |

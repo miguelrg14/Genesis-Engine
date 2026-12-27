@@ -144,6 +144,7 @@ namespace engine
         std::unique_ptr< First_Steps_View > first_steps_view;
         std::unique_ptr< Script_Help_View > script_help_view;
         bool seen_editing = false;                              // the editor starts playing, without anyone asking
+        glm::vec2 control_moved { 0.f, 0.f };                   // the play control, from the top centre
 
         std::array< bool, std::size_t(Panel::count) > open;
 
@@ -223,6 +224,9 @@ namespace engine
 
         /// The console over the game, if it is open.
         void draw_quick_console ();
+
+        /// Stop, pause and one frame over a game that is played in the whole window.
+        void draw_play_control ();
 
         /// When everything is on the screen: the image of the scene takes the size of its window.
         void end_frame    ();

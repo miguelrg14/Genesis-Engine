@@ -109,6 +109,9 @@ namespace engine
         /// The same, heard from a point of the world.
         void play_sound_at (const std::string & path, const glm::vec3 & position, float volume = 1.f, float pitch = 1.f) const;
 
+        /// Takes the mouse for the game, or lets it go (see Input::capture_mouse).
+        void capture_mouse (bool wanted) const;
+
         /// Destroys an entity (this one by default) at the end of the script pass,
         /// after calling on_destroy on its scripts. Safe to call from on_update.
         void destroy (Entity target = null_entity) const;

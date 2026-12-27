@@ -4,6 +4,7 @@
 #include "scripting/Script.hpp"
 #include "audio/Audio.hpp"
 #include "components/Scene_Tags.hpp"
+#include "core/Input.hpp"
 #include "resources/Resource_Manager.hpp"
 #include "scene/Scene.hpp"
 #include "systems/Script_System.hpp"
@@ -49,6 +50,11 @@ namespace engine
         if (!owner || !owner->audio || !resources ()) return;
 
         owner->audio->play (resources ()->sound (path), { .volume = volume, .pitch = pitch, .in_world = true, .position = position });
+    }
+
+    void Script::capture_mouse (bool wanted) const
+    {
+        if (owner) owner->capture_mouse (wanted);
     }
 
     void Script::destroy (Entity target) const

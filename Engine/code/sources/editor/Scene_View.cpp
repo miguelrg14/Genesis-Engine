@@ -65,6 +65,13 @@ namespace engine
 
         services.debug_ui.set_area (area);
 
+        // After Escape, a click on the picture gives the mouse back to the game.
+        if (services.editor.is_playing () && ImGui::IsItemHovered () && ImGui::IsMouseClicked (ImGuiMouseButton_Left))
+        {
+            ImGui::SetWindowFocus ();
+            services.editor.give_mouse ();
+        }
+
         for (const Asset_Type type : { Asset_Type::model, Asset_Type::prefab, Asset_Type::material, Asset_Type::sound, Asset_Type::texture, Asset_Type::animation })
         {
             if (const auto asset = accept_asset (type)) services.editor.drop (*asset);

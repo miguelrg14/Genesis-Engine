@@ -291,6 +291,17 @@ TEST (the_values_of_every_kind_are_saved_and_read_back)
     CHECK (number (lifted, "speed") == 7.5 && text (lifted, "way") == "run" && text (lifted, "noise") == "sounds/a.wav");
 }
 
+TEST (a_lua_script_asks_for_the_mouse)
+{
+    World world;
+
+    // There is no window to take it: asked for, and not captured.
+    world.run ("input.capture_mouse (true); self.transform.position = vec3 (input.is_mouse_captured () and 1 or 2, 0, 0)");
+
+    CHECK (world.input.wants_mouse ());
+    CHECK (world.position (world.scene.find ("test")).x == 2.f);
+}
+
 TEST (a_script_runs_in_the_order_of_the_list_with_the_cpp_ones)
 {
     World world;

@@ -256,7 +256,11 @@ namespace engine
             case Object_Kind::physics: return registry.has< Rigid_Body >(entity) || registry.has< Box_Collider >(entity) || registry.has< Shape_Collider >(entity)
                                            || registry.has< Character  >(entity) || registry.has< Joint >(entity);
             case Object_Kind::ui:      return registry.has< Ui_Canvas >(entity) || registry.has< Ui_Element >(entity);
-            case Object_Kind::count:   break;
+            case Object_Kind::sound:     return registry.has< Audio_Source     >(entity);
+            case Object_Kind::script:    return registry.has< Script_Component >(entity);
+            case Object_Kind::particles: return registry.has< Particle_Emitter >(entity);
+            case Object_Kind::animation: return registry.has< Animator         >(entity);
+            case Object_Kind::count:     break;
         }
 
         return false;

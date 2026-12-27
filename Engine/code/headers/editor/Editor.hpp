@@ -24,6 +24,7 @@ namespace engine
 {
 
     class Debug_UI_System;
+    class Input;
     class Kernel;
     class Lua_Runtime;
     class Mesh;
@@ -33,6 +34,8 @@ namespace engine
     class Scene;
     class Ui_System;
     class Window;
+
+    struct Project;
 
     struct Asset;
     struct Material;
@@ -87,6 +90,8 @@ namespace engine
         Ui_System        & ui_system;
         Debug_UI_System  & debug_ui;
         Lua_Runtime      * scripts = nullptr;
+        Input         * input   = nullptr;
+        const Project * project = nullptr;
 
         Mode        mode = Mode::playing;
         Snapshot    before_playing;             // empty when the program started playing
@@ -144,11 +149,20 @@ namespace engine
         /// Its files are read again when they change, as the shaders are.
         void set_scripts (Lua_Runtime & runtime) { scripts = &runtime; }
 
+        /// Who has the mouse while playing, and if the game of the project takes it from its start.
+        void set_game (Input & given_input, const Project & given_project) { input = &given_input; project = &given_project; }
+
+        void free_mouse ();                             // Escape: to use the windows without stopping
+        void give_mouse ();                             // a click on the scene
+
+        /// Paused with the tools hidden, the view of the editor is left behind: brings it to the game's.
+        void take_game_camera ();
+
         /// The object under the mouse in the scene window, or null_entity.
         Entity get_under_mouse () const { return find_under_mouse ().first; }
 
         /// Starts with the scene stopped, ready to edit, instead of playing.
-        void start_stopped () { stops_soon = true; }
+        void start_stopped ();
 
         // Called every frame, in this order.
 
@@ -294,7 +308,6 @@ namespace engine
         bool can_touch        (Entity entity) const;
 
         void move_camera      (float delta_time);
-        void take_game_camera ();
         void pick             ();
         void draw_labels      ();
         void move_together    (Entity leader, const std::vector< Entity > & roots, const std::function< void () > & change);

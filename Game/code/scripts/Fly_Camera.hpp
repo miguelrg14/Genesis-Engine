@@ -7,7 +7,7 @@
 
 /// Free-flying debug camera. Only acts while its Camera_Component is active.
 ///
-/// - Right mouse button (hold): look around; the cursor is captured meanwhile.
+/// - Mouse: look around. It takes the mouse when it becomes the active camera.
 /// - W A S D: move, Q E: down and up, Shift: faster.
 ///
 /// Yaw and pitch are kept here and turned into the Transform's rotation, so the

@@ -148,6 +148,10 @@ namespace engine
               "local turn = input.mouse_delta ().x" },
             { Group::input, "input.is_menu_open", "", "boolean", "True while a menu of the game has the input.",
               "if input.is_menu_open () then return end" },
+            { Group::input, "input.capture_mouse", "wanted: boolean", "", "Takes the mouse for the game, to turn a camera without holding a button. Escape lets it go in the editor.",
+              "input.capture_mouse (true)" },
+            { Group::input, "input.is_mouse_captured", "", "boolean", "True while the game has the mouse.",
+              "if input.is_mouse_captured () then end" },
 
             // ---- The scene
 

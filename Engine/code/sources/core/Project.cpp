@@ -108,7 +108,7 @@ namespace engine
 
         json["name"]        = name;
         json["first_scene"] = first_scene;
-        json["window"]      = { { "width", width }, { "height", height }, { "maximized", maximized }, { "vsync", vsync } };
+        json["window"]      = { { "width", width }, { "height", height }, { "maximized", maximized }, { "vsync", vsync }, { "captures_mouse", captures_mouse } };
 
         if (is_exported) json["exported"] = true;
 
@@ -158,6 +158,7 @@ namespace engine
             project.height    = unsigned(std::clamp (window->value ("height", int(project.height)), 240, 16384));
             project.maximized = window->value ("maximized", project.maximized);
             project.vsync     = window->value ("vsync",     project.vsync);
+            project.captures_mouse = window->value ("captures_mouse", project.captures_mouse);
         }
 
         if (const auto actions = json.find ("actions"); actions != json.end ())

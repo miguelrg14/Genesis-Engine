@@ -63,6 +63,8 @@ namespace engine
 
         for (Voice & voice : voices)
         {
+            if (paused && !voice.settings.always) continue;
+
             const std::vector< float > & samples = voice.sound->samples;
 
             float left, right;

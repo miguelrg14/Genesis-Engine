@@ -8,7 +8,7 @@
 /// Third-person camera orbiting a target entity. Only acts while its
 /// Camera_Component is active.
 ///
-/// - Right mouse button (hold) + move: orbit around the target.
+/// - Mouse: orbit around the target. It takes the mouse when it becomes the active camera.
 /// - Mouse wheel: zoom.
 ///
 /// The camera eases towards its ideal position instead of jumping there, so

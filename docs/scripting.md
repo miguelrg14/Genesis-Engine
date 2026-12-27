@@ -66,6 +66,8 @@ What the file leaves in its table, apart from functions and names that start wit
 
 **Input**: `input.is_down ("jump")`, `was_pressed`, `was_released`, `direction ("move")`, `mouse_delta ()`, `is_menu_open ()`.
 
+**The mouse**: `input.capture_mouse (true)` hides it and keeps it in the window, so that `mouse_delta ()` turns a camera without holding a button; `input.is_mouse_captured ()` says if the game has it now. In the editor `Escape` frees it and a click on the scene gives it back, and an open menu of the game frees it by itself. In C++, `capture_mouse (true)` from a script. *The game takes the mouse*, in the settings of the project, asks for it from the start.
+
 **Other**: `log`, `print`, `warn`, `time ()`, `random ()`, `math.clamp`, `math.lerp`, and of Lua `math`, `string`, `table`, `utf8` and `coroutine`.
 
 ## Objects

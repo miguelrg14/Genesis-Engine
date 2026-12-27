@@ -356,16 +356,24 @@ TEST (objects_are_told_apart_by_kind)
     Folder_World world;
 
     const Entity lamp = world.named ("Lamp"), eye = world.named ("Eye"), crate = world.named ("Crate"), panel = world.named ("Panel");
+    const Entity horn = world.named ("Horn"), brain = world.named ("Brain"), smoke = world.named ("Smoke"), fox = world.named ("Fox");
 
     world.registry.add< Light_Component  >(lamp);
     world.registry.add< Camera_Component >(eye);
     world.registry.add< Box_Collider     >(crate);
     world.registry.add< Ui_Element       >(panel);
 
-    const Entity all[] = { lamp, eye, crate, panel };
+    world.registry.add< Audio_Source     >(horn);
+    world.registry.add< Script_Component >(brain);
+    world.registry.add< Particle_Emitter >(smoke);
+    world.registry.add< Animator         >(fox);
+
+    const Entity all[] = { lamp, eye, crate, panel, horn, brain, smoke, fox };
+
+    static_assert(std::size (all) == std::size_t(Object_Kind::count));
 
     for (std::size_t kind = 0; kind < std::size_t(Object_Kind::count); ++kind)
     {
-        for (std::size_t i = 0; i < 4; ++i) CHECK (is_of_kind (world.registry, all[i], Object_Kind(kind)) == (i == kind));
+        for (std::size_t i = 0; i < std::size (all); ++i) CHECK (is_of_kind (world.registry, all[i], Object_Kind(kind)) == (i == kind));
     }
 }

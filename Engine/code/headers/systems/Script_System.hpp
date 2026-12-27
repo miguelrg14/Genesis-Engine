@@ -30,7 +30,7 @@ namespace engine
         friend class Script;
 
         Event_Bus        & events;
-        const Input      & input;
+        Input            & input;
         Window           * window;
         Resource_Manager * resources;
         Scene            * scene = nullptr;
@@ -43,7 +43,7 @@ namespace engine
 
     public:
 
-        Script_System (Registry & registry, Event_Bus & events, const Input & input,
+        Script_System (Registry & registry, Event_Bus & events, Input & input,
                        Window * window = nullptr, Resource_Manager * resources = nullptr);
 
         /// Lets scripts spawn prefabs.
@@ -58,6 +58,9 @@ namespace engine
 
         /// Gives a script what it needs and calls its on_create, if it has not been done.
         void prepare (Script & script, Entity entity);
+
+        /// What Script::capture_mouse and the one of Lua do.
+        void capture_mouse (bool wanted);
 
         /// The object and what is under it go away at the end of the pass.
         void request_destroy (Entity entity);

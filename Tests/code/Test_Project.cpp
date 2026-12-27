@@ -103,6 +103,19 @@ TEST (a_project_goes_to_text_and_back)
     CHECK (copy.input.find ("move")->is_direction);
 }
 
+TEST (the_project_keeps_if_it_captures_the_mouse)
+{
+    Project project;
+    project.captures_mouse = true;
+
+    CHECK (Project::from_text (project.to_text ()).captures_mouse);
+}
+
+TEST (an_old_project_does_not_capture_the_mouse)
+{
+    CHECK (!Project::from_text (R"({ "window": { "width": 800 } })").captures_mouse);
+}
+
 TEST (a_project_with_mistakes_keeps_the_rest)
 {
     const Project project = Project::from_text (R"({ "window": { "width": -5 }, "actions": { "jump": ["key:Space", "key:Nope"] } })");

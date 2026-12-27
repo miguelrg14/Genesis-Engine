@@ -1055,6 +1055,21 @@ namespace engine::ui
     namespace
     {
 
+        /// As many as the value needs, up to five: a scale of 0.011 is not "0.0", and 180 has none.
+        int decimals_of (float value)
+        {
+            const float enough = std::max (std::abs (value), 0.001f) * 0.0005f;
+
+            float scale = 1.f;
+
+            for (int decimals = 0; decimals < 5; ++decimals, scale *= 10.f)
+            {
+                if (std::abs (std::round (value * scale) / scale - value) <= enough) return decimals;
+            }
+
+            return 5;
+        }
+
         bool edit_axes (const char * label, float * values, int count, float speed)
         {
             static constexpr const char * names[] = { "X", "Y", "Z" };
@@ -1065,16 +1080,35 @@ namespace engine::ui
 
             const float gap   = em () * 0.3f, chip = em () * 1.15f, round = ImGui::GetStyle ().FrameRounding;
             const float each  = std::floor ((ImGui::GetContentRegionAvail ().x - gap * float(count - 1)) / float(count));
-            const float field = std::max (each - chip, em ());
 
-            // With room, three decimals.
-            const char * const format = field > em () * 4.2f ? "%.3f" : field > em () * 2.6f ? "%.2f" : "%.1f";
-
-            bool changed = false;
+            // Rounding leaves things like -0.00001, which would be read as "-0.00".
+            float shown  [3] {};
+            char  formats[3][8] {};
+            float widest = 0.f;
 
             for (int axis = 0; axis < count; ++axis)
             {
-                if (axis > 0) ImGui::SameLine (0.f, gap);
+                shown[axis] = std::abs (values[axis]) < 0.0001f ? 0.f : values[axis];
+
+                std::snprintf (formats[axis], sizeof(formats[axis]), "%%.%df", decimals_of (shown[axis]));
+
+                char text[64];
+                std::snprintf (text, sizeof(text), formats[axis], double(shown[axis]));
+                widest = std::max (widest, ImGui::CalcTextSize (text).x);
+            }
+
+            // In a panel too narrow for the numbers side by side, one under another: they are read whole,
+            // and clear of the letter, which covers the edge of its field.
+            const bool  stacked = widest + round + px (2.f) > each - chip;
+            const float field   = std::max (stacked ? ImGui::GetContentRegionAvail ().x - chip : each - chip, em ());
+
+            bool changed = false;
+
+            ImGui::BeginGroup ();
+
+            for (int axis = 0; axis < count; ++axis)
+            {
+                if (axis > 0 && !stacked) ImGui::SameLine (0.f, gap);
 
                 const ImVec2 corner = ImGui::GetCursorScreenPos ();
                 const float  height = ImGui::GetFrameHeight ();
@@ -1084,10 +1118,7 @@ namespace engine::ui
                 ImGui::SetNextItemWidth   (field);
                 ImGui::PushStyleVar       (ImGuiStyleVar_FramePadding, { em () * 0.2f, ImGui::GetStyle ().FramePadding.y });
 
-                // Rounding leaves things like -0.00001, which would be read as "-0.00".
-                float shown = std::abs (values[axis]) < 0.0005f ? 0.f : values[axis];
-
-                if (ImGui::DragFloat ("##axis", &shown, speed, 0.f, 0.f, format, ImGuiSliderFlags_NoRoundToFormat)) { values[axis] = shown; changed = true; }
+                if (ImGui::DragFloat ("##axis", &shown[axis], speed, 0.f, 0.f, formats[axis], ImGuiSliderFlags_NoRoundToFormat)) { values[axis] = shown[axis]; changed = true; }
 
                 ImGui::PopStyleVar ();
                 ImGui::PopID       ();
@@ -1100,6 +1131,7 @@ namespace engine::ui
                 list.AddText       ({ corner.x + (chip - text.x) * 0.5f, corner.y + (height - text.y) * 0.5f }, text_over (tint), names[axis]);
             }
 
+            ImGui::EndGroup ();
             ImGui::PopID ();
 
             return changed;

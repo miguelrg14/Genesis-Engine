@@ -54,6 +54,7 @@ namespace engine
         kernel   .set_jobs (jobs);
 
         input.set_map (&project.input);
+        input.capture_mouse (project.captures_mouse);           // a finished game never calls Editor::play
 
         if (project.is_exported) debug_ui_system.lock ();
 
@@ -72,6 +73,7 @@ namespace engine
 
         script_system.set_lua (lua_runtime);
         editor       .set_scripts (lua_runtime);
+        editor       .set_game (input, project);
         script_system.set_scene (scene);
         script_system.set_audio (audio);
         script_system.set_physics (physics_system);

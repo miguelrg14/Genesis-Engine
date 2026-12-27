@@ -2,6 +2,8 @@
 // This code is released under the MIT License.
 
 #include "editor/Editor.hpp"
+#include "core/Input.hpp"
+#include "core/Project.hpp"
 
 #include "Look.hpp"
 #include "Widgets.hpp"
@@ -177,10 +179,25 @@ namespace engine
     // ------------------------------------------------------------------------
     // Playing and stopping
 
+    void Editor::start_stopped ()
+    {
+        stops_soon = true;
+
+        // The scripts run once before stopping: they must not take the mouse for an instant.
+        if (input) input->allow_mouse (false);
+    }
+
+    void Editor::free_mouse () { if (input) input->allow_mouse (false); }
+    void Editor::give_mouse () { if (input) input->allow_mouse (true);  }
+
     void Editor::play ()
     {
+        if (input) input->allow_mouse (true);
+
         if (mode == Mode::editing)
         {
+            if (input) input->capture_mouse (project && project->captures_mouse);
+
             record_changes ();
             before_playing  = take_snapshot ();
             edit_camera     = camera;
@@ -207,8 +224,7 @@ namespace engine
 
         mode = Mode::paused;
         kernel.set_simulation_running (false);
-        window.set_mouse_captured (false);
-        debug_ui.set_visible (true);
+        free_mouse ();
         take_game_camera ();
     }
 
@@ -223,7 +239,8 @@ namespace engine
 
         mode = Mode::editing;
         kernel.set_simulation_running (false);
-        window.set_mouse_captured (false);
+        free_mouse ();
+        if (input) input->capture_mouse (false);
         debug_ui.set_visible (true);
 
         if (scripts) (void) scripts->take_scene ();             // one asked for and not loaded yet

@@ -71,6 +71,9 @@ namespace engine
         bool                       mouse_on_ui  = false;
         bool                       mouse_hidden = false;
 
+        bool mouse_wanted  = false;                             // by the game
+        bool mouse_allowed = true;                              // the editor says no outside the game
+
         const Input_Map                   * map = nullptr;
         mutable std::vector< std::string >  unknown;            // actions that were asked for and do not exist
 
@@ -107,6 +110,18 @@ namespace engine
 
         /// Captured by the window: its position means nothing.
         bool is_mouse_hidden () const { return mouse_hidden; }
+
+        // Who has the mouse. A captured mouse is not seen and only says how much it moves.
+
+        /// What the game asks: scripts use it to turn a camera without holding a button.
+        void capture_mouse (bool wanted)  { mouse_wanted  = wanted;  }
+        bool wants_mouse   () const       { return mouse_wanted;     }
+
+        /// What the editor permits: not while editing or paused, nor after Escape until the scene is clicked.
+        void allow_mouse   (bool allowed) { mouse_allowed = allowed; }
+
+        /// What the window does: asked for, permitted, and without a menu of the game open.
+        bool takes_mouse   () const       { return mouse_wanted && mouse_allowed && !menu_open; }
 
         // The devices.
 

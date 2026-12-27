@@ -33,7 +33,8 @@ namespace engine
         Kernel       & kernel;
         Event_Filter   filter;
 
-        SDL_GameController * gamepad = nullptr;
+        SDL_GameController * gamepad    = nullptr;
+        bool                 took_mouse = false;
 
     public:
 

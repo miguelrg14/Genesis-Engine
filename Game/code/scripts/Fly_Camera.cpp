@@ -14,15 +14,13 @@ void Fly_Camera::on_update (float delta_time)
 
     if (!active) { was_active = false; return; }
 
-    if (!was_active) { read_rotation (); was_active = true; }
+    if (!was_active) { read_rotation (); was_active = true; capture_mouse (true); }
 
     const Input & keys      = input ();
     Transform   & transform = get< Transform >();
 
-    if (keys.was_pressed  ("orbit") && window ()) window ()->set_mouse_captured (true );
-    if (keys.was_released ("orbit") && window ()) window ()->set_mouse_captured (false);
-
-    if (keys.is_down ("orbit"))
+    // Without holding a button: in the editor, Escape lets the mouse go.
+    if (keys.is_mouse_hidden ())
     {
         const glm::ivec2 delta = keys.get_mouse_delta ();
 

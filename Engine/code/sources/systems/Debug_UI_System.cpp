@@ -217,7 +217,18 @@ namespace engine
 
             if (event.type == SDL_TEXTINPUT && skip_text) return Capture{ true, true };
 
+            // Escape lets the mouse go without stopping anything; the game still gets the key. And so does
+            // leaving for another program, not from one window of the editor to another.
+
+            const bool escaped = event.type == SDL_KEYDOWN && event.key.repeat == 0 && event.key.keysym.scancode == SDL_SCANCODE_ESCAPE && window.is_mouse_captured ();
+            const bool left    = event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_FOCUS_LOST && !SDL_GetKeyboardFocus ();
+
+            if (editor && !locked && (escaped || left) && editor->is_playing ()) editor->free_mouse ();
+
             ImGui_ImplSDL2_ProcessEvent (&event);
+
+            // With the mouse, the game has everything.
+            if (window.is_mouse_captured ()) return Capture{};
 
             const ImGuiIO & state = ImGui::GetIO ();
 
@@ -273,9 +284,12 @@ namespace engine
 
         ImGuiIO & io = ImGui::GetIO ();
 
-        // While the game has the mouse, its position means nothing.
-        if (window.is_mouse_captured ()) io.ConfigFlags |=  (ImGuiConfigFlags_NoMouse | ImGuiConfigFlags_NoMouseCursorChange);
-        else                             io.ConfigFlags &= ~(ImGuiConfigFlags_NoMouse | ImGuiConfigFlags_NoMouseCursorChange);
+        // While the game has the mouse, its position means nothing, and Space or Enter must not press a
+        // button of the tools.
+        constexpr int no_mouse = ImGuiConfigFlags_NoMouse | ImGuiConfigFlags_NoMouseCursorChange;
+
+        if (window.is_mouse_captured ()) io.ConfigFlags = (io.ConfigFlags | no_mouse) & ~ImGuiConfigFlags_NavEnableKeyboard;
+        else                             io.ConfigFlags = (io.ConfigFlags & ~no_mouse) | ImGuiConfigFlags_NavEnableKeyboard;
 
         if (workspace) workspace->begin_frame ();
 
@@ -330,6 +344,13 @@ namespace engine
 
         area = { { screen.Pos.x, screen.Pos.y }, { screen.Size.x, screen.Size.y }, !io.WantCaptureMouse, !io.WantCaptureKeyboard, window.get_screen_scale () };
 
+        if (!visible && editor && !locked)
+        {
+            render_system.set_free_view (std::nullopt);             // the camera of the game, also while paused
+
+            if (editor->is_playing () && !io.WantCaptureMouse && ImGui::IsMouseClicked (ImGuiMouseButton_Left)) editor->give_mouse ();
+        }
+
         if (const auto & output = render_system.get_output ())
         {
             // The tools have just been hidden: this frame of the scene is still in the texture.
@@ -352,7 +373,11 @@ namespace engine
 
         ImGui::End ();
 
-        if (workspace) workspace->draw_quick_console ();
+        if (workspace)
+        {
+            workspace->draw_quick_console ();
+            workspace->draw_play_control  ();
+        }
     }
 
     void Debug_UI_System::draw_overlays (const View_Area & where)

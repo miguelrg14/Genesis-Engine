@@ -34,7 +34,9 @@ namespace engine
 
         void            set_volume   (float value);
         void            set_muted    (bool value);
+        /// Pauses the sounds of the game, not the ones that are asked for with `always`.
         void            set_paused   (bool value);
+        bool            is_playing   (Mixer::Voice_Id id) const;
 
         bool            is_available () const { return device != 0; }
         bool            is_muted     () const { return muted;  }

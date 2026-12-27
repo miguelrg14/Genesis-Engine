@@ -3,6 +3,7 @@
 
 #include "systems/Script_System.hpp"
 
+#include "core/Input.hpp"
 #include "core/Log.hpp"
 #include "scene/Scene.hpp"
 #include "scripting/Lua_Runtime.hpp"
@@ -16,7 +17,7 @@ namespace engine
 
     Script_System::Script_System
     (
-        Registry & given_registry, Event_Bus & given_events, const Input & given_input,
+        Registry & given_registry, Event_Bus & given_events, Input & given_input,
         Window * given_window, Resource_Manager * given_resources
     )
     :
@@ -84,6 +85,11 @@ namespace engine
         }
 
         destroy_requested ();
+    }
+
+    void Script_System::capture_mouse (bool wanted)
+    {
+        input.capture_mouse (wanted);
     }
 
     void Script_System::prepare (Script & script, Entity entity)

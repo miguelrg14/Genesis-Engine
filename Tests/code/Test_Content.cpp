@@ -92,6 +92,61 @@ TEST (mixer_has_a_limit_of_voices)
     CHECK (mixer.play (nullptr, {}) == 0);
 }
 
+namespace
+{
+
+    float loudest (Mixer & mixer, std::size_t frames)
+    {
+        std::vector< float > output (frames * 2);
+        mixer.mix (output.data (), frames);
+
+        float peak = 0.f;
+        for (const float sample : output) peak = std::max (peak, std::abs (sample));
+        return peak;
+    }
+
+}
+
+TEST (a_paused_mixer_only_plays_the_tools)
+{
+    Mixer mixer;
+
+    auto sound = std::make_shared< Sound >();
+    sound->samples.assign (100, 0.5f);
+
+    const auto game = mixer.play (sound, {});
+
+    mixer.set_paused (true);
+    CHECK (loudest (mixer, 200) == 0.f);
+    CHECK (mixer.is_playing (game));                // it has not advanced, so it has not ended
+
+    const auto tool = mixer.play (sound, { .always = true });
+    CHECK (loudest (mixer, 200) > 0.3f);
+    CHECK (!mixer.is_playing (tool));
+    CHECK (mixer.is_playing (game));
+}
+
+TEST (the_game_goes_on_where_it_was_after_a_pause)
+{
+    Mixer mixer;
+
+    // Silent in its first half: what is heard after the pause says where it goes on.
+    auto sound = std::make_shared< Sound >();
+    sound->samples.assign (100, 0.f);
+    sound->samples.resize (200, 0.5f);
+
+    const auto voice = mixer.play (sound, {});
+
+    CHECK (loudest (mixer, 100) == 0.f);
+
+    mixer.set_paused (true);
+    CHECK (loudest (mixer, 500) == 0.f);
+
+    mixer.set_paused (false);
+    CHECK (loudest (mixer, 100) > 0.3f);
+    CHECK (!mixer.is_playing (voice));
+}
+
 TEST (particles_are_born_at_their_rate_and_die)
 {
     Particle_Emitter emitter;

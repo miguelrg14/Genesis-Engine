@@ -149,7 +149,18 @@ namespace engine
 
     void Audio::set_paused (bool value)
     {
-        if (device) SDL_PauseAudioDevice (device, value ? 1 : 0);
+        if (!device) return;
+
+        const Lock lock (device);
+        mixer.set_paused (value);
+    }
+
+    bool Audio::is_playing (Mixer::Voice_Id id) const
+    {
+        if (!device) return false;
+
+        const Lock lock (device);
+        return mixer.is_playing (id);
     }
 
 }

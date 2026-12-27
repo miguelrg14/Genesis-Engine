@@ -9,6 +9,9 @@
     <ClInclude Include="..\code\Test_Framework.hpp">
       <Filter>code</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\Input_Tester.hpp">
+      <Filter>code</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\code\Test_Collisions.cpp">
@@ -105,6 +108,12 @@
       <Filter>code</Filter>
     </ClCompile>
     <ClCompile Include="..\code\Test_Preview_Choice.cpp">
+      <Filter>code</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\Test_Hierarchy_Tree.cpp">
+      <Filter>code</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\Test_Input_Mouse.cpp">
       <Filter>code</Filter>
     </ClCompile>
   </ItemGroup>

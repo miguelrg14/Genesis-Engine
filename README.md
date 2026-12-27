@@ -27,7 +27,7 @@ It revisits the final assignment of the *Graphics Engines and Plugins* course (G
 | **Sky and image** | Physical sky that follows the sun and lights the scene (image-based lighting), ambient occlusion, bloom, distance fog, ACES tone mapping. |
 | **Animation** | glTF models with skeleton and clips, cross-fades, skinning on the GPU. |
 | **Scenes** | Levels, prefabs and materials are JSON files. A copy of a prefab keeps only what is different in it, in any of its parts, and receives the rest from the file. One `reflect` function per type is enough to save it, load it and edit it. |
-| **Editor** | Windows that dock, resize, stack as tabs or leave the main window; five layouts and your own, nine colour themes and your own, made from one colour and always readable, with gradients of two to eight colours that flow like liquid paint, keys that can be changed, a command palette, and any size, sharp at any scale of Windows. Create, select several objects, change them together, group and undo; folders with a colour and an icon that hide or lock what is inside, and filters by kind; play inside the editor and stop to get the scene back; inspector for any component or script, with visual editors for curves and gradients; a window for materials with a live preview; first steps for who opens it the first time; a toolbar that fits any width and size; hot reload of shaders and textures. |
+| **Editor** | Windows that dock, resize, stack as tabs or leave the main window; five layouts and your own, nine colour themes and your own, made from one colour and always readable, with gradients of two to eight colours that flow like liquid paint, keys that can be changed, a command palette, and any size, sharp at any scale of Windows. Create, select several objects, change them together, group and undo; folders with a colour and an icon that hide or lock what is inside, filters by kind (lights, cameras, physics, interface, sounds, scripts, particles, animation) and by name that keep the tree; play inside the editor or in the whole window, pause, step one frame and stop to get the scene back; inspector for any component or script, with visual editors for curves and gradients; a window for materials with a live preview; first steps for who opens it the first time; a toolbar that fits any width and size; hot reload of shaders and textures. |
 | **Game interface** | Text, images, buttons, bars and lists as components, with anchors for any screen size, moved with the mouse in the scene. Menus work with mouse, keyboard and gamepad; a button can do the same as any input action. |
 | **Sound and particles** | Own mixer with volume, pitch and position over SDL audio; instanced particles with emitters in the scene, whose size and colour over their life are a curve and a gradient. |
 | **Projects** | A game is a folder with its assets and a `project.json`. *Build game* writes a folder with the finished game, which starts without the editor. |
@@ -41,7 +41,7 @@ It revisits the final assignment of the *Graphics Engines and Plugins* course (G
 | **Profiler** | What each thread and the graphics card did in each of the last 300 frames, with a pause at the first slow one. Traces open in Perfetto. |
 | **Console** | Log and commands with completion: open scenes, spawn prefabs, read and change any field of an entity. The game adds its own. |
 | **Asset browser** | Thumbnails of models, materials and textures, dragged to the scene or to a field; a material is edited with a double click and deleted after choosing what takes its place. Folders with a menu on the right button to create, add, copy, move and delete, favourites, sorting, back and forward, and files dropped from Windows. What is moved or renamed is changed in everything that uses it; what is deleted goes to the recycle bin. |
-| **Tests and CI** | 394 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
+| **Tests and CI** | 462 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The editor: a bar of liquid paint in many colours, the hierarchy at the left, the arena in the middle with the handles of the selected object, the inspector at the right with a coloured card for each component, and the materials as spheres at the bottom" width="900">
@@ -110,17 +110,19 @@ Collect the 5 orbs in the arena within 90 seconds. Patrolling drones send you ba
 | `W` `A` `S` `D` | Move (relative to the camera) |
 | `Shift` (hold) | Run |
 | `Space` | Jump |
-| Right mouse (hold) + move | Orbit the camera |
+| Mouse | Orbit the camera (the game takes the mouse) |
 | Mouse wheel | Zoom |
 | `R` | New round |
 | `F1` | The game in the whole window, or inside the editor |
-| `F2` / `F3` | Play or stop / pause |
+| `F2` / `F3` / `F4` | Play or stop / pause / one frame |
 | Key to the left of `1` | Console |
-| `Tab` | Free fly camera (`W` `A` `S` `D` + `Q` / `E`, right mouse to look) |
+| `Tab` | Free fly camera (`W` `A` `S` `D` + `Q` / `E`, mouse to look) |
 | `C` | Add / remove 1,000 spinning cubes (stress test) |
 | `T` (hold) | Time of day: the sun moves, and the sky, the light and the shadows with it |
 | `L` / `F` / `X` / `V` / `M` | Pause light / fog / wireframe / vsync / mute |
-| `Esc` | Stop, or quit if the game has the whole window |
+| `Esc` | In the editor, frees the mouse without stopping: click the scene to play again. In a built game, quits |
+
+While a game is played in the whole window, a small control in the top right corner stops, pauses and steps it, and shows the tools; it can be dragged by its grip. Neither it nor the freeing of the mouse is in a built game, and with `--play` `Esc` only frees the mouse: close the window to quit.
 
 With a gamepad: left stick to move, `X` to run, right stick to orbit, `A` to jump and `Start` for a new round.
 
