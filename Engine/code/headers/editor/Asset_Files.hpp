@@ -39,6 +39,17 @@ namespace engine
 
     enum class Asset_Sort { name, type, date, size };
 
+    /// Materials live in one file, materials.json, and are shown inside this folder. A real folder
+    /// of that name is the same one.
+    inline constexpr const char * material_folder = "materials";
+
+    /// Puts that folder among the entries, sorted by path as they are, unless there is a real one.
+    void add_material_folder (std::vector< Asset_Entry > & entries);
+
+    /// Whether the materials are among what is seen: inside their folder, and in a flat list
+    /// (a search, a type) that starts there or at the root.
+    bool lists_materials (const std::string & folder, bool flat);
+
     /// Every folder and file inside, sorted by path.
     std::vector< Asset_Entry > list_entries (const std::string & root);
 

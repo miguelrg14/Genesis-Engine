@@ -389,3 +389,26 @@ TEST (the_shell_receives_a_path_that_it_understands)
     CHECK (platform::shell_path ("C:/") == L"C:\\");
     CHECK (platform::shell_path ({}).empty ());
 }
+
+TEST (materials_have_a_folder_that_is_shared_with_a_real_one)
+{
+    std::vector< Asset_Entry > entries { { "models", true }, { "music.wav", false }, { "textures", true } };
+
+    add_material_folder (entries);
+
+    CHECK (entries.size () == 4 && entries[0].path == "materials" && entries[0].is_folder);
+    CHECK (std::ranges::is_sorted (entries, {}, &Asset_Entry::path));
+
+    add_material_folder (entries);                              // there is one already
+
+    CHECK (entries.size () == 4);
+}
+
+TEST (materials_are_seen_in_their_folder_and_in_flat_lists)
+{
+    CHECK (!lists_materials ("",          false));              // the root has only folders and files
+    CHECK ( lists_materials ("materials", false));
+    CHECK ( lists_materials ("",          true));               // a search or a type
+    CHECK ( lists_materials ("materials", true));
+    CHECK (!lists_materials ("textures",  true));
+}

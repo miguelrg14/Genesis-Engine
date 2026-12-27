@@ -35,7 +35,7 @@ namespace engine
         namespace fs = std::filesystem;
 
         /// The folders whose name says what is inside, and the root.
-        bool is_fixed (const std::string & path) { return path.empty () || path == "scenes" || path == "prefabs" || path == "animations" || path == "shaders"; }
+        bool is_fixed (const std::string & path) { return path.empty () || path == "scenes" || path == "prefabs" || path == "animations" || path == "shaders" || path == material_folder; }
 
         bool is_at (const std::string & path, const std::string & folder) { return path == folder || path.starts_with (folder + "/"); }
 
@@ -188,7 +188,10 @@ namespace engine
         }
 
         if (ui::menu_item (Icon::star,   Tint::yellow, is_favourite (path) ? "Remove from favourites" : "Add to favourites")) flip_favourite (path);
-        if (ui::menu_item (Icon::folder, Tint::teal,   "Show in Windows")) platform::show_folder (platform::from_utf8 (get_root () + path));
+        // The folder of the materials is not on the disk until a file is put in it.
+        const bool on_disk = fs::is_directory (platform::from_utf8 (get_root () + path));
+
+        if (ui::menu_item (Icon::folder, Tint::teal, "Show in Windows", nullptr, false, on_disk)) platform::show_folder (platform::from_utf8 (get_root () + path));
         if (ui::menu_item (Icon::redo,   Tint::blue,   "Refresh"))         refresh ();
 
         // On the empty space nothing takes away the folder that is open: that is for its row and its cell.
@@ -197,7 +200,7 @@ namespace engine
         ImGui::Separator ();
 
         if (ui::menu_item (Icon::pencil, Tint::orange, "Cut",  "Ctrl+X", false, !is_fixed (path))) { clipboard = { item }; clipboard_cuts = true;  }
-        if (ui::menu_item (Icon::copy,   Tint::teal,   "Copy", "Ctrl+C"))                          { clipboard = { item }; clipboard_cuts = false; }
+        if (ui::menu_item (Icon::copy,   Tint::teal,   "Copy", "Ctrl+C", false, on_disk))          { clipboard = { item }; clipboard_cuts = false; }
 
         if (ui::menu_item (Icon::copy, Tint::blue, "Duplicate", "Ctrl+D")) { chosen = { item }; duplicate (); }
 
@@ -227,9 +230,9 @@ namespace engine
             if (ui::menu_item (Icon::animation, Tint::pink, "New animation for it")) ask_name (Name_Question::Purpose::new_animation, "animations", item);
         }
 
-        if (!is_material && is_flat () && ui::menu_item (Icon::assets, Tint::yellow, "Show in its folder"))
+        if (is_flat () && ui::menu_item (Icon::assets, Tint::yellow, "Show in its folder"))
         {
-            go (parent_of (item.path));
+            go (is_material ? std::string(material_folder) : parent_of (item.path));
             chosen = { item };
         }
 
@@ -297,7 +300,10 @@ namespace engine
     {
         std::vector< Item > items;
 
-        for (const Item & item : chosen) if (!item.is_material ()) items.push_back (item);
+        for (const Item & item : chosen)
+        {
+            if (!item.is_material () && fs::exists (platform::from_utf8 (get_root () + item.path))) items.push_back (item);
+        }
 
         if (items.empty ()) { log_warning ("Assets: a material is not a file; use Duplicate"); return; }
 
@@ -853,7 +859,7 @@ namespace engine
             {
                 const std::string path = join_path (asked.folder, name);
 
-                fs::create_directory (platform::from_utf8 (get_root () + path), error);
+                fs::create_directories (platform::from_utf8 (get_root () + path), error);     // inside materials, that one too
 
                 if (error) { log_error ("Assets: cannot make the folder: %s", error.message ().c_str ()); return; }
 
@@ -930,7 +936,7 @@ namespace engine
                 material_list = resources.material_names ();
 
                 // Where it can be seen.
-                if (!(shown == Asset_Type::material || everything)) go ("");
+                if (!(shown == Asset_Type::material || everything)) go (material_folder);
 
                 select ({ name, Asset_Type::material });
                 services.editor.mark_changed ();

@@ -271,6 +271,20 @@ namespace engine
 
     std::string join_path (const std::string & folder, const std::string & name) { return folder.empty () ? name : folder + "/" + name; }
 
+    void add_material_folder (std::vector< Asset_Entry > & entries)
+    {
+        const auto place = std::ranges::lower_bound (entries, std::string(material_folder), {}, &Asset_Entry::path);
+
+        if (place != entries.end () && place->path == material_folder && place->is_folder) return;
+
+        entries.insert (place, { material_folder, true });
+    }
+
+    bool lists_materials (const std::string & folder, bool flat)
+    {
+        return folder == material_folder || (flat && folder.empty ());
+    }
+
     std::vector< Asset_Entry > list_entries (const std::string & root)
     {
         std::vector< Asset_Entry > entries;

@@ -109,6 +109,9 @@ namespace engine
 
     void Asset_Browser::select (const Asset & asset)
     {
+        // A material that is asked for is shown where it is.
+        if (asset.type == Asset_Type::material && !is_flat () && folder () != material_folder) go (material_folder);
+
         users_of.clear ();
         selected   = asset;
         selections = services.debug_ui.get_selection_count ();
@@ -161,6 +164,7 @@ namespace engine
         if (is_new)
         {
             entries   = list_entries (get_root ());
+            add_material_folder (entries);
             next_scan = ImGui::GetTime () + 1.0;
         }
 
@@ -625,8 +629,8 @@ namespace engine
             if (matches (entry.path)) cells.push_back (entry);
         }
 
-        // Materials are not files: they are seen at the root, and in the flat lists of all.
-        if (folder ().empty () && (!shown || *shown == Asset_Type::material))
+        // Materials are not files: they are seen inside their folder, and in the flat lists of all.
+        if (lists_materials (folder (), flat) && (!shown || *shown == Asset_Type::material))
         {
             for (const std::string & name : material_list) if (matches (name)) cells.push_back ({ name, false, Asset_Type::material, {}, 0 });
         }
@@ -809,10 +813,12 @@ namespace engine
             {
                 ui::draw_icon (list, Icon::folder, { corner.x + size * 0.14f, corner.y + size * 0.12f }, size * 0.72f, ui::color (Tint::yellow));
 
-                const auto inside = std::ranges::count_if (entries, [&] (const Asset_Entry & other)
+                auto inside = std::ranges::count_if (entries, [&] (const Asset_Entry & other)
                 {
                     return parent_of (other.path) == entry.path && (other.is_folder || other.type != Asset_Type::other);
                 });
+
+                if (entry.path == material_folder) inside += std::ptrdiff_t(material_list.size ());
 
                 const std::string number = std::to_string (inside);
                 list.AddText ({ end.x - ImGui::CalcTextSize (number.c_str ()).x - ui::em () * 0.35f, corner.y + ui::em () * 0.2f }, ui::color (ui::theme ().dim), number.c_str ());
