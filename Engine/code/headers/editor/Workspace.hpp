@@ -23,6 +23,7 @@ namespace engine
 
     struct Action;
     class Actions;
+    class Animation_View;
     class Asset_Browser;
     class Audio;
     class Collision_System;
@@ -106,7 +107,7 @@ namespace engine
             bool        is_here = false;                        // the one that is open
         };
 
-        enum class Panel { scene, hierarchy, inspector, world, assets, console, profiler, stats, project, material, count };
+        enum class Panel { scene, hierarchy, inspector, world, assets, console, profiler, stats, project, material, animation, count };
 
         /// Ready-made places for the windows.
         enum class Layout
@@ -132,6 +133,7 @@ namespace engine
         std::unique_ptr< Stats_View     > stats_view;
         std::unique_ptr< Asset_Browser  > asset_browser;
         std::unique_ptr< Material_View  > material_view;
+        std::unique_ptr< Animation_View > animation_view;
         std::unique_ptr< Console_View   > console_view;
         std::unique_ptr< Profiler_View  > profiler_view;
         std::unique_ptr< Project_View   > project_view;
@@ -300,6 +302,9 @@ namespace engine
         void edit_code (const std::string & file, int line = 0);
 
         void show_material (const std::string & name);
+
+        /// The window of the animation, with the graph of that file.
+        void show_animation (const std::string & path);
 
         /// Asks what takes their place, and deletes them.
         void ask_material_removal (std::vector< std::string > names);

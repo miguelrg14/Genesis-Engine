@@ -39,6 +39,20 @@ namespace engine
             return content.str ();
         }
 
+        std::string describe_problem (const std::string & path, const std::exception & exception)
+        {
+            const std::string why = exception.what ();
+
+            return why.starts_with ("Resources:") ? why : "Resources: " + path + " " + why;
+        }
+
+        /// The same object with other content, and a version that whoever plays it has not seen.
+        void refill (Animation_Graph & graph, Animation_Graph content)
+        {
+            content.version = graph.version + 1;
+            graph           = std::move(content);
+        }
+
         bool is_gltf (const std::string & path) { return path.ends_with (".glb") || path.ends_with (".gltf"); }
 
         std::string with_slash (std::string folder)
@@ -236,23 +250,143 @@ namespace engine
         // Only to another animation: a scene with the same name is not where it went.
         if (const std::string now = find_file (path); now != path && asset_type_of (now) == Asset_Type::animation) return animation (now);
 
-        auto graph = std::make_shared< Animation_Graph >();
+        auto             graph = std::make_shared< Animation_Graph >();
+        Animation_File & file  = animation_files[path];
 
         try
         {
-            *graph = graph_from_text (read_text_file (root + path));
+            file.seen = read_text_file (root + path);
+            *graph    = graph_from_text (file.seen);
+            file.kept = to_text (*graph);
 
             log_info ("Resources: animation %s", path.c_str ());
         }
         catch (const std::exception & exception)
         {
-            const std::string why = exception.what ();
-
-            graph->problem = why.starts_with ("Resources:") ? why : "Resources: " + path + " " + why;
+            graph->problem = describe_problem (path, exception);
             log_error ("%s", graph->problem.c_str ());
         }
 
         return animations.emplace (path, std::move(graph)).first->second;
+    }
+
+    std::map< std::string, std::string > Resource_Manager::animations_to_text () const
+    {
+        std::map< std::string, std::string > texts;
+
+        for (const auto & [path, graph] : animations)
+        {
+            if (graph->problem.empty ()) texts[path] = to_text (*graph);
+        }
+
+        return texts;
+    }
+
+    void Resource_Manager::animations_from_text (const std::map< std::string, std::string > & texts)
+    {
+        for (const auto & [path, text] : texts)
+        {
+            const auto found = animations.find (path);
+
+            if (found == animations.end ()) continue;
+
+            Animation_Graph & graph = *found->second;
+
+            // One whose file is broken now is left as it is.
+            if (!graph.problem.empty () || to_text (graph) == text) continue;
+
+            refill (graph, graph_from_text (text));
+        }
+    }
+
+    std::string Resource_Manager::loaded_animation_text (const std::string & path) const
+    {
+        const auto found = animations.find (path);
+
+        if (found == animations.end () || !found->second->problem.empty ()) return {};
+
+        return animation_files.at (path).kept;
+    }
+
+    void Resource_Manager::save_animations ()
+    {
+        for (const auto & [path, graph] : animations)
+        {
+            Animation_File & file = animation_files.at (path);
+
+            if (!graph->problem.empty ()) continue;
+
+            std::string text = to_text (*graph);
+
+            if (text == file.kept) continue;
+
+            std::ofstream output (platform::from_utf8 (root + path), std::ios::binary);
+            output << text;
+            output.close ();
+
+            if (!output) throw std::runtime_error ("Resources: cannot write '" + root + path + "'");
+
+            file = { text, std::move(text) };
+        }
+    }
+
+    void Resource_Manager::discard_animations ()
+    {
+        for (const auto & [path, graph] : animations)
+        {
+            const Animation_File & file = animation_files.at (path);
+
+            if (graph->problem.empty () && to_text (*graph) != file.kept) refill (*graph, graph_from_text (file.kept));
+        }
+    }
+
+    std::vector< Resource_Manager::Animation_Reload > Resource_Manager::reload_animations ()
+    {
+        std::vector< Animation_Reload > changed;
+
+        for (const auto & [path, graph] : animations)
+        {
+            Animation_File & file = animation_files.at (path);
+
+            // There are few and they are small: they are compared, not their times, so that one that
+            // is made later is seen too.
+            std::string now;
+
+            try                              { now = read_text_file (root + path); }
+            catch (const std::exception & )  { continue; }              // not there, or being written
+
+            if (now == file.seen) continue;
+
+            file.seen = std::move(now);
+
+            const bool unsaved = graph->problem.empty () && to_text (*graph) != file.kept;
+
+            try
+            {
+                Animation_Graph read = graph_from_text (file.seen);
+                file.kept            = to_text (read);
+
+                if (unsaved) log_warning ("Resources: %s changed on disk; saving here will replace it", path.c_str ());
+                else
+                {
+                    refill   (*graph, std::move(read));
+                    log_info ("Resources: animation %s reloaded", path.c_str ());
+                }
+            }
+            catch (const std::exception & exception)
+            {
+                const std::string problem = describe_problem (path, exception);
+
+                log_error ("%s", problem.c_str ());
+
+                // With changes, they stay and can still be saved. Without, it plays on and says why.
+                if (!unsaved) { graph->problem = problem; ++graph->version; }
+            }
+
+            changed.push_back ({ path, unsaved });
+        }
+
+        return changed;
     }
 
     std::shared_ptr< Material > Resource_Manager::material (const std::string & name)
@@ -286,6 +420,24 @@ namespace engine
 
         // What the loaded graphs name too, as their files now say.
         for (auto & [path, graph] : animations) graph->model = follow_move (graph->model, from, to);
+
+        std::unordered_map< std::string, Animation_File > moved;
+
+        for (auto & [path, file] : animation_files) moved[animations.contains (path) ? path : follow_move (path, from, to)] = std::move(file);
+
+        animation_files = std::move(moved);
+
+        for (auto & [path, file] : animation_files)
+        {
+            try                             { file.seen = read_text_file (root + path); }       // Asset_Paths wrote it
+            catch (const std::exception & ) {}
+
+            if (file.kept.empty ()) continue;
+
+            Animation_Graph kept = graph_from_text (file.kept);
+            kept.model           = follow_move (kept.model, from, to);
+            file.kept            = to_text (kept);
+        }
 
         file_times.clear ();                        // they are taken again
     }
@@ -463,6 +615,7 @@ namespace engine
         sounds   .clear ();
         fonts    .clear ();
         animations.clear ();
+        animation_files.clear ();
         shaders  .clear ();
         for (auto & cache : textures) cache.clear ();
         meshes   .clear ();

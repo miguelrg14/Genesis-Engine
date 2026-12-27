@@ -5,6 +5,7 @@
 
 #include "editor/Workspace.hpp"
 
+#include "Animation_View.hpp"
 #include "Asset_Browser.hpp"
 #include "Curve_Editor.hpp"
 #include "Hierarchy_View.hpp"
@@ -97,7 +98,15 @@ namespace engine
         // With the file explorer focused, the keys that copy and delete are for the files.
         const auto in_assets    = [this] { return asset_browser->is_focused (); };
         const auto in_files     = [this] { return asset_browser->is_focused () && asset_browser->has_chosen (); };
-        const auto can_remove   = [this, some] { return asset_browser->is_focused () ? asset_browser->has_chosen () : some (); };
+        // With the animation focused, they are for its states and arrows.
+        const auto in_graph     = [this] { return animation_view->is_focused (); };
+
+        const auto can_remove   = [this, some, in_graph]
+        {
+            if (in_graph ()) return animation_view->has_chosen ();
+
+            return asset_browser->is_focused () ? asset_browser->has_chosen () : some ();
+        };
 
         // Game.
 
@@ -117,14 +126,29 @@ namespace engine
         add ("edit.cut",        "Edit", "Cut files",            Icon::pencil, Tint::orange, "Ctrl+X", [this]    { asset_browser->cut   (); },     in_files);
         add ("edit.copy",       "Edit", "Copy files",           Icon::copy,   Tint::teal,   "Ctrl+C", [this]    { asset_browser->copy  (); },     in_files);
         add ("edit.paste",      "Edit", "Paste files",          Icon::plus,   Tint::green,  "Ctrl+V", [this]    { asset_browser->paste (); },     [this] { return asset_browser->is_focused () && asset_browser->can_paste (); });
-        add ("edit.duplicate",  "Edit", "Duplicate",            Icon::copy,   Tint::blue,   "Ctrl+D", [this, &editor, in_assets] { if (in_assets ()) asset_browser->duplicate (); else editor.duplicate (); }, can_remove);
+        add ("edit.duplicate",  "Edit", "Duplicate",            Icon::copy,   Tint::blue,   "Ctrl+D", [this, &editor, in_assets, in_graph]
+        {
+            if      (in_graph  ()) animation_view->duplicate_chosen ();
+            else if (in_assets ()) asset_browser->duplicate ();
+            else                   editor.duplicate ();
+        }, can_remove);
         add ("edit.group",      "Edit", "Group",                Icon::folder, Tint::yellow, "Ctrl+G", [&editor] { editor.group (); },           some);
-        add ("edit.focus",      "Edit", "Look at the selected", Icon::target, Tint::yellow, "F",      [&editor] { editor.focus (); },           some);
+        add ("edit.focus",      "Edit", "Look at the selected", Icon::target, Tint::yellow, "F",      [this, &editor, in_graph] { if (in_graph ()) animation_view->see_chosen (); else editor.focus (); }, [some, in_graph] { return in_graph () || some (); });
         add ("edit.new_folder", "Edit", "New folder",           Icon::folder, Tint::yellow, "",       [&editor] { editor.create_folder (); });
         add ("edit.leave_folder", "Edit", "Take out of its folder", Icon::folder, Tint::orange, "",   [&editor] { editor.put_in_folder (editor.get_selected_roots (), null_entity); }, some);
         add ("edit.show_all",   "Edit", "Show and unlock every folder", Icon::eye, Tint::teal, "",    [&editor] { editor.show_all_folders (); });
-        add ("edit.select_all", "Edit", "Select all",           Icon::expand, Tint::teal,   "Ctrl+A", [this, &editor, in_assets] { if (in_assets ()) asset_browser->choose_all (); else editor.select_all (); });
-        add ("edit.delete",     "Edit", "Delete",               Icon::trash,  Tint::red,    "Del",    [this, &editor, in_assets] { if (in_assets ()) asset_browser->remove (); else editor.remove_selected (); }, can_remove);
+        add ("edit.select_all", "Edit", "Select all",           Icon::expand, Tint::teal,   "Ctrl+A", [this, &editor, in_assets, in_graph]
+        {
+            if      (in_graph  ()) animation_view->choose_all ();
+            else if (in_assets ()) asset_browser->choose_all ();
+            else                   editor.select_all ();
+        });
+        add ("edit.delete",     "Edit", "Delete",               Icon::trash,  Tint::red,    "Del",    [this, &editor, in_assets, in_graph]
+        {
+            if      (in_graph  ()) animation_view->remove_chosen ();
+            else if (in_assets ()) asset_browser->remove ();
+            else                   editor.remove_selected ();
+        }, can_remove);
 
         // Materials.
 
@@ -144,6 +168,23 @@ namespace engine
         add ("material.duplicate", "Material", "Duplicate the material",            Icon::copy,     Tint::blue, "", [this] { material_view->duplicate (); }, has_shown);
         add ("material.delete",    "Material", "Delete the material...",            Icon::trash,    Tint::red,  "", [this] { material_view->ask_removal ({ material_view->get_shown () }); }, has_shown);
 
+        // Animations.
+
+        const auto selected_graph = [this]
+        {
+            const Entity selected = services.debug_ui.get_selected ();
+
+            const Animator * animator = services.registry.valid (selected) ? services.registry.try_get< Animator >(selected) : nullptr;
+
+            return animator && animator->graph ? services.resources.name_of (*animator->graph) : std::string{};
+        };
+
+        add ("animation.edit", "Animation", "Edit the animation of the selected", Icon::animation, Tint::pink, "",
+             [this, selected_graph] { show_animation (selected_graph ()); }, [selected_graph] { return !selected_graph ().empty (); });
+
+        add ("animation.arrange", "Animation", "Arrange the states", Icon::list, Tint::violet, "", [this] { animation_view->arrange_layer (); },
+             [this, editing] { return editing () && is_open (Panel::animation); });
+
         // File explorer. The panel is opened if it is closed.
 
         const auto explorer = [&] (const char * id, std::string name, Icon icon, Tint tint, void (Asset_Browser::* what) (), std::function< bool () > can_run = {})
@@ -154,6 +195,7 @@ namespace engine
         explorer ("assets.new_folder",      "New folder in the assets",     Icon::folder, Tint::yellow, &Asset_Browser::new_folder,      editing);
         explorer ("assets.new_scene",       "New scene in the assets",      Icon::scene,  Tint::orange, &Asset_Browser::new_scene,       editing);
         explorer ("assets.new_material",    "New material",                 Icon::material, Tint::pink, &Asset_Browser::new_material,    editing);
+        explorer ("assets.new_animation",   "New animation",                Icon::animation, Tint::pink, &Asset_Browser::new_animation,  editing);
         explorer ("assets.add_files",       "Add files to the assets...",   Icon::plus,   Tint::green,  &Asset_Browser::add_files,       editing);
         explorer ("assets.back",            "Previous folder",              Icon::left,   Tint::blue,   &Asset_Browser::go_back);
         explorer ("assets.forward",         "Next folder",                  Icon::right,  Tint::blue,   &Asset_Browser::go_forward);

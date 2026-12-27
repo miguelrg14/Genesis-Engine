@@ -140,6 +140,31 @@ namespace engine
         has_loaded = false;
     }
 
+    Material Thumbnails::material_of_model (Resource_Manager & resources, const std::string & path)
+    {
+        // The material it would be placed with, or its own texture.
+
+        Material plain;
+        plain.color = glm::vec3(0.8f);
+
+        const std::string own_name = Asset{ path, Asset_Type::model }.get_name ();
+        const auto        names    = resources.material_names ();
+
+        const auto same_name = std::ranges::find_if (names, [&own_name] (const std::string & name)
+        {
+            return std::ranges::equal (name, own_name, [] (char a, char b) { return a == b || (b >= 'A' && b <= 'Z' && a == b - 'A' + 'a'); });
+        });
+
+        if (same_name != names.end ()) plain = *resources.material (*same_name);
+        else if (path.ends_with (".glb") || path.ends_with (".gltf"))
+        {
+            plain.albedo = resources.model (path)->texture;
+            if (plain.albedo) plain.color = glm::vec3(1.f);
+        }
+
+        return plain;
+    }
+
     std::uint32_t Thumbnails::model (const std::string & path)
     {
         if (const auto found = models.find (path); found != models.end () && (!found->second.provisional || resources.get_pending_loads () > 0)) return found->second.texture;
@@ -152,25 +177,7 @@ namespace engine
         {
             const auto mesh = resources.mesh (path);
 
-            // The material it would be placed with, or its own texture.
-
-            Material plain;
-            plain.color = glm::vec3(0.8f);
-
-            const std::string own_name = Asset{ path, Asset_Type::model }.get_name ();
-            const auto        names    = resources.material_names ();
-
-            const auto same_name = std::ranges::find_if (names, [&own_name] (const std::string & name)
-            {
-                return std::ranges::equal (name, own_name, [] (char a, char b) { return a == b || (b >= 'A' && b <= 'Z' && a == b - 'A' + 'a'); });
-            });
-
-            if (same_name != names.end ()) plain = *resources.material (*same_name);
-            else if (path.ends_with (".glb") || path.ends_with (".gltf"))
-            {
-                plain.albedo = resources.model (path)->texture;
-                if (plain.albedo) plain.color = glm::vec3(1.f);
-            }
+            const Material plain = material_of_model (resources, path);
 
             picture.provisional = resources.get_pending_loads () > 0;
 

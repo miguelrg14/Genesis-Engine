@@ -394,6 +394,71 @@ namespace engine
             return true;
         }
 
+        if (type == "Animator")
+        {
+            Animator & animator = registry.get< Animator >(entity);
+
+            Ui_Archive archive (registry, &services.resources, &thumbnails);
+            archive.field ("model", animator.model);
+            archive.field ("graph", animator.graph);
+
+            const bool has_graph = animator.graph && !animator.graph->layers.empty ();
+
+            if (animator.graph && !animator.graph->problem.empty ())
+            {
+                ImGui::PushStyleColor (ImGuiCol_Text, ui::color (Tint::orange));
+                ImGui::TextWrapped    ("%s", animator.graph->problem.c_str ());
+                ImGui::PopStyleColor  ();
+            }
+
+            if (!has_graph)
+            {
+                // Without a graph it plays one clip.
+                ui::property ("Clip");
+                ImGui::SetNextItemWidth (-FLT_MIN);
+
+                if (ImGui::BeginCombo ("##clip", animator.clip.c_str ()))
+                {
+                    if (animator.model) for (const Animation_Clip & clip : animator.model->clips)
+                    {
+                        if (ImGui::Selectable (clip.name.c_str (), clip.name == animator.clip)) { animator.clip = clip.name; services.editor.mark_changed (); }
+                    }
+
+                    ImGui::EndCombo ();
+                }
+            }
+
+            archive.field ("speed", animator.speed);
+
+            if (!has_graph) { archive.field ("fade_seconds", animator.fade_seconds); return true; }
+
+            if (ui::big_button ("Edit the animation", Icon::animation, Tint::pink, { -1.f, 0.f }))
+            {
+                const std::string path = services.resources.name_of (*animator.graph);
+                if (!path.empty ()) assets.activate ({ path, Asset_Type::animation });
+            }
+
+            // What it is doing now.
+            if (services.editor.get_mode () != Editor::Mode::editing)
+            {
+                const Animation_Graph & graph = *animator.graph;
+
+                for (std::size_t i = 0; i < graph.layers.size (); ++i)
+                {
+                    ui::property (graph.layers[i].name.c_str ());
+                    ImGui::TextUnformatted (animator.player.get_state (graph, i).c_str ());
+                }
+
+                for (const Animation_Graph::Parameter & parameter : graph.parameters)
+                {
+                    ui::property (parameter.name.c_str ());
+                    ImGui::Text ("%.2f", double(animator.player.get (graph, parameter.name)));
+                }
+            }
+
+            return true;
+        }
+
         if (type == "Mesh_Renderer")
         {
             Mesh_Renderer & mesh_renderer = registry.get< Mesh_Renderer >(entity);

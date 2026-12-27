@@ -915,7 +915,8 @@ namespace engine
                 services.editor.place_and_select (asset);
                 break;
 
-            case Asset_Type::material: workspace.show_material (asset.path); break;
+            case Asset_Type::material:  workspace.show_material  (asset.path); break;
+            case Asset_Type::animation: workspace.show_animation (asset.path); break;
 
             case Asset_Type::shader:
             case Asset_Type::script: workspace.edit_code (get_root () + asset.path); break;
@@ -1002,6 +1003,11 @@ namespace engine
 
                 case Asset_Type::prefab: if (ui::big_button ("Place in the scene", Icon::plus, look.tint, { -1.f, ui::em () * 2.2f })) activate (asset); break;
                 case Asset_Type::scene:  if (ui::big_button ("Open",               Icon::play, look.tint, { -1.f, ui::em () * 2.2f })) activate (asset); break;
+
+                case Asset_Type::animation:
+                    if (ui::big_button ("Edit the animation", Icon::animation, look.tint, { -1.f, ui::em () * 2.2f })) activate (asset);
+                    ui::hint ("Drag it onto an object with a skeleton.");
+                    break;
 
                 case Asset_Type::shader:
                 case Asset_Type::script:

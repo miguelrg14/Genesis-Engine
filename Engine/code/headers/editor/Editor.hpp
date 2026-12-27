@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "Animation_History.hpp"
 #include "Gizmo.hpp"
 #include "Ui_Handles.hpp"
 #include "View_Area.hpp"
@@ -59,9 +60,13 @@ namespace engine
         {
             std::string scene;
             std::string materials;
+            Animation_Texts animations;                 // by path
             std::vector< std::string > selected;        // addresses
 
-            bool operator == (const Snapshot & other) const { return scene == other.scene && materials == other.materials; }
+            bool operator == (const Snapshot & other) const
+            {
+                return scene == other.scene && materials == other.materials && animations == other.animations;
+            }
         };
 
         struct Free_Camera
@@ -239,6 +244,10 @@ namespace engine
         /// Looks from that side (a unit vector) at what is in the middle of the view.
         void look_from        (const glm::vec3 & side);
 
+        /// The object plays that graph: it receives an Animator if it has none. False, and the log says
+        /// why, if its mesh has no skeleton.
+        bool give_animation   (Entity entity, const std::string & path);
+
         /// What was dragged to the scene, under the mouse.
         void drop             (const Asset & asset);
 
@@ -314,6 +323,9 @@ namespace engine
 
         Snapshot take_snapshot () const;
         void     restore       (const Snapshot & snapshot);
+
+        /// The graphs of the snapshot that is open, of the saved one and of every step.
+        std::vector< Animation_Texts * > all_animations ();
     };
 
 }

@@ -64,6 +64,9 @@ namespace engine
         /// Drawn again from time to time: a material can change.
         std::uint32_t material (const std::string & name);
 
+        /// What a model looks like by itself: the material with its name, or one with its own texture.
+        static Material material_of_model (Resource_Manager & resources, const std::string & path);
+
         /// A square copy with the colours of the file: the ones on the card are in linear space, too dark for the screen.
         std::uint32_t texture  (const std::string & path);
 

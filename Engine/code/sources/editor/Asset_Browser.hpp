@@ -45,11 +45,12 @@ namespace engine
         /// What the small window that asks for a name is for.
         struct Name_Question
         {
-            enum class Purpose { new_folder, new_scene, new_material, new_script, rename };
+            enum class Purpose { new_folder, new_scene, new_material, new_script, new_animation, rename };
 
             Purpose     purpose = Purpose::new_folder;
             std::string folder;                             // where it is made
             Item        target;                             // the one that is renamed, or the material that is copied
+            std::string model;                              // of a new animation
         };
 
         /// What is going to be deleted.
@@ -83,6 +84,7 @@ namespace engine
         std::vector< Asset_Entry > entries;                 // every folder and file, sorted by path
         std::unordered_set< std::uint64_t > known;          // to tell what is new
         std::vector< std::string > material_list;
+        std::vector< std::string > animated_models;         // of the question about a new animation
         double                     next_scan = 0.0;
 
         Folder_History              history;
@@ -153,6 +155,7 @@ namespace engine
         void new_scene        ();
         void new_script       ();
         void new_material     ();
+        void new_animation    ();
         void add_files        ();
         void go_back          ();
         void go_forward       ();

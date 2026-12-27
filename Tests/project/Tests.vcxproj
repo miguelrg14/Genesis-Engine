@@ -114,6 +114,9 @@
     <ClCompile Include="..\code\Test_Motion.cpp" />
     <ClCompile Include="..\code\Test_Script_Files.cpp" />
     <ClCompile Include="..\code\Test_Animation_Graph.cpp" />
+    <ClCompile Include="..\code\Test_Animation_History.cpp" />
+    <ClCompile Include="..\code\Test_Graph_Layout.cpp" />
+    <ClCompile Include="..\code\Test_Preview_Choice.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Engine\project\Engine.vcxproj">

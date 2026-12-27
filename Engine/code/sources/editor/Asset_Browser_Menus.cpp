@@ -10,6 +10,7 @@
 #include "core/Platform.hpp"
 #include "core/Project.hpp"
 #include "editor/Actions.hpp"
+#include "editor/Animation_History.hpp"
 #include "renderer/Material.hpp"
 #include "resources/Asset_Paths.hpp"
 #include "resources/Resource_Manager.hpp"
@@ -129,6 +130,7 @@ namespace engine
         if (ui::menu_item (Icon::material, Tint::pink,   "New material"))   new_material ();
         if (ui::menu_item (Icon::scene,    Tint::orange, "New scene"))      new_scene    ();
         if (ui::menu_item (Icon::script,   Tint::red,    "New script"))     new_script   ();
+        if (ui::menu_item (Icon::animation, Tint::pink,  "New animation"))  new_animation ();
 
         ImGui::Separator ();
 
@@ -169,6 +171,7 @@ namespace engine
             if (ui::menu_item (Icon::material, Tint::pink,   "Material")) ask_name (Name_Question::Purpose::new_material, path);
             if (ui::menu_item (Icon::scene,    Tint::orange, "Scene"))    ask_name (Name_Question::Purpose::new_scene, path);
             if (ui::menu_item (Icon::script,   Tint::red,    "Script"))   ask_name (Name_Question::Purpose::new_script, path);
+            if (ui::menu_item (Icon::animation, Tint::pink,  "Animation")) ask_name (Name_Question::Purpose::new_animation, path);
             ImGui::EndMenu ();
         }
 
@@ -208,16 +211,21 @@ namespace engine
     {
         const Asset asset { item.path, item.type };
 
-        const char * const action = item.type == Asset_Type::scene ? "Open" : item.type == Asset_Type::sound ? "Play" : item.type == Asset_Type::model || item.type == Asset_Type::prefab ? "Place in the scene" : item.type == Asset_Type::texture ? "Place in the interface" : item.type == Asset_Type::material ? "Edit" : item.type == Asset_Type::shader || item.type == Asset_Type::script ? "Edit code" : nullptr;
+        const char * const action = item.type == Asset_Type::scene ? "Open" : item.type == Asset_Type::sound ? "Play" : item.type == Asset_Type::model || item.type == Asset_Type::prefab ? "Place in the scene" : item.type == Asset_Type::texture ? "Place in the interface" : item.type == Asset_Type::material || item.type == Asset_Type::animation ? "Edit" : item.type == Asset_Type::shader || item.type == Asset_Type::script ? "Edit code" : nullptr;
 
         ImGui::TextDisabled ("%s", item.path.c_str ());
 
-        const bool edits = item.is_material () || item.type == Asset_Type::shader || item.type == Asset_Type::script;
+        const bool edits = item.is_material () || item.type == Asset_Type::shader || item.type == Asset_Type::script || item.type == Asset_Type::animation;
 
         if (action && ui::menu_item (edits ? Icon::pencil : Icon::play, Tint::green, action)) activate (asset);
         if (ui::menu_item (Icon::inspector, Tint::pink, "Show in the inspector")) { select (asset); workspace.focus (Workspace::Panel::inspector); }
 
         const bool is_material = item.is_material ();
+
+        if (item.type == Asset_Type::model && (item.path.ends_with (".glb") || item.path.ends_with (".gltf")))
+        {
+            if (ui::menu_item (Icon::animation, Tint::pink, "New animation for it")) ask_name (Name_Question::Purpose::new_animation, "animations", item);
+        }
 
         if (!is_material && is_flat () && ui::menu_item (Icon::assets, Tint::yellow, "Show in its folder"))
         {
@@ -361,6 +369,7 @@ namespace engine
     void Asset_Browser::new_scene    () { ask_name (Name_Question::Purpose::new_scene,    folder ()); }
     void Asset_Browser::new_material () { ask_name (Name_Question::Purpose::new_material, folder ()); }
     void Asset_Browser::new_script   () { ask_name (Name_Question::Purpose::new_script,   folder ()); }
+    void Asset_Browser::new_animation () { ask_name (Name_Question::Purpose::new_animation, folder ()); }
 
     void Asset_Browser::add_files ()
     {
@@ -733,6 +742,38 @@ namespace engine
         // A new material is a copy of the one that is chosen.
         if (purpose == Name_Question::Purpose::new_material && chosen.size () == 1 && chosen.front ().is_material ()) question->target = chosen.front ();
 
+        if (purpose == Name_Question::Purpose::new_animation)
+        {
+            animated_models.clear ();
+
+            for (const Asset_Entry & entry : list_entries (get_root ()))
+            {
+                const std::string & path = entry.path;
+
+                if (entry.is_folder || !(path.ends_with (".glb") || path.ends_with (".gltf"))) continue;
+
+                try                                      { if (!services.resources.model (path)->clips.empty ()) animated_models.push_back (path); }
+                catch (const std::exception & exception) { log_warning ("Assets: %s", exception.what ()); }
+            }
+
+            // The one that was asked for, the chosen one or the first one.
+            if      (!target.path.empty () && std::ranges::count (animated_models, target.path)) question->model = target.path;
+            else if (chosen.size () == 1 && std::ranges::count (animated_models, chosen.front ().path)) question->model = chosen.front ().path;
+            else if (!animated_models.empty ()) question->model = animated_models.front ();
+
+            // The one of the model, or the first one like it that no file has.
+            const std::string of_model = Asset{ question->model, Asset_Type::model }.get_name ();
+            std::string       offered  = of_model;
+            std::error_code   error;
+
+            for (int copy = 2; std::filesystem::exists (platform::from_utf8 (get_root () + "animations/" + offered + ".json"), error); ++copy)
+            {
+                offered = of_model + " " + std::to_string (copy);
+            }
+
+            std::snprintf (new_name, sizeof(new_name), "%s", offered.c_str ());
+        }
+
         if (purpose == Name_Question::Purpose::rename)
         {
             const std::string name = target.is_folder ? file_of (target.path) : Asset{ target.path, target.type }.get_name ();
@@ -769,6 +810,14 @@ namespace engine
         {
             if (where != "scripts" && !where.starts_with ("scripts/")) where = "scripts";
             name += ".lua";
+        }
+
+        if (question->purpose == Purpose::new_animation)
+        {
+            if (question->model.empty ()) return "No model of the assets has clips";
+
+            if (where != "animations" && !where.starts_with ("animations/")) where = "animations";
+            name += ".json";
         }
 
         const Item & target = question->target;
@@ -852,6 +901,24 @@ namespace engine
                 break;
             }
 
+            case Purpose::new_animation:
+            {
+                const bool        is_for_animations = asked.folder == "animations" || asked.folder.starts_with ("animations/");
+                const std::string where             = is_for_animations ? asked.folder : "animations";
+                const std::string path              = where + "/" + name + ".json";
+
+                try                                      { create_animation (services.resources, path, asked.model); }
+                catch (const std::exception & exception) { log_error ("Assets: %s", exception.what ()); return; }
+
+                next_scan = 0.0;
+                entries   = list_entries (get_root ());
+                go (where);
+                chosen = { { path, Asset_Type::animation, false } };
+
+                workspace.show_animation (path);
+                break;
+            }
+
             case Purpose::new_material:
             {
                 Resource_Manager & resources = services.resources;
@@ -909,6 +976,7 @@ namespace engine
                 case Purpose::new_scene:    return { Icon::scene,    Tint::orange };
                 case Purpose::new_material: return { Icon::material, Tint::pink   };
                 case Purpose::new_script:   return { Icon::script,   Tint::red    };
+                case Purpose::new_animation: return { Icon::animation, Tint::pink };
                 default:                    return { Icon::pencil,   Tint::violet };
             }
         } ();
@@ -916,12 +984,24 @@ namespace engine
         const std::string title = question->purpose == Purpose::new_folder   ? "New folder in " + (question->folder.empty () ? std::string("assets") : question->folder)
                                 : question->purpose == Purpose::new_scene    ? std::string("New scene")
                                 : question->purpose == Purpose::new_script   ? std::string("New script")
+                                : question->purpose == Purpose::new_animation ? std::string("New animation")
                                 : question->purpose == Purpose::new_material ? (question->target.is_material () ? "A copy of " + question->target.path : std::string("New material, white"))
                                 : "Rename " + file_of (question->target.path);
 
         ui::icon_text (look.first, look.second, title.c_str ());
 
         if (is_rename) ImGui::TextDisabled ("Everything that uses it is changed too.");
+
+        if (question->purpose == Purpose::new_animation && !question->model.empty ())
+        {
+            ImGui::SetNextItemWidth (ui::em () * 14.f);
+
+            if (ImGui::BeginCombo ("##model", question->model.c_str ()))
+            {
+                for (const std::string & path : animated_models) if (ImGui::Selectable (path.c_str (), path == question->model)) question->model = path;
+                ImGui::EndCombo ();
+            }
+        }
 
         if (ImGui::IsWindowAppearing ()) ImGui::SetKeyboardFocusHere ();
 

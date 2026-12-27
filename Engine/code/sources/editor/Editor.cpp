@@ -230,9 +230,13 @@ namespace engine
 
         next_frame = [this, path = std::exchange (edited_path, {})]
         {
+            adopt_animations (resources, all_animations ());        // loaded while playing
+
             // The program starts playing: then what comes back is the file.
             if (before_playing.scene.empty ())
             {
+                resources.discard_animations ();
+
                 if (path.empty ()) scene.reload ();
                 else               scene.load   (path);
             }
@@ -264,6 +268,7 @@ namespace engine
     {
         next_frame = [this, path]
         {
+            resources.discard_animations ();
             scene    .load           (path);
             resources.load_materials ("materials.json");
 
@@ -299,7 +304,7 @@ namespace engine
 
     Editor::Snapshot Editor::take_snapshot () const
     {
-        return { scene.to_text (), resources.materials_to_text (), scene.addresses_of (debug_ui.get_selection ()) };
+        return { scene.to_text (), resources.materials_to_text (), resources.animations_to_text (), scene.addresses_of (debug_ui.get_selection ()) };
     }
 
     void Editor::restore (const Snapshot & snapshot)
@@ -319,7 +324,8 @@ namespace engine
 
         remember_open_folders ();
 
-        resources.materials_from_text (snapshot.materials, true);
+        resources.materials_from_text  (snapshot.materials, true);
+        resources.animations_from_text (snapshot.animations);
         scene    .from_text           (snapshot.scene);
         debug_ui .set_selection       (scene.entities_at (snapshot.selected));
 
@@ -343,8 +349,20 @@ namespace engine
         }
     }
 
+    std::vector< Animation_Texts * > Editor::all_animations ()
+    {
+        std::vector< Animation_Texts * > all { &current.animations, &saved.animations, &before_playing.animations };
+
+        for (Snapshot & step : undo_steps) all.push_back (&step.animations);
+        for (Snapshot & step : redo_steps) all.push_back (&step.animations);
+
+        return all;
+    }
+
     void Editor::record_changes ()
     {
+        adopt_animations (resources, all_animations ());
+
         Snapshot now = take_snapshot ();
 
         if (now == current) { current.selected = now.selected; return; }
@@ -386,6 +404,7 @@ namespace engine
         next_frame = [this]
         {
             plain_material (resources);                  // the floor has it
+            resources.discard_animations ();
 
             scene.from_text (get_default_scene ());
             scene.set_path  ("");
@@ -424,6 +443,7 @@ namespace engine
             record_changes ();
             scene    .save           (scene.get_path ());
             resources.save_materials ("materials.json");
+            resources.save_animations ();
 
             saved = current;
         }
@@ -455,6 +475,7 @@ namespace engine
         {
             reload_timer = 0.f;
             resources.reload_changed ();
+            reload_animations (resources, saved.animations, all_animations ());
 
             if (scripts && !scripts->reload_changed ().empty ())
             {
@@ -1109,6 +1130,11 @@ namespace engine
 
             if (done.empty ()) return;
 
+            for (std::size_t i = 0; i < done.size (); ++i)
+            {
+                for (Animation_Texts * texts : all_animations ()) move_animations (*texts, done[i].first, done[i].second, folders[i]);
+            }
+
             change_texts ([&] (std::string text)
             {
                 for (std::size_t i = 0; i < done.size (); ++i) text = change_paths (std::move(text), done[i].first, done[i].second, folders[i]);
@@ -1378,7 +1404,13 @@ namespace engine
 
         const auto [entity, point] = find_under_mouse ();
 
-        if (asset.type == Asset_Type::material)
+        if (asset.type == Asset_Type::animation)
+        {
+            if (!registry.valid (entity) || !give_animation (entity, asset.path)) return;
+
+            debug_ui.set_selected (entity);
+        }
+        else if (asset.type == Asset_Type::material)
         {
             Mesh_Renderer * mesh_renderer = registry.try_get< Mesh_Renderer >(entity);
 
@@ -1611,6 +1643,36 @@ namespace engine
         }
 
         return finish (entity);
+    }
+
+    bool Editor::give_animation (Entity entity, const std::string & path)
+    {
+        try
+        {
+            const Mesh_Renderer * mesh_renderer = registry.try_get< Mesh_Renderer >(entity);
+
+            const std::string mesh = mesh_renderer && mesh_renderer->mesh ? resources.name_of (*mesh_renderer->mesh) : std::string{};
+
+            if (!mesh_renderer || !mesh_renderer->mesh || !mesh_renderer->mesh->is_skinned () || !(mesh.ends_with (".glb") || mesh.ends_with (".gltf")))
+            {
+                log_warning ("Editor: an animation is for an object whose mesh has a skeleton");
+                return false;
+            }
+
+            const auto graph = resources.animation (path);
+
+            Animator & animator = registry.has< Animator >(entity) ? registry.get< Animator >(entity) : registry.add< Animator >(entity);
+
+            animator.model = resources.model (mesh);
+            animator.graph = graph;
+
+            return true;
+        }
+        catch (const std::exception & exception)
+        {
+            log_error ("Editor: %s", exception.what ());
+            return false;
+        }
     }
 
     Entity Editor::place (const Asset & asset) { return place (asset, find_place_ahead ()); }

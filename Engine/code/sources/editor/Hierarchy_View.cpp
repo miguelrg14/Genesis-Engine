@@ -958,6 +958,11 @@ namespace engine
 
         if (!services.registry.has< Mesh_Renderer >(parent)) return;
 
+        if (const auto asset = accept_asset (Asset_Type::animation))
+        {
+            if (services.editor.give_animation (parent, asset->path)) services.editor.mark_changed ();
+        }
+
         if (const auto asset = accept_asset (Asset_Type::material))
         {
             services.registry.get< Mesh_Renderer >(parent).material = services.resources.material (asset->path);

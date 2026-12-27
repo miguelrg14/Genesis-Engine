@@ -16,6 +16,7 @@
 #include <array>
 #include <filesystem>
 #include <future>
+#include <map>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -44,6 +45,12 @@ namespace engine
         std::unordered_map< std::string, std::shared_ptr< Sound    > > sounds;
         std::unordered_map< std::string, std::shared_ptr< Font     > > fonts;
         std::unordered_map< std::string, std::shared_ptr< Animation_Graph > > animations;
+
+        /// The file of a graph as it was last seen, and the text that the graph had then: if the two
+        /// texts of the graph differ, it has changes that are not saved.
+        struct Animation_File { std::string seen; std::string kept; };
+
+        std::unordered_map< std::string, Animation_File > animation_files;
 
         /// A texture that is still blank, and its image on the way.
         struct Load
@@ -106,6 +113,27 @@ namespace engine
 
         /// A material of the library, or added with add_material. Throws if there is none.
         std::shared_ptr< Material > material (const std::string & name);
+
+        /// The texts of the graphs that are loaded and can be saved, by path.
+        std::map< std::string, std::string > animations_to_text () const;
+
+        /// Fills the loaded graphs with these texts. They stay the same objects.
+        void animations_from_text (const std::map< std::string, std::string > & texts);
+
+        /// The text that a loaded graph had when its file was read or written. Empty if it cannot be saved.
+        std::string loaded_animation_text (const std::string & path) const;
+
+        /// Writes the graphs that have changed. A file that could not be read is never written over.
+        void save_animations    ();
+
+        /// The changes that are not saved are forgotten.
+        void discard_animations ();
+
+        struct Animation_Reload { std::string path; bool kept = false; };
+
+        /// Reads again the loaded graphs whose file is another one now, also one that was not there.
+        /// A graph with changes that are not saved keeps them, and `kept` says so.
+        std::vector< Animation_Reload > reload_animations ();
 
         void add_material   (const std::string & name, std::shared_ptr< Material > material);
 

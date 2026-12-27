@@ -65,7 +65,7 @@ namespace engine
 
         services.debug_ui.set_area (area);
 
-        for (const Asset_Type type : { Asset_Type::model, Asset_Type::prefab, Asset_Type::material, Asset_Type::sound, Asset_Type::texture })
+        for (const Asset_Type type : { Asset_Type::model, Asset_Type::prefab, Asset_Type::material, Asset_Type::sound, Asset_Type::texture, Asset_Type::animation })
         {
             if (const auto asset = accept_asset (type)) services.editor.drop (*asset);
         }

@@ -167,6 +167,9 @@
     <ClInclude Include="..\code\headers\editor\First_Steps.hpp" />
     <ClInclude Include="..\code\headers\editor\Motion.hpp" />
     <ClInclude Include="..\code\headers\editor\Toolbar_Fit.hpp" />
+    <ClInclude Include="..\code\headers\editor\Animation_History.hpp" />
+    <ClInclude Include="..\code\headers\editor\Graph_Layout.hpp" />
+    <ClInclude Include="..\code\headers\editor\Preview_Choice.hpp" />
     <ClInclude Include="..\code\headers\animation\Model.hpp" />
     <ClInclude Include="..\code\headers\animation\Skeleton.hpp" />
     <ClInclude Include="..\code\headers\animation\Animation_Graph.hpp" />
@@ -199,6 +202,8 @@
     <ClInclude Include="..\code\sources\editor\First_Steps_View.hpp" />
     <ClInclude Include="..\code\sources\editor\Paints.hpp" />
     <ClInclude Include="..\code\sources\editor\Script_Help_View.hpp" />
+    <ClInclude Include="..\code\sources\editor\Animation_Preview.hpp" />
+    <ClInclude Include="..\code\sources\editor\Animation_View.hpp" />
     <ClInclude Include="..\code\headers\ui\Font.hpp" />
     <ClInclude Include="..\code\headers\ui\Ui_Layout.hpp" />
     <ClInclude Include="..\code\headers\ui\Ui_Renderer.hpp" />
@@ -342,6 +347,14 @@
     <ClCompile Include="..\code\sources\editor\First_Steps_View.cpp" />
     <ClCompile Include="..\code\sources\editor\Paints.cpp" />
     <ClCompile Include="..\code\sources\editor\Script_Help_View.cpp" />
+    <ClCompile Include="..\code\sources\editor\Animation_History.cpp" />
+    <ClCompile Include="..\code\sources\editor\Animation_Cards.cpp" />
+    <ClCompile Include="..\code\sources\editor\Animation_Preview.cpp" />
+    <ClCompile Include="..\code\sources\editor\Animation_Timeline.cpp" />
+    <ClCompile Include="..\code\sources\editor\Animation_View.cpp" />
+    <ClCompile Include="..\code\sources\editor\Graph_Canvas.cpp" />
+    <ClCompile Include="..\code\sources\editor\Graph_Layout.cpp" />
+    <ClCompile Include="..\code\sources\editor\Preview_Choice.cpp" />
     <ClCompile Include="..\code\sources\animation\Gltf_Loader.cpp" />
     <ClCompile Include="..\code\sources\animation\Skeleton.cpp" />
     <ClCompile Include="..\code\sources\animation\Animation_Graph.cpp" />
