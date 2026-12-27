@@ -120,12 +120,12 @@ namespace engine
         add ("game.play",      "Game", "Play or stop",             Icon::play,   Tint::green,  "F2", [&editor] { editor.toggle_play  (); });
         add ("game.pause",     "Game", "Pause or continue",        Icon::pause,  Tint::yellow, "F3", [&editor] { editor.toggle_pause (); }, [editing] { return !editing (); });
         add ("game.step",      "Game", "One frame",                Icon::step,   Tint::yellow, "F4", [this]    { services.kernel.step_simulation (); }, paused);
-        add ("game.play_full", "Game", "Play in the whole window", Icon::expand, Tint::teal,   "",   [this]    { play_full (); });
+        add ("game.play_full", "Game", "Play in the whole window", Icon::expand, Tint::green,  "",   [this]    { play_full (); });
 
         // Edit.
 
-        add ("edit.undo",       "Edit", "Undo",                 Icon::undo,   Tint::orange, "Ctrl+Z", [&editor] { editor.undo (); },            [&editor] { return editor.can_undo (); });
-        add ("edit.redo",       "Edit", "Redo",                 Icon::redo,   Tint::orange, "Ctrl+Y", [&editor] { editor.redo (); },            [&editor] { return editor.can_redo (); });
+        add ("edit.undo",       "Edit", "Undo",                 Icon::undo,   Tint::blue,   "Ctrl+Z", [&editor] { editor.undo (); },            [&editor] { return editor.can_undo (); });
+        add ("edit.redo",       "Edit", "Redo",                 Icon::redo,   Tint::blue,   "Ctrl+Y", [&editor] { editor.redo (); },            [&editor] { return editor.can_redo (); });
         add ("edit.cut",        "Edit", "Cut files",            Icon::pencil, Tint::orange, "Ctrl+X", [this]    { asset_browser->cut   (); },     in_files);
         add ("edit.copy",       "Edit", "Copy files",           Icon::copy,   Tint::teal,   "Ctrl+C", [this]    { asset_browser->copy  (); },     in_files);
         add ("edit.paste",      "Edit", "Paste files",          Icon::plus,   Tint::green,  "Ctrl+V", [this]    { asset_browser->paste (); },     [this] { return asset_browser->is_focused () && asset_browser->can_paste (); });
@@ -214,12 +214,12 @@ namespace engine
             add (id, "Tools", name, icon, tint, keys, [&gizmo, value] { gizmo.mode = value; }, {}, [&gizmo, value] { return gizmo.mode == value; });
         };
 
-        mode ("tool.move",   "Move tool",   Icon::move,   Tint::orange, "W", Gizmo::Mode::move);
-        mode ("tool.rotate", "Rotate tool", Icon::rotate, Tint::green,  "E", Gizmo::Mode::rotate);
-        mode ("tool.scale",  "Scale tool",  Icon::scale,  Tint::blue,   "R", Gizmo::Mode::scale);
+        mode ("tool.move",   "Move tool",   Icon::move,   Tint::teal, "W", Gizmo::Mode::move);
+        mode ("tool.rotate", "Rotate tool", Icon::rotate, Tint::teal, "E", Gizmo::Mode::rotate);
+        mode ("tool.scale",  "Scale tool",  Icon::scale,  Tint::teal, "R", Gizmo::Mode::scale);
 
         add ("tool.local", "Tools", "Axes of the object", Icon::axes,   Tint::teal, "", [&gizmo] { gizmo.local = !gizmo.local; }, {}, [&gizmo] { return gizmo.local; });
-        add ("tool.snap",  "Tools", "Move in steps",      Icon::magnet, Tint::pink, "", [&gizmo] { gizmo.snaps = !gizmo.snaps; }, {}, [&gizmo] { return gizmo.snaps; });
+        add ("tool.snap",  "Tools", "Move in steps",      Icon::magnet, Tint::teal, "", [&gizmo] { gizmo.snaps = !gizmo.snaps; }, {}, [&gizmo] { return gizmo.snaps; });
 
         // File.
 
@@ -238,7 +238,7 @@ namespace engine
         // View.
 
         add ("view.palette", "View", "Command palette", Icon::search, Tint::violet, "Ctrl+P", [this] { palette->open (); complete_step (First_Step::palette); });
-        add ("view.preferences", "View", "Preferences", Icon::palette, Tint::pink, "Ctrl+Comma", [this] { open_preferences (); });
+        add ("view.preferences", "View", "Preferences", Icon::palette, Tint::violet, "Ctrl+Comma", [this] { open_preferences (); });
         add ("view.keys",  "View", "Keys and mouse", Icon::info, Tint::teal, "", [this] { shows_keys  = true; });
         add ("view.first_steps", "View", "First steps", Icon::star, Tint::yellow, "", [this] { first_steps_view->open (); });
         add ("view.about", "View", "About",          Icon::cube, Tint::pink, "", [this] { shows_about = true; });

@@ -257,15 +257,14 @@ namespace engine
         {
             const std::string text      = bindings[i].to_label ();
             const auto        conflicts = services.project.input.find_conflicts (bindings[i], action.name);
-            const Tint        tint      = conflicts.empty () ? Tint::violet : Tint::orange;
 
             ImGui::PushID (int(i));
             place         (ImGui::CalcTextSize (text.c_str ()).x + ImGui::GetStyle ().FramePadding.x * 2.f, i == 0);
 
-            ImGui::PushStyleColor (ImGuiCol_Button,        ui::color (tint, 0.28f));
-            ImGui::PushStyleColor (ImGuiCol_ButtonHovered, ui::color (Tint::red, 0.45f));
+            // A key that another action has too says it with its text.
+            if (!conflicts.empty ()) ImGui::PushStyleColor (ImGuiCol_Text, ui::color (Tint::orange));
             if (ImGui::Button (text.c_str ())) to_remove = i;
-            ImGui::PopStyleColor (2);
+            if (!conflicts.empty ()) ImGui::PopStyleColor ();
 
             if (ImGui::IsItemHovered ())
             {

@@ -237,7 +237,7 @@ namespace engine
 
             for (int light = 0; light < 2; ++light)
             {
-                for (int ring = 10; ring > 0; --ring) list.AddCircleFilled (to_im (lights[light]), radius * float(ring) / 10.f, ui::color (tints[light], 0.009f), 48);
+                for (int ring = 10; ring > 0; --ring) list.AddCircleFilled (to_im (lights[light]), radius * float(ring) / 10.f, ui::color (ui::theme ().get (tints[light]), 0.009f), 48);
             }
         }
 
@@ -514,7 +514,7 @@ namespace engine
             ui::draw_fade      (list, to_im (from), to_im (to), ui::tone (theme.get (tint), theme.window, 0.34f * alpha),
                                 ui::tone (theme.get (fading_into (tint)), theme.window, 0.14f * alpha), bend, ImDrawFlags_RoundCornersAll);
 
-            list.AddRectFilled (to_im (from), { from.x + 0.45f * unit, to.y }, ui::color (tint, alpha), bend, ImDrawFlags_RoundCornersLeft);
+            list.AddRectFilled (to_im (from), { from.x + 0.45f * unit, to.y }, ui::color (theme.get (tint), alpha), bend, ImDrawFlags_RoundCornersLeft);
 
             const float text_x = from.x + 1.1f * unit;
             const float width  = to.x - text_x - 0.7f * unit;

@@ -57,7 +57,7 @@ namespace engine
 
             const float text_y = corner.y + (height - ImGui::GetTextLineHeight ()) * 0.5f;
 
-            ui::draw_icon (list, icon, { left + ui::em () * 0.4f, corner.y + ui::em () * 0.33f }, ui::em () * 1.1f, ui::color (tint));
+            ui::draw_row_icon (list, icon, { left + ui::em () * 0.4f, corner.y + ui::em () * 0.33f }, ui::em () * 1.1f, tint, is_on);
 
             if (ImGui::IsItemHovered () && left + ui::em () * 1.9f + ImGui::CalcTextSize (name.c_str ()).x > corner.x + width) ImGui::SetTooltip ("%s", name.c_str ());
 
@@ -71,7 +71,7 @@ namespace engine
             const float at = corner.x + width - ImGui::CalcTextSize (number.c_str ()).x - ui::em () * 0.4f;
 
             // In a narrow column the name matters more than the number.
-            if (at >= left + ui::em () * 2.4f + ImGui::CalcTextSize (name.c_str ()).x) list.AddText ({ at, text_y }, ui::color (ui::theme ().dim), number.c_str ());
+            if (at >= left + ui::em () * 2.4f + ImGui::CalcTextSize (name.c_str ()).x) list.AddText ({ at, text_y }, ui::color (is_on ? glm::mix (ui::theme ().dim, ui::theme ().text, 0.45f) : ui::theme ().dim), number.c_str ());
 
             return pressed;
         }
@@ -478,14 +478,20 @@ namespace engine
 
         const float padding = ui::em () * 0.45f, arrow = ui::em () * 1.1f;
 
-        const auto wide = [&] (const std::string & text) { return ImGui::CalcTextSize (text.c_str ()).x + padding * 2.f; };
+        // The last part is where one is: in bold.
+        const auto wide = [&] (const std::string & text, bool is_last = false)
+        {
+            ImFont * const font = is_last ? ui::bold () : ImGui::GetFont ();
+
+            return font->CalcTextSizeA (ImGui::GetFontSize (), FLT_MAX, 0.f, text.c_str ()).x + padding * 2.f;
+        };
 
         std::size_t hidden = 0;                             // the ones after the first that are not shown
 
         const auto total = [&]
         {
-            float all = wide (parts.front ().first) + (hidden ? arrow + wide ("...") : 0.f);
-            for (std::size_t i = 1 + hidden; i < parts.size (); ++i) all += arrow + wide (parts[i].first);
+            float all = wide (parts.front ().first, parts.size () == 1) + (hidden ? arrow + wide ("...") : 0.f);
+            for (std::size_t i = 1 + hidden; i < parts.size (); ++i) all += arrow + wide (parts[i].first, i + 1 == parts.size ());
             return all;
         };
 
@@ -505,13 +511,14 @@ namespace engine
             ImGui::SetCursorScreenPos ({ x, start.y });
             ImGui::PushID (id);
 
-            const float size = wide (text);
+            const float size = wide (text, is_last);
 
             if (ImGui::InvisibleButton ("part", { size, height }) && !is_last) go (path);
 
-            if (ImGui::IsItemHovered () || is_last) list.AddRectFilled ({ x, start.y }, { x + size, start.y + height }, ui::color (Tint::yellow, is_last ? 0.2f : 0.14f), ImGui::GetStyle ().FrameRounding);
+            if (ImGui::IsItemHovered ()) list.AddRectFilled ({ x, start.y }, { x + size, start.y + height }, ui::color (ui::theme ().raised), ImGui::GetStyle ().FrameRounding);
 
-            list.AddText ({ x + padding, start.y + (height - ImGui::GetTextLineHeight ()) * 0.5f }, ui::color (is_last ? ui::theme ().text : ui::theme ().dim), text.c_str ());
+            list.AddText (is_last ? ui::bold () : ImGui::GetFont (), ImGui::GetFontSize (), { x + padding, start.y + (height - ImGui::GetTextLineHeight ()) * 0.5f },
+                          ui::color (is_last ? ui::theme ().text : ui::theme ().dim), text.c_str ());
 
             drop_on_folder (path);
             ImGui::PopID ();
@@ -803,7 +810,7 @@ namespace engine
 
             const float light = ui::animate (ImGui::GetID ("cell"), hovered && !is_on ? 0.25f : 0.f);
 
-            list.AddRectFilled (corner, end, ui::color (is_on ? ui::theme ().get (look.tint) : ui::theme ().raised, is_on ? 0.45f : 0.75f), round);
+            list.AddRectFilled (corner, end, is_on ? ui::color (chosen_ground (ui::theme (), look.tint)) : ui::color (ui::theme ().raised, 0.75f), round);
 
             if (light > 0.f) list.AddRectFilled (corner, end, ui::color (look.tint, light), round);
 
@@ -960,8 +967,7 @@ namespace engine
         const float  size   = ui::em () * 2.6f;
         const ImVec2 corner = ImGui::GetCursorScreenPos ();
 
-        ImGui::GetWindowDrawList ()->AddRectFilled (corner, { corner.x + size, corner.y + size }, ui::color (look.tint, 0.22f), ui::em () * 0.5f);
-        ui::draw_icon (*ImGui::GetWindowDrawList (), look.icon, { corner.x + size * 0.2f, corner.y + size * 0.2f }, size * 0.6f, ui::color (look.tint));
+        ui::draw_tile (*ImGui::GetWindowDrawList (), look.icon, corner, size, look.tint);
 
         ImGui::Dummy      ({ size, size });
         ImGui::SameLine   ();

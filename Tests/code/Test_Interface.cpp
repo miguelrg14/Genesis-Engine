@@ -223,16 +223,84 @@ TEST (themes_do_not_look_alike)
     }
 }
 
-TEST (a_melted_button_keeps_its_text)
+TEST (a_filled_button_can_be_read_in_every_state)
+{
+    const auto worst = [] (const Fill & fill)
+    {
+        float contrast = 21.f;
+
+        for (int step = 0; step <= 8; ++step) contrast = std::min (contrast, compute_contrast (fill.front, glm::mix (fill.top, fill.bottom, float(step) / 8.f)));
+
+        return contrast;
+    };
+
+    for (const Theme & theme : get_themes ())
+    {
+        for (const Press press : { Press::none, Press::hovered, Press::held })
+        {
+            CHECK (worst (filled (theme, Tint::green, press)) >= 4.5f);
+            CHECK (worst (destroying (theme, press))          >= 4.5f);
+
+            for (std::size_t i = 0; i < tint_count; ++i) CHECK (worst (filled (theme, Tint(i), press)) >= (press == Press::none ? 4.5f : 3.f));
+        }
+    }
+}
+
+TEST (a_fill_keeps_one_hue)
+{
+    const auto angle = [] (const glm::vec3 & color)
+    {
+        return std::atan2 (std::sqrt (3.f) * (color.g - color.b), 2.f * color.r - color.g - color.b);
+    };
+
+    for (const Theme & theme : get_themes ())
+    {
+        const Fill red = destroying (theme), green = filled (theme, Tint::green);
+
+        CHECK (std::abs (angle (red.top)   - angle (red.bottom))   < 0.15f);
+        CHECK (std::abs (angle (green.top) - angle (green.bottom)) < 0.15f);
+    }
+}
+
+TEST (a_dark_surface_never_takes_the_tint)
 {
     for (const Theme & theme : get_themes ())
     {
-        for (std::size_t i = 0; i < tint_count; ++i)
-        {
-            const Tint      tint  = Tint(i);
-            const glm::vec3 to    = melted (theme, tint), front = choose_text_color (theme.get (tint));
+        if (theme.is_light ()) continue;
 
-            for (int step = 0; step <= 8; ++step) CHECK (compute_contrast (front, glm::mix (theme.get (tint), to, float(step) / 8.f)) >= 4.5f);
+        for (const float amount : { 0.13f, 0.38f, 0.42f })
+        {
+            const glm::vec3 first = tone_over (theme, theme.tints[0], theme.window, amount);
+
+            for (const glm::vec3 & tint : theme.tints) CHECK (tone_over (theme, tint, theme.window, amount) == first);
+        }
+    }
+}
+
+TEST (icons_can_be_seen_on_buttons)
+{
+    for (const Theme & theme : get_themes ())
+    {
+        for (const glm::vec3 & tint : theme.tints) CHECK (compute_contrast (tint, theme.raised) >= 3.f);
+    }
+}
+
+TEST (a_filled_button_of_any_theme_can_be_read)
+{
+    for (int hue = 0; hue < 360; hue += 15)
+    {
+        const float     angle = glm::radians (float(hue));
+        const glm::vec3 color = glm::vec3(0.5f) + 0.5f * glm::vec3(std::cos (angle), std::cos (angle - 2.0944f), std::cos (angle + 2.0944f));
+
+        for (const bool light : { false, true })
+        {
+            const Theme theme = make_theme ("Any", color, light);
+
+            for (const Fill & fill : { filled (theme, Tint::green), filled (theme, Tint::yellow), destroying (theme) })
+            {
+                CHECK (compute_contrast (fill.front, fill.top)    >= 4.5f);
+                CHECK (compute_contrast (fill.front, fill.bottom) >= 4.5f);
+            }
         }
     }
 }
@@ -243,10 +311,7 @@ TEST (a_chosen_row_can_be_read_in_every_theme)
     {
         for (std::size_t i = 0; i < tint_count; ++i)
         {
-            const glm::vec3 first = tone_over (theme, theme.get (Tint(i)), theme.window, 0.38f);
-            const glm::vec3 last  = tone_over (theme, theme.get (fading_into (Tint(i))), theme.window, 0.12f);
-
-            for (int step = 0; step <= 8; ++step) CHECK (compute_contrast (theme.text, glm::mix (first, last, float(step) / 8.f)) >= 4.5f);
+            for (const bool hovered : { false, true }) CHECK (compute_contrast (theme.text, chosen_ground (theme, Tint(i), hovered)) >= 4.5f);
         }
     }
 }

@@ -2054,7 +2054,7 @@ namespace engine
             }
             else
             {
-                list.AddCircleFilled ({ tip.point.x, tip.point.y }, ball * 0.8f, ui::color (tints[tip.axis], &tip == chosen ? 0.9f : 0.25f));
+                list.AddCircleFilled ({ tip.point.x, tip.point.y }, ball * 0.8f, ui::color (ui::theme ().get (tints[tip.axis]), &tip == chosen ? 0.9f : 0.25f));
                 list.AddCircle       ({ tip.point.x, tip.point.y }, ball * 0.8f, color, 0, ui::px (1.5f));
             }
         }

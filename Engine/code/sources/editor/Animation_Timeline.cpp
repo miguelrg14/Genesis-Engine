@@ -149,8 +149,10 @@ namespace engine
             ImDrawList &      list = *ImGui::GetWindowDrawList ();
             const ImVec4      clip (at.x, at.y, most.x - em * 0.3f, most.y);
 
-            ui::draw_melted (list, at, most, tint, (most.y - at.y) * 0.5f, ImDrawFlags_RoundCornersAll);
-            list.AddText    (ui::bold (), em, { at.x + em * 0.5f, at.y + em * 0.15f }, ui::color (choose_text_color (ui::theme ().get (tint))), what.c_str (), nullptr, 0.f, &clip);
+            const Fill fill = filled (ui::theme (), tint);
+
+            ui::draw_fill (list, at, most, fill, (most.y - at.y) * 0.5f);
+            list.AddText  (ui::bold (), em, { at.x + em * 0.5f, at.y + em * 0.15f }, ui::color (fill.front), what.c_str (), nullptr, 0.f, &clip);
         }
 
         // The character of the game is not moved from here: only looked at.

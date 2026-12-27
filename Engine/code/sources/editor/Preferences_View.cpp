@@ -104,7 +104,7 @@ namespace engine
 
             box (0.32f, 0.77f, 0.65f, 0.94f, theme.raised, round * 0.5f);
 
-            ui::draw_fade (list, at (0.675f, 0.77f), at (0.965f, 0.94f), theme.get (Tint::pink), melted (theme, Tint::pink), round * 0.5f);
+            ui::draw_fill (list, at (0.675f, 0.77f), at (0.965f, 0.94f), filled (theme, Tint::green), round * 0.5f);
         }
 
         /// The names of the keys of a chord: "Ctrl+Shift+S" are three.
@@ -317,7 +317,7 @@ namespace engine
             if      (selected)    ui::draw_chosen_row (list, corner, { corner.x + width, corner.y + height }, info.tint, round);
             else if (light > 0.f) list.AddRectFilled  (corner, { corner.x + width, corner.y + height }, ui::color (info.tint, light), round);
 
-            ui::draw_icon (list, info.icon, { corner.x + em * 0.8f, corner.y + (height - em * 1.2f) * 0.5f }, em * 1.2f, ui::color (info.tint));
+            ui::draw_row_icon (list, info.icon, { corner.x + em * 0.8f, corner.y + (height - em * 1.2f) * 0.5f }, em * 1.2f, info.tint, selected);
 
             ImGui::PushFont (selected ? ui::bold () : nullptr, 0.f);
             list.AddText    ({ corner.x + em * 2.7f, corner.y + (height - ImGui::GetTextLineHeight ()) * 0.5f }, ui::color (ui::theme ().text), info.name);
@@ -577,14 +577,14 @@ namespace engine
         {
             const bool on = makes_light == light;
 
-            ImGui::PushStyleColor (ImGuiCol_Button, on ? ui::color (ui::theme ().accent, 0.45f) : ui::color (ui::theme ().raised));
+            ImGui::PushStyleColor (ImGuiCol_Button, on ? ImGui::GetColorU32 (ImGuiCol_Header) : ui::color (ui::theme ().raised));
             ImGui::PushID         (name);
 
             if (ImGui::Button ("##kind", { em * 6.f, em * 2.4f }) && !on) { makes_light = light; inspire (true); }
 
             const ImVec2 from = ImGui::GetItemRectMin ();
 
-            ui::draw_icon (*ImGui::GetWindowDrawList (), icon, { from.x + em * 0.7f, from.y + em * 0.7f }, em, ui::color (light ? Tint::yellow : Tint::violet));
+            ui::draw_row_icon (*ImGui::GetWindowDrawList (), icon, { from.x + em * 0.7f, from.y + em * 0.7f }, em, light ? Tint::yellow : Tint::violet, on);
             ImGui::GetWindowDrawList ()->AddText ({ from.x + em * 2.2f, from.y + (em * 2.4f - ImGui::GetTextLineHeight ()) * 0.5f }, ui::color (ui::theme ().text), name);
 
             ImGui::PopID         ();
@@ -664,7 +664,7 @@ namespace engine
 
         ImGui::SameLine ();
         ImGui::BeginDisabled (!theme_name[0] || (!is_dirty && !original.empty ()));
-        if (ui::big_button ("Save", Icon::save, Tint::green, button)) save_draft ();
+        if (ui::big_button ("Save", Icon::save, Tint::green, button, ui::Button_Kind::primary)) save_draft ();
         ImGui::EndDisabled ();
 
         ImGui::SameLine ();
@@ -1026,7 +1026,7 @@ namespace engine
 
             ImGui::Dummy ({ 0.f, em * 0.4f });
 
-            if (ui::big_button ("Take them", Icon::button, Tint::yellow, button)) take (asked_keys);
+            if (ui::big_button ("Take them", Icon::button, Tint::yellow, button, ui::Button_Kind::primary)) take (asked_keys);
             ImGui::SameLine ();
             if (ui::big_button ("Try others", Icon::undo, Tint::teal, button)) asked_keys = 0;
             ImGui::SameLine ();
@@ -1081,7 +1081,7 @@ namespace engine
 
         ImGui::BeginDisabled (!layout_name[0]);
 
-        if ((ui::big_button (exists ? "Replace###save" : "Save###save", Icon::save, exists ? Tint::orange : Tint::green, { em * 7.f, ImGui::GetFrameHeight () }) || entered) && layout_name[0])
+        if ((ui::big_button (exists ? "Replace###save" : "Save###save", Icon::save, exists ? Tint::orange : Tint::green, { em * 7.f, ImGui::GetFrameHeight () }, exists ? ui::Button_Kind::destroy : ui::Button_Kind::primary) || entered) && layout_name[0])
         {
             workspace.save_layout (layout_name);
             layout_name[0] = 0;

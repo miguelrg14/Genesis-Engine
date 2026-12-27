@@ -52,7 +52,7 @@ namespace engine
             floor_material->shader   = services.resources.shader ("lit");
         }
 
-        floor_material->color = ui::theme ().get (Tint::pink) * 0.35f;
+        floor_material->color = glm::mix (ui::theme ().raised, ui::theme ().dim, 0.5f);     // neutral: a dim tint is mud
 
         target.resize (int(wanted.x), int(wanted.y));
 

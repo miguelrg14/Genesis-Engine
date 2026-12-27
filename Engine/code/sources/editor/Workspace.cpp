@@ -1245,11 +1245,11 @@ namespace engine
 
             // What the handles do.
 
-            button ("move",   "tool.move",   Icon::move,   Tint::orange, "Move",   gizmo.mode == Gizmo::Mode::move);
+            button ("move",   "tool.move",   Icon::move,   Tint::teal, "Move",   gizmo.mode == Gizmo::Mode::move);
             next ();
-            button ("rotate", "tool.rotate", Icon::rotate, Tint::green,  "Rotate", gizmo.mode == Gizmo::Mode::rotate);
+            button ("rotate", "tool.rotate", Icon::rotate, Tint::teal, "Rotate", gizmo.mode == Gizmo::Mode::rotate);
             next ();
-            button ("scale",  "tool.scale",  Icon::scale,  Tint::blue,   "Scale",  gizmo.mode == Gizmo::Mode::scale);
+            button ("scale",  "tool.scale",  Icon::scale,  Tint::teal, "Scale",  gizmo.mode == Gizmo::Mode::scale);
 
             if (fit.options)
             {
@@ -1257,9 +1257,9 @@ namespace engine
 
                 button ("local", "tool.local", gizmo.local ? Icon::axes : Icon::globe, Tint::teal, gizmo.local ? "Axes of the object. Click for the ones of the world" : "Axes of the world. Click for the ones of the object", gizmo.local);
                 next ();
-                button ("snap", "tool.snap", Icon::magnet, Tint::pink, "Move in steps. Ctrl does the opposite while it is held", gizmo.snaps);
+                button ("snap", "tool.snap", Icon::magnet, Tint::teal, "Move in steps. Ctrl does the opposite while it is held", gizmo.snaps);
                 next ();
-                if (ui::icon_button ("steps", Icon::down, Tint::pink, "Size of the steps", false, side)) steps_popup = "steps";
+                if (ui::icon_button ("steps", Icon::down, Tint::teal, "Size of the steps", false, side)) steps_popup = "steps";
             }
 
             // Playing, in the middle if there is room.
@@ -1273,7 +1273,7 @@ namespace engine
 
             const char * const text = !fit.play_text ? "###play" : editing ? "Play###play" : "Stop###play";
 
-            if (ui::big_button (text, editing ? Icon::play : Icon::stop, editing ? Tint::green : Tint::red, { fit.play_width, side }, running > 0.f && running < 1.f ? &running : nullptr))
+            if (ui::big_button (text, editing ? Icon::play : Icon::stop, editing ? Tint::green : Tint::red, { fit.play_width, side }, editing ? ui::Button_Kind::primary : ui::Button_Kind::destroy, running > 0.f && running < 1.f ? &running : nullptr))
             {
                 actions.run ("game.play");
             }
@@ -1308,11 +1308,11 @@ namespace engine
             {
                 group ();
                 ImGui::BeginDisabled (!editor.can_undo ());
-                button ("undo", "edit.undo", Icon::undo, Tint::orange, "Undo", false);
+                button ("undo", "edit.undo", Icon::undo, Tint::blue, "Undo", false);
                 ImGui::EndDisabled ();
                 next ();
                 ImGui::BeginDisabled (!editor.can_redo ());
-                button ("redo", "edit.redo", Icon::redo, Tint::orange, "Redo", false);
+                button ("redo", "edit.redo", Icon::redo, Tint::blue, "Redo", false);
                 ImGui::EndDisabled ();
                 next ();
                 ImGui::BeginDisabled (!editing);
@@ -1325,11 +1325,11 @@ namespace engine
             if (fit.windows)
             {
                 group ();
-                button ("search", "view.palette", Icon::search, Tint::teal, "Search everything", false);
+                button ("search", "view.palette", Icon::search, Tint::violet, "Search everything", false);
                 next ();
                 if (ui::icon_button ("layout", Icon::layout,  Tint::violet, "Places of the windows", false, side)) list_popup = "layout";
                 next ();
-                if (ui::icon_button ("theme",  Icon::palette, Tint::pink,   "Colours and size",      false, side)) list_popup = "theme";
+                if (ui::icon_button ("theme",  Icon::palette, Tint::violet, "Colours and size",      false, side)) list_popup = "theme";
             }
 
             if (fit.has_more ())
@@ -1348,7 +1348,7 @@ namespace engine
                 {
                     item ("view.palette");
                     if (ui::begin_menu (Icon::layout,  Tint::violet, "Layout")) { draw_layout_menu (); ImGui::EndMenu (); }
-                    if (ui::begin_menu (Icon::palette, Tint::pink,   "Theme"))  { draw_theme_menu  (); ImGui::EndMenu (); }
+                    if (ui::begin_menu (Icon::palette, Tint::violet, "Theme"))  { draw_theme_menu  (); ImGui::EndMenu (); }
                 }
 
                 if (!fit.history)
@@ -1364,7 +1364,7 @@ namespace engine
                     ImGui::Separator ();
                     item ("tool.local");
                     item ("tool.snap");
-                    if (ui::menu_item (Icon::down, Tint::pink, "Size of the steps...")) steps_popup = "steps";
+                    if (ui::menu_item (Icon::down, Tint::teal, "Size of the steps...")) steps_popup = "steps";
                 }
 
                 ImGui::EndPopup ();
@@ -1432,11 +1432,15 @@ namespace engine
             const float paused  = ui::animate (ImGui::GetID ("paused"),  mode == Editor::Mode::paused  ? 1.f : 0.f, 8.f);
 
             const Theme &   theme = ui::theme ();
-            const glm::vec3 shade = glm::mix (glm::mix (theme.get (Tint::violet), theme.get (Tint::green), playing), theme.get (Tint::yellow), paused);
-            const glm::vec3 melts = glm::mix (glm::mix (melted (theme, Tint::violet), melted (theme, Tint::green), playing), melted (theme, Tint::yellow), paused);
+            const Fill      green = filled (theme, Tint::green), yellow = filled (theme, Tint::yellow);
 
-            ui::draw_fade (list, { left, corner.y + em * 0.25f }, { right, corner.y + size.y - em * 0.25f }, shade, melts, em * ui::roundness ());
-            list.AddText       ({ left + em * 0.6f, corner.y + (size.y - word.y) * 0.5f }, ui::color (choose_text_color (shade)), state);
+            // Editing is nothing happening: neutral. Playing and paused are filled.
+            const auto mix = [&] (const glm::vec3 & rest, const glm::vec3 & play, const glm::vec3 & pause) { return mix_colors (mix_colors (rest, play, playing), pause, paused); };
+
+            const Fill fill { mix (theme.raised, green.top, yellow.top), mix (theme.raised, green.bottom, yellow.bottom), mix (theme.text, green.front, yellow.front) };
+
+            ui::draw_fill (list, { left, corner.y + em * 0.25f }, { right, corner.y + size.y - em * 0.25f }, fill, em * ui::roundness ());
+            list.AddText  ({ left + em * 0.6f, corner.y + (size.y - word.y) * 0.5f }, ui::color (fill.front), state);
 
             ImGui::PopFont ();
 
@@ -1618,7 +1622,7 @@ namespace engine
 
             const auto close = [this] { ImGui::CloseCurrentPopup (); return std::exchange (waiting, nullptr); };
 
-            if (ui::big_button ("Save", Icon::save, Tint::green, button)) save (close ());
+            if (ui::big_button ("Save", Icon::save, Tint::green, button, ui::Button_Kind::primary)) save (close ());
             ImGui::SameLine ();
             if (ui::big_button ("Don't save", Icon::trash, Tint::red, button)) close () ();
             ImGui::SameLine ();
@@ -1650,7 +1654,7 @@ namespace engine
             ImGui::Dummy         ({ 0.f, em * 0.4f });
             ImGui::BeginDisabled (!valid);
 
-            if ((ui::big_button (exists ? "Replace###save" : "Save###save", Icon::save, exists ? Tint::orange : Tint::green, button) || (entered && !exists)) && valid)
+            if ((ui::big_button (exists ? "Replace###save" : "Save###save", Icon::save, exists ? Tint::orange : Tint::green, button, exists ? ui::Button_Kind::destroy : ui::Button_Kind::primary) || (entered && !exists)) && valid)
             {
                 asks_name = false;
                 ImGui::CloseCurrentPopup ();
@@ -1699,7 +1703,7 @@ namespace engine
 
             ImGui::BeginDisabled (!new_name[0]);
 
-            if (ui::big_button ("Choose the folder", Icon::assets, Tint::green, { em * 13.f, button.y }))
+            if (ui::big_button ("Choose the folder", Icon::assets, Tint::green, { em * 13.f, button.y }, ui::Button_Kind::primary))
             {
                 if (const auto parent = platform::pick_folder ("Folder for the project"))
                 {

@@ -123,7 +123,7 @@ namespace engine
 
         ImGui::Spacing ();
 
-        if (ui::big_button ("New project...", Icon::plus, Tint::green, { -1.f, 0.f })) workspace.new_project ();
+        if (ui::big_button ("New project...", Icon::plus, Tint::green, { -1.f, 0.f }, ui::Button_Kind::primary)) workspace.new_project ();
         if (ui::big_button ("Open a project...", Icon::folder, Tint::yellow, { -1.f, 0.f })) workspace.open_project ();
     }
 

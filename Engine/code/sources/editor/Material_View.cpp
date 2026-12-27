@@ -214,10 +214,9 @@ namespace engine
             catch (const std::exception & exception) { log_error ("%s", exception.what ()); }
         }
 
-        // The shapes, each with its colour.
+        // The shapes: the one that is seen is filled.
 
         constexpr int  count = int(Material_Preview::Shape::count);
-        constexpr Tint tints[count] = { Tint::pink, Tint::violet, Tint::blue, Tint::teal, Tint::yellow };
 
         // In a narrow window they take two rows, so that their names are whole.
         const float gap    = ui::px (3.f);
@@ -232,8 +231,8 @@ namespace engine
             const bool picked = preview.shape == Material_Preview::Shape(i);
 
             ImGui::BeginDisabled  (i == count - 1 && !mesh);
-            ImGui::PushStyleColor (ImGuiCol_Button, ui::color (tints[i], picked ? 1.f : 0.16f));
-            ImGui::PushStyleColor (ImGuiCol_Text,   ui::color (picked ? choose_text_color (ui::theme ().get (tints[i])) : ui::theme ().text));
+            ImGui::PushStyleColor (ImGuiCol_Button, ui::color (picked ? ui::theme ().accent : ui::theme ().raised));
+            ImGui::PushStyleColor (ImGuiCol_Text,   ui::color (picked ? choose_text_color (ui::theme ().accent) : ui::theme ().text));
 
             if (ImGui::Button (shape_names[i], { each, 0.f })) preview.shape = Material_Preview::Shape(i);
 
@@ -404,12 +403,12 @@ namespace engine
         ImGui::PopStyleColor  ();
 
         ImGui::BeginDisabled (problem);
-        const bool accepted = ui::big_button ("Accept", Icon::save, Tint::green) || (entered && !problem);
+        const bool accepted = ui::big_button ("Accept", Icon::save, Tint::green, { 0.f, 0.f }, ui::Button_Kind::primary) || (entered && !problem);
         ImGui::EndDisabled   ();
 
         ImGui::SameLine ();
 
-        const bool cancelled = ui::big_button ("Cancel", Icon::close, Tint::violet) || ImGui::IsKeyPressed (ImGuiKey_Escape);
+        const bool cancelled = ImGui::Button ("Cancel", { ui::em () * 6.f, 0.f }) || ImGui::IsKeyPressed (ImGuiKey_Escape);
 
         if (accepted && !problem)
         {
@@ -498,12 +497,12 @@ namespace engine
         ImGui::Spacing ();
 
         ImGui::BeginDisabled (replacement.empty ());
-        const bool accepted = ui::big_button ("Delete", Icon::trash, Tint::red);
+        const bool accepted = ui::big_button ("Delete", Icon::trash, Tint::red, { 0.f, 0.f }, ui::Button_Kind::destroy);
         ImGui::EndDisabled   ();
 
         ImGui::SameLine ();
 
-        const bool cancelled = ui::big_button ("Cancel", Icon::close, Tint::violet) || ImGui::IsKeyPressed (ImGuiKey_Escape);
+        const bool cancelled = ImGui::Button ("Cancel", { ui::em () * 6.f, 0.f }) || ImGui::IsKeyPressed (ImGuiKey_Escape);
 
         if (accepted)
         {

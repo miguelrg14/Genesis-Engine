@@ -215,6 +215,58 @@ namespace engine
 
     }
 
+    namespace
+    {
+
+        Fill paint_of (const glm::vec3 & base, Press press)
+        {
+            const glm::vec3 lab    = to_oklab (base);
+            const float     chroma = glm::length (glm::vec2(lab.y, lab.z)), hue = glm::degrees (std::atan2 (lab.z, lab.y));
+            const bool      pale   = choose_text_color (base) == glm::vec3(1.f);
+            const glm::vec3 front  = pale ? glm::vec3(1.f) : from_oklch (0.17f, 0.04f, hue);
+
+            const auto lit = [&] (float by) { return from_oklch (std::clamp (lab.x + by, 0.f, 1.f), chroma, hue); };
+
+            const float top = pale ? 0.f : 0.035f, bottom = pale ? -0.055f : -0.05f;
+
+            // A colour of the user with little room for the text stays flat.
+            if (compute_contrast (front, lit (top)) < 4.5f || compute_contrast (front, lit (bottom)) < 4.5f) return { base, base, choose_text_color (base) };
+
+            const float change = press == Press::held ? -0.07f : press == Press::hovered ? (pale ? -0.03f : 0.03f) : 0.f;
+
+            return { lit (top + change), lit (bottom + change), front };
+        }
+
+    }
+
+    Fill filled (const Theme & theme, Tint tint, Press press)
+    {
+        // Over white, yellow and orange dark enough to be seen are brown: their fills are lighter, with dark ink.
+        if (theme.is_light () && tint == Tint::yellow) return paint_of (from_oklch (0.84f, 0.165f, 84.f), press);
+        if (theme.is_light () && tint == Tint::orange) return paint_of (from_oklch (0.76f, 0.165f, 58.f), press);
+
+        return paint_of (theme.get (tint), press);
+    }
+
+    Fill destroying (const Theme & theme, Press press)
+    {
+        const glm::vec3 lab    = to_oklab (theme.get (Tint::red));
+        const float     chroma = glm::length (glm::vec2(lab.y, lab.z)), hue = glm::degrees (std::atan2 (lab.z, lab.y));
+
+        glm::vec3 red = theme.get (Tint::red);
+
+        for (float lightness = lab.x; lightness > 0.2f && compute_contrast (glm::vec3(1.f), red) < 4.6f; lightness -= 0.005f) red = from_oklch (lightness, chroma, hue);
+
+        return paint_of (red, press);
+    }
+
+    glm::vec3 chosen_ground (const Theme & theme, Tint tint, bool hovered)
+    {
+        const float amount = (theme.is_light () ? 0.20f : 0.38f) + (hovered ? 0.06f : 0.f);
+
+        return tone_over (theme, theme.get (tint), theme.window, amount);
+    }
+
     glm::vec3 Theme::along_gradient (float place) const
     {
         if (gradient.size () < 2) return gradient.empty () ? accent : gradient.front ();
@@ -306,12 +358,12 @@ namespace engine
         if (amount <= 0.f) return ground;
         if (amount >= 1.f) return color;
 
-        const glm::vec3 under = to_oklab (ground), over = to_oklab (color);
-
         // Over white, the deep gold that yellow has to be to be seen looks khaki when it is faint: the
         // faint one is a lighter gold. The same, less, for orange.
         if (theme.is_light ())
         {
+            const glm::vec3 over = to_oklab (color);
+
             const float hue    = glm::degrees (std::atan2 (over.z, over.y));
             const float chroma = glm::length (glm::vec2(over.y, over.z));
             const bool  warm   = hue > 40.f && hue < 125.f && chroma > 0.05f && over.x < 0.76f;
@@ -319,22 +371,10 @@ namespace engine
             return glm::mix (ground, warm ? from_oklch (0.76f, chroma * 1.3f, std::min (hue, 75.f)) : color, amount);
         }
 
-        const float under_chroma = glm::length (glm::vec2(under.y, under.z)), over_chroma = glm::length (glm::vec2(over.y, over.z));
+        // A dim orange is brown and a dim yellow is olive, however they are mixed: a dark surface is lit, not tinted.
+        const glm::vec3 lit = glm::mix (ground, theme.raised, std::min (amount / 0.3f, 1.f));
 
-        float lightness = glm::mix (under.x, over.x, amount);
-        float hue       = glm::degrees (std::atan2 (over.z, over.y));
-
-        // From orange to yellow green (up to 125 degrees) a dim colour looks brown or olive. It goes to the
-        // red at 20 degrees, little by little from both ends, so that a gradient has no step in it.
-        if (hue > 20.f && hue < 125.f)
-        {
-            const float warm = std::clamp ((125.f - hue) / 20.f, 0.f, 1.f) * std::min ((1.f - amount) * 1.4f, 1.f);
-
-            lightness += 0.05f * warm * std::clamp ((hue - 20.f) / 30.f, 0.f, 1.f) * std::min (amount * 4.f, 1.f);
-            hue       -= (hue - 20.f) * warm;
-        }
-
-        return from_oklch (lightness, glm::mix (under_chroma, over_chroma, std::min (amount * 2.f, 1.f)), hue);
+        return glm::mix (lit, theme.text, std::max (amount - 0.3f, 0.f) * 0.5f);
     }
 
     Tint next_tint (Tint tint) { return Tint((std::size_t(tint) + 1) % tint_count); }
@@ -342,20 +382,6 @@ namespace engine
     Tint fading_into (Tint tint) { return tint == Tint::yellow ? Tint::red : next_tint (tint); }
 
     glm::vec3 slider_end (const Theme & theme, Tint tint) { return mix_colors (theme.get (tint), theme.get (fading_into (tint)), 0.55f); }
-
-    glm::vec3 melted (const Theme & theme, Tint tint)
-    {
-        const glm::vec3 & from  = theme.get (tint);
-        const glm::vec3   to    = mix_colors (from, theme.get (next_tint (tint)), 0.55f);
-        const glm::vec3   front = choose_text_color (from);
-
-        for (const float place : { 0.5f, 0.75f, 1.f })
-        {
-            if (compute_contrast (front, glm::mix (from, to, place)) < 4.5f) return from;
-        }
-
-        return to;
-    }
 
     glm::vec3 tint_over_scene (const Theme & theme, Tint tint)
     {

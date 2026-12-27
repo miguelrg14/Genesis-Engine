@@ -65,9 +65,8 @@ namespace engine
     /// Between two colours, as strong as they are (OKLab).
     glm::vec3 mix_colors (const glm::vec3 & a, const glm::vec3 & b, float amount);
 
-    /// `amount` of a colour over a surface. In a dark theme it keeps its hue and its strength: mixed as
-    /// light does it would go grey, and a dim orange or yellow would look brown or olive, so those lean
-    /// to red.
+    /// `amount` of a colour over a surface. In a dark theme a surface is never dyed: a dim orange is brown
+    /// and a dim yellow is olive, so it is only lit, towards the raised colour and then the text.
     glm::vec3 tone_over (const Theme & theme, const glm::vec3 & color, const glm::vec3 & ground, float amount);
 
     /// The tint after that one, the last one before the first.
@@ -80,8 +79,22 @@ namespace engine
     /// The colour at the end of the fill of a slider of that tint. Yellow goes to orange, not to olive.
     glm::vec3 slider_end (const Theme & theme, Tint tint);
 
-    /// The colour into which a tint melts in buttons and tabs. The same tint if the text would be lost there.
-    glm::vec3 melted (const Theme & theme, Tint tint);
+    // ---- Paint: what is chosen, on, or to do next is filled with it
+
+    /// How a button is being touched.
+    enum class Press { none, hovered, held };
+
+    /// The paint of something filled, from `top` to `bottom`, and what is read over it.
+    struct Fill { glm::vec3 top, bottom, front; };
+
+    /// One hue, lit from above.
+    Fill filled (const Theme & theme, Tint tint, Press press = Press::none);
+
+    /// The red of what ends or destroys, deep enough for white text.
+    Fill destroying (const Theme & theme, Press press = Press::none);
+
+    /// Under the text of what is chosen in a list, and of an open card.
+    glm::vec3 chosen_ground (const Theme & theme, Tint tint, bool hovered = false);
 
     /// A tint for an icon over that pill: made lighter if the theme has it too dark to be seen there.
     glm::vec3 tint_over_scene (const Theme & theme, Tint tint);

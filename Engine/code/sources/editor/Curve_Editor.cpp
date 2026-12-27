@@ -91,7 +91,7 @@ namespace engine::ui
                 const glm::vec3 paint = tone ? *tone : theme ().along_gradient (a);
 
                 // The colour of the line, faint: toned first, or its orange and yellow would look olive underneath.
-                const glm::vec3 under = theme ().is_light () ? paint : ui::tone (paint, 0.6f);
+                const glm::vec3 under = theme ().is_light () ? paint : mix_colors (theme ().window, paint, 0.6f);
 
                 list.AddQuadFilled ({ p.x, p.y }, { q.x, q.y }, { q.x, base }, { p.x, base }, color (under, 0.22f));
             }
@@ -535,7 +535,7 @@ namespace engine::ui
 
                 const bool picked = key.shape == Curve::Shape(i);
 
-                ImGui::PushStyleColor (ImGuiCol_Button, color (theme ().accent, picked ? 0.85f : 0.14f));
+                ImGui::PushStyleColor (ImGuiCol_Button, color (picked ? theme ().accent : theme ().raised));
                 if (picked) ImGui::PushStyleColor (ImGuiCol_Text, color (choose_text_color (theme ().accent)));
 
                 if (ImGui::Button (shape_names[i], { (em () * 24.f - px (9.f)) / 4.f, 0.f })) { key.shape = Curve::Shape(i); edited = true; mark_touched (); }

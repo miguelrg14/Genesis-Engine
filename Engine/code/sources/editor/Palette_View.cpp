@@ -405,46 +405,24 @@ namespace engine
 
     void Palette_View::draw_tabs ()
     {
-        const float em    = ui::em ();
-        const float gap   = em * 0.4f;
-        const float width = std::floor ((ImGui::GetContentRegionAvail ().x - gap * 3.f) / 4.f), height = std::floor (em * 1.9f);
+        const float em = ui::em ();
 
         ImGui::Dummy ({ 0.f, em * 0.6f });
 
-        for (std::size_t i = 0; i < std::size_t(Kind::count); ++i)
+        ui::Segment segments[std::size_t(Kind::count)];
+
+        for (std::size_t i = 0; i < std::size_t(Kind::count); ++i) segments[i] = { tabs[i].name, tabs[i].icon, tabs[i].tint };
+
+        int picked = int(kind);
+
+        if (ui::segmented ("tabs", picked, segments, int(Kind::count)))
         {
-            const Tab  & tab    = tabs[i];
-            const bool   active = kind == Kind(i);
-            const ImVec2 corner = ImGui::GetCursorScreenPos ();
-
-            ImGui::PushID (int(i));
-
-            if (ImGui::InvisibleButton ("tab", { width, height }))
-            {
-                kind        = Kind(i);
-                takes_focus = true;
-                search ();
-            }
-
-            ImGui::PopID ();
-
-            ImDrawList & list = *ImGui::GetWindowDrawList ();
-
-            const float       opacity = active ? 1.f : ImGui::IsItemHovered () ? 0.3f : 0.13f;
-            const glm::vec3 & own     = ui::theme ().get (tab.tint);
-
-            ui::draw_fade (list, corner, { corner.x + width, corner.y + height }, ui::tone (own, opacity),
-                           ui::tone (active ? melted (ui::theme (), tab.tint) : own, opacity), height * 0.5f);
-
-            const ImU32 front = ui::color (active ? choose_text_color (ui::theme ().get (tab.tint)) : ui::theme ().text);
-            const ImVec2 text = ImGui::CalcTextSize (tab.name);
-            const float  left = corner.x + (width - text.x - em * 1.4f) * 0.5f;
-
-            ui::draw_icon (list, tab.icon, { left, corner.y + (height - em) * 0.5f }, em, active ? front : ui::color (tab.tint));
-            list.AddText  ({ left + em * 1.4f, corner.y + (height - text.y) * 0.5f }, front, tab.name);
-
-            if (i + 1 < std::size_t(Kind::count)) ImGui::SameLine (0.f, gap);
+            kind = Kind(picked);
+            search ();
         }
+
+        // Also on the one already chosen: the typing goes on in the text field.
+        if (ImGui::IsMouseReleased (ImGuiMouseButton_Left) && ImGui::IsMouseHoveringRect (ImGui::GetItemRectMin (), ImGui::GetItemRectMax ())) takes_focus = true;
 
         ImGui::Dummy ({ 0.f, em * 0.1f });
     }
@@ -523,8 +501,15 @@ namespace engine
         const float  chip = std::floor (height * 0.74f);
         const ImVec2 at (corner.x + em * 0.65f, corner.y + (height - chip) * 0.5f);
 
-        list.AddRectFilled (at, { at.x + chip, at.y + chip }, ui::color (entry.tint, (current ? 0.34f : 0.18f) * opacity), em * 0.45f);
-        ui::draw_icon      (list, entry.icon, { at.x + chip * 0.2f, at.y + chip * 0.2f }, chip * 0.6f, ui::color (entry.tint, opacity));
+        if (current)
+        {
+            ui::draw_tile (list, entry.icon, at, chip, entry.tint);
+        }
+        else
+        {
+            list.AddRectFilled (at, { at.x + chip, at.y + chip }, ui::color (entry.tint, 0.18f * opacity), em * 0.45f);
+            ui::draw_icon      (list, entry.icon, { at.x + chip * 0.2f, at.y + chip * 0.2f }, chip * 0.6f, ui::color (entry.tint, opacity));
+        }
 
         // At the right: its keys, if it is on, and where it is from.
 

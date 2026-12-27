@@ -150,18 +150,19 @@ namespace engine
 
             ImGui::PopID ();
 
-            if (chosen) ui::draw_melted (list, from, to, chip.tint, height * 0.5f, ImDrawFlags_RoundCornersAll);
-            else        list.AddRectFilled (from, to, ui::color (ui::tone (ui::theme ().get (chip.tint), over ? 0.32f : 0.18f)), height * 0.5f);
+            const glm::vec3 ground = chosen ? chosen_ground (ui::theme (), chip.tint, over) : ui::tone (ui::theme ().get (chip.tint), over ? 0.32f : 0.18f);
 
-            const ImU32 text = chosen ? ui::color (choose_text_color (ui::theme ().get (chip.tint))) : ui::color (ui::theme ().text);
+            list.AddRectFilled (from, to, ui::color (ground), height * 0.5f);
+
+            const ImU32 text = ui::color (ui::theme ().text);
             const float y    = from.y + (height - ImGui::GetTextLineHeight ()) * 0.5f;
 
-            ui::draw_icon (list, chip.icon, { from.x + em * 0.7f, from.y + (height - em) * 0.5f }, em, chosen ? text : ui::color (chip.tint));
+            ui::draw_row_icon (list, chip.icon, { from.x + em * 0.7f, from.y + (height - em) * 0.5f }, em, chip.tint, chosen);
             list.AddText  ({ from.x + em * 2.f, y }, text, chip.name.c_str ());
 
             if (!chip.length.empty ())
             {
-                list.AddText ({ to.x - ImGui::CalcTextSize (chip.length.c_str ()).x - em * 0.7f, y }, chosen ? text : ui::color (ui::theme ().dim), chip.length.c_str ());
+                list.AddText ({ to.x - ImGui::CalcTextSize (chip.length.c_str ()).x - em * 0.7f, y }, ui::color (chosen ? glm::mix (ui::theme ().dim, ui::theme ().text, 0.45f) : ui::theme ().dim), chip.length.c_str ());
             }
 
             if (pressed) play_in_preview (chip.choice);

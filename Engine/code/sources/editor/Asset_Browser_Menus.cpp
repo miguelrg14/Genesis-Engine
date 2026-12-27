@@ -1021,7 +1021,7 @@ namespace engine
 
         ImGui::SameLine      ();
         ImGui::BeginDisabled (!problem.empty ());
-        const bool pressed = ui::big_button (is_rename ? "Rename" : "Create", is_rename ? Icon::pencil : Icon::plus, Tint::green);
+        const bool pressed = ui::big_button (is_rename ? "Rename" : "Create", is_rename ? Icon::pencil : Icon::plus, Tint::green, { 0.f, 0.f }, ui::Button_Kind::primary);
         ImGui::EndDisabled   ();
 
         if (new_name[0] && !problem.empty ()) ImGui::TextColored (ui::color4 (Tint::orange), "%s", problem.c_str ());
@@ -1086,11 +1086,11 @@ namespace engine
 
         if (!is_empty)
         {
-            if (ui::big_button ("Delete", Icon::trash, Tint::red)) { finish_removal (); done = true; }
+            if (ui::big_button ("Delete", Icon::trash, Tint::red, { 0.f, 0.f }, ui::Button_Kind::destroy)) { finish_removal (); done = true; }
             ImGui::SameLine ();
         }
 
-        if (ui::big_button (is_empty ? "Close" : "Cancel", Icon::close, Tint::blue) || ImGui::IsKeyPressed (ImGuiKey_Escape, false)) done = true;
+        if (ImGui::Button (is_empty ? "Close" : "Cancel", { ui::em () * 6.f, 0.f }) || ImGui::IsKeyPressed (ImGuiKey_Escape, false)) done = true;
 
         if (done)
         {
@@ -1135,18 +1135,18 @@ namespace engine
             if (ui::big_button ("Replace",   Icon::redo, Tint::orange)) answer = On_Conflict::replace;
             if (ImGui::IsItemHovered ()) ImGui::SetTooltip ("The old ones go to the recycle bin");
             ImGui::SameLine ();
-            if (ui::big_button ("Keep both", Icon::copy, Tint::green))  answer = On_Conflict::keep_both;
+            if (ui::big_button ("Keep both", Icon::copy, Tint::green, { 0.f, 0.f }, ui::Button_Kind::primary))  answer = On_Conflict::keep_both;
             ImGui::SameLine ();
             if (ui::big_button ("Skip",      Icon::step, Tint::violet)) answer = On_Conflict::skip;
             ImGui::SameLine ();
         }
         else if (has_work)
         {
-            if (ui::big_button ("Do the rest", Icon::plus, Tint::green)) answer = On_Conflict::keep_both;
+            if (ui::big_button ("Do the rest", Icon::plus, Tint::green, { 0.f, 0.f }, ui::Button_Kind::primary)) answer = On_Conflict::keep_both;
             ImGui::SameLine ();
         }
 
-        if (ui::big_button (has_work ? "Cancel" : "Close", Icon::close, Tint::blue) || ImGui::IsKeyPressed (ImGuiKey_Escape, false)) closed = true;
+        if (ImGui::Button (has_work ? "Cancel" : "Close", { ui::em () * 6.f, 0.f }) || ImGui::IsKeyPressed (ImGuiKey_Escape, false)) closed = true;
 
         if (answer) finish_transfer (*answer);
 

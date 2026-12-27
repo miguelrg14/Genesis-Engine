@@ -108,10 +108,16 @@ namespace engine::ui
     void draw_fade     (ImDrawList & list, const ImVec2 & from, const ImVec2 & to, const glm::vec3 & first, const glm::vec3 & last,
                         float round = 0.f, ImDrawFlags corners = 0, const ImVec2 & way = { 1.f, 0.f });
 
-    /// A tint that melts into the next one: main buttons, the chosen part of a group.
-    void draw_melted   (ImDrawList & list, const ImVec2 & from, const ImVec2 & to, Tint tint, float round = 0.f, ImDrawFlags corners = 0);
+    /// Paint of something filled, lighter at the top.
+    void draw_fill     (ImDrawList & list, const ImVec2 & from, const ImVec2 & to, const Fill & fill, float round = 0.f, ImDrawFlags corners = 0);
 
-    /// The background of what is chosen in a list, with its mark at the left.
+    /// A square of paint with an icon in it.
+    void draw_tile     (ImDrawList & list, Icon icon, const ImVec2 & corner, float side, Tint tint);
+
+    /// The icon of a row or of a title: on a tile around the same place when it is chosen.
+    void draw_row_icon (ImDrawList & list, Icon icon, const ImVec2 & corner, float size, Tint tint, bool chosen, float opacity = 1.f);
+
+    /// The background of what is chosen in a list. Its icon goes with draw_row_icon.
     void draw_chosen_row (ImDrawList & list, const ImVec2 & from, const ImVec2 & to, Tint tint, float round);
 
     /// Paint at the top of the current window, fading into it. Returns its height. What goes over it
@@ -162,9 +168,13 @@ namespace engine::ui
 
     bool icon_button (const char * id, Icon icon, Tint tint, const char * tooltip = nullptr, bool active = false, float size = 0.f);
 
-    /// A button that stands out, with an icon and a text. With `to_red` its colour is that far from
-    /// green to red, for the one that changes between both.
-    bool big_button  (const char * label, Icon icon, Tint tint, const ImVec2 & size = { 0.f, 0.f }, const float * to_red = nullptr);
+    /// How much a button matters: the main one is green, the one that ends or destroys red, the rest neutral.
+    enum class Button_Kind { normal, primary, destroy };    // "main" is a macro of SDL
+
+    /// A button with an icon and a text. Only a normal one has `tint`, in its icon. With `to_red` a filled
+    /// one is that far from green to red, for the one that changes between both.
+    bool big_button  (const char * label, Icon icon, Tint tint, const ImVec2 & size = { 0.f, 0.f }, Button_Kind kind = Button_Kind::normal,
+                      const float * to_red = nullptr);
 
     bool menu_item   (Icon icon, Tint tint, const char * label, const char * shortcut = nullptr, bool selected = false, bool enabled = true);
     bool begin_menu  (Icon icon, Tint tint, const char * label, bool enabled = true);

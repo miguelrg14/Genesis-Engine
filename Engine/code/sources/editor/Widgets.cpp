@@ -87,6 +87,15 @@ namespace engine::ui
             return needed > node->Size.x;
         }
 
+        /// A docked panel whose tab is not the one in front.
+        bool is_behind (const char * name)
+        {
+            const ImGuiWindow   * window = ImGui::FindWindowByName ((std::string("###") + name).c_str ());
+            const ImGuiDockNode * node   = window ? window->DockNode : nullptr;
+
+            return node && node->TabBar && node->TabBar->SelectedTabId != window->TabId;
+        }
+
         /// Text for a colour of the theme used as a background.
         ImU32 text_over (const glm::vec3 & background) { return color (choose_text_color (background)); }
 
@@ -119,10 +128,10 @@ namespace engine::ui
 
     ImVec4 color4 (Tint tint, float opacity)
     {
-        // A faint orange or yellow over a dark window looks brown or olive: the faint ones lean to red.
-        const bool faint = opacity < 0.33f && !theme ().is_light () && (tint == Tint::orange || tint == Tint::yellow);
+        // A faint colour over a dark window is mud: there it is only light.
+        if (opacity < 0.33f && !theme ().is_light ()) return color4 (theme ().text, opacity * 0.6f);
 
-        return color4 (faint ? mix_colors (theme ().get (tint), theme ().get (Tint::red), 0.7f) : theme ().get (tint), opacity);
+        return color4 (theme ().get (tint), opacity);
     }
 
     glm::vec3 tone (const glm::vec3 & value, float amount)                           { return tone_over (theme (), value, theme ().window, amount); }
@@ -227,11 +236,11 @@ namespace engine::ui
         set (ImGuiCol_WindowBg,                  chosen.window);
         set (ImGuiCol_ChildBg,                   chosen.window, 0.f);
         set (ImGuiCol_PopupBg,                   blend (chosen.window, chosen.raised, 0.35f), 0.98f);
-        set (ImGuiCol_Border,                    blend (chosen.raised, accent, 0.25f), 0.7f);
+        set (ImGuiCol_Border,                    blend (chosen.raised, chosen.text, 0.05f), 0.7f);
         set (ImGuiCol_BorderShadow,              chosen.deep, 0.f);
         set (ImGuiCol_FrameBg,                   chosen.raised);
         set (ImGuiCol_FrameBgHovered,            lighter);
-        set (ImGuiCol_FrameBgActive,             blend (chosen.raised, accent, 0.35f));
+        set (ImGuiCol_FrameBgActive,             lighter);
         set (ImGuiCol_TitleBg,                   chosen.deep);
         set (ImGuiCol_TitleBgActive,             chosen.deep);
         set (ImGuiCol_TitleBgCollapsed,          chosen.deep);
@@ -245,11 +254,11 @@ namespace engine::ui
         set (ImGuiCol_SliderGrab,                accent);
         set (ImGuiCol_SliderGrabActive,          blend (accent, chosen.text, 0.3f));
         set (ImGuiCol_Button,                    chosen.raised);
-        set (ImGuiCol_ButtonHovered,             blend (chosen.raised, accent, 0.45f));
-        set (ImGuiCol_ButtonActive,              blend (chosen.raised, accent, 0.7f));
-        set (ImGuiCol_Header,                    accent, 0.30f);
-        set (ImGuiCol_HeaderHovered,             accent, 0.22f);
-        set (ImGuiCol_HeaderActive,              accent, 0.45f);
+        set (ImGuiCol_ButtonHovered,             blend (chosen.raised, chosen.text, 0.08f));
+        set (ImGuiCol_ButtonActive,              blend (chosen.raised, chosen.deep, 0.45f));
+        set (ImGuiCol_Header,                    blend (chosen.raised, chosen.text, 0.04f));
+        set (ImGuiCol_HeaderHovered,             chosen.raised);
+        set (ImGuiCol_HeaderActive,              blend (chosen.raised, chosen.text, 0.08f));
         set (ImGuiCol_Separator,                 chosen.raised);
         set (ImGuiCol_SeparatorHovered,          accent, 0.7f);
         set (ImGuiCol_SeparatorActive,           accent);
@@ -258,7 +267,7 @@ namespace engine::ui
         set (ImGuiCol_ResizeGripActive,          accent);
         set (ImGuiCol_InputTextCursor,           accent);
         set (ImGuiCol_Tab,                       chosen.deep);
-        set (ImGuiCol_TabHovered,                blend (chosen.window, accent, 0.35f));
+        set (ImGuiCol_TabHovered,                chosen.raised);
         set (ImGuiCol_TabSelected,               chosen.window);
         set (ImGuiCol_TabSelectedOverline,       accent);
         set (ImGuiCol_TabDimmed,                 chosen.deep);
@@ -307,7 +316,14 @@ namespace engine::ui
 
         const float unit      = size / 16.f;
         const float thickness = std::max (1.4f * unit, px (1.1f));
-        const ImU32 soft      = (line_color & ~IM_COL32_A_MASK) | (ImU32(float(line_color >> IM_COL32_A_SHIFT) * 0.32f) << IM_COL32_A_SHIFT);
+
+        // A dim orange is brown and a dim yellow olive: over dark, the inside of a warm icon is only light.
+        const int  red  = int((line_color >> IM_COL32_R_SHIFT) & 0xFF), green = int((line_color >> IM_COL32_G_SHIFT) & 0xFF), blue = int((line_color >> IM_COL32_B_SHIFT) & 0xFF);
+        const bool warm = !theme ().is_light () && red > 150 && red >= green && green > blue + 30;
+
+        const ImU32 inside = warm ? color (theme ().text) : line_color;
+        const ImU32 soft   = (inside & ~IM_COL32_A_MASK) | (ImU32(float(line_color >> IM_COL32_A_SHIFT) * (warm ? 0.12f : 0.32f)) << IM_COL32_A_SHIFT);
+
 
         std::array< float, 40 > numbers;
 
@@ -443,16 +459,31 @@ namespace engine::ui
                                                        color (first), color (last));
     }
 
-    void draw_melted (ImDrawList & list, const ImVec2 & from, const ImVec2 & to, Tint tint, float round, ImDrawFlags corners)
+    void draw_fill (ImDrawList & list, const ImVec2 & from, const ImVec2 & to, const Fill & fill, float round, ImDrawFlags corners)
     {
-        draw_fade (list, from, to, theme ().get (tint), melted (theme (), tint), round, corners);
+        draw_fade (list, from, to, fill.top, fill.bottom, round, corners, { 0.f, 1.f });
+    }
+
+    void draw_tile (ImDrawList & list, Icon icon, const ImVec2 & corner, float side, Tint tint)
+    {
+        const Fill  fill    = filled (theme (), tint);
+        const float picture = side * 0.68f, margin = (side - picture) * 0.5f;
+
+        draw_fill (list, corner, { corner.x + side, corner.y + side }, fill, side * 0.25f * roundness ());
+        draw_icon (list, icon, { corner.x + margin, corner.y + margin }, picture, color (fill.front));
+    }
+
+    void draw_row_icon (ImDrawList & list, Icon icon, const ImVec2 & corner, float size, Tint tint, bool chosen, float opacity)
+    {
+        const float side = std::floor (size * 1.28f), out = (side - size) * 0.5f;
+
+        if (chosen) draw_tile (list, icon, { std::floor (corner.x - out), std::floor (corner.y - out) }, side, tint);
+        else        draw_icon (list, icon, corner, size, color (tint, opacity));
     }
 
     void draw_chosen_row (ImDrawList & list, const ImVec2 & from, const ImVec2 & to, Tint tint, float round)
     {
-        draw_fade (list, from, to, tone (theme ().get (tint), 0.38f), tone (theme ().get (fading_into (tint)), 0.12f), round);
-
-        list.AddRectFilled (from, { from.x + em () * 0.25f, to.y }, color (tint), round, ImDrawFlags_RoundCornersLeft);
+        list.AddRectFilled (from, to, color (chosen_ground (theme (), tint)), round);
     }
 
     float paint_header (float height, float zoom, bool moves)
@@ -694,53 +725,61 @@ namespace engine::ui
     bool segmented (const char * id, int & chosen, const Segment * segments, int count)
     {
         const float unit  = em ();
-        const float gap   = unit * 0.3f;
-        const float width = std::floor ((ImGui::GetContentRegionAvail ().x - gap * float(count - 1)) / float(count)), height = std::floor (unit * 1.9f);
+        const float gap   = unit * 0.15f, pad = std::floor (unit * 0.15f);
+        const float width = std::floor ((ImGui::GetContentRegionAvail ().x - pad * 2.f - gap * float(count - 1)) / float(count)), height = std::floor (unit * 1.7f);
 
         // All with their name, or none: a mix would look like another thing.
         bool named = true;
-        for (int i = 0; i < count; ++i) named = named && ImGui::CalcTextSize (segments[i].name).x + unit * 2.f <= width;
+        for (int i = 0; i < count; ++i) named = named && ImGui::CalcTextSize (segments[i].name).x + unit * 1.75f <= width;
 
         bool changed = false;
+
+        const bool   light = theme ().is_light ();
+        const float  round = ImGui::GetStyle ().FrameRounding;
+        const ImVec2 start = ImGui::GetCursorScreenPos ();
+        const ImVec2 groove (pad * 2.f + width * float(count) + gap * float(count - 1), pad * 2.f + height);
+
+        ImDrawList & list = *ImGui::GetWindowDrawList ();
+
+        list.AddRectFilled (start, { start.x + groove.x, start.y + groove.y }, color (light ? theme ().raised : blend (theme ().window, theme ().deep, 0.75f)), round);
 
         ImGui::PushID (id);
 
         for (int i = 0; i < count; ++i)
         {
             const Segment & segment = segments[i];
-            const ImVec2    corner  = ImGui::GetCursorScreenPos ();
+            const ImVec2    corner (start.x + pad + float(i) * (width + gap), start.y + pad);
 
+            ImGui::SetCursorScreenPos (corner);
             ImGui::PushID (i);
 
             if (ImGui::InvisibleButton ("segment", { width, height }) && chosen != i) { chosen = i; changed = true; }
 
-            if (!named) tooltip (segment.name);
+            const bool hovered = ImGui::IsItemHovered ();
 
-            const bool  active  = chosen == i;
-            const float opacity = animate (ImGui::GetItemID (), active ? 1.f : ImGui::IsItemHovered () ? 0.3f : 0.13f);
+            if (!named) tooltip (segment.name);
 
             ImGui::PopID ();
 
-            ImDrawList & list = *ImGui::GetWindowDrawList ();
+            const bool active = chosen == i;
 
-            // Chosen, its colour melts; the others have only a little of it.
-            const glm::vec3 & own = theme ().get (segment.tint);
+            if (active) list.AddRectFilled (corner, { corner.x + width, corner.y + height }, color (light ? theme ().window : blend (theme ().raised, theme ().text, 0.04f)), round);
 
-            draw_fade (list, corner, { corner.x + width, corner.y + height }, tone (own, opacity), tone (active ? melted (theme (), segment.tint) : own, opacity),
-                       height * 0.5f * roundness ());
+            const ImVec2 text = named ? ImGui::CalcTextSize (segment.name) : ImVec2 (0.f, 0.f);
+            const float  side = std::floor (unit * 1.2f);
+            const float  left = std::floor (corner.x + (width - side - (named ? text.x + unit * 0.35f : 0.f)) * 0.5f);
 
-            const ImU32  front = color (active ? choose_text_color (theme ().get (segment.tint)) : theme ().text);
-            const ImVec2 text  = named ? ImGui::CalcTextSize (segment.name) : ImVec2 (0.f, 0.f);
-            const float  left  = corner.x + (width - unit - (named ? text.x + unit * 0.4f : 0.f)) * 0.5f;
+            if (active) draw_tile (list, segment.icon, { left, std::floor (corner.y + (height - side) * 0.5f) }, side, segment.tint);
+            else        draw_icon (list, segment.icon, { left + (side - unit) * 0.5f, corner.y + (height - unit) * 0.5f }, unit, color (segment.tint));
 
-            draw_icon (list, segment.icon, { left, corner.y + (height - unit) * 0.5f }, unit, active ? front : color (segment.tint));
-
-            if (named) list.AddText ({ left + unit * 1.4f, corner.y + (height - text.y) * 0.5f }, front, segment.name);
-
-            if (i + 1 < count) ImGui::SameLine (0.f, gap);
+            if (named) list.AddText ({ left + side + unit * 0.35f, corner.y + (height - text.y) * 0.5f }, color (active || hovered ? theme ().text : theme ().dim), segment.name);
         }
 
         ImGui::PopID ();
+
+        // The next thing goes under the whole of it.
+        ImGui::SetCursorScreenPos (start);
+        ImGui::Dummy (groove);
 
         return changed;
     }
@@ -754,28 +793,41 @@ namespace engine::ui
 
         const bool  disabled = (ImGui::GetItemFlags () & ImGuiItemFlags_Disabled) != 0;
         const bool  hovered  = ImGui::IsItemHovered ();
-        const float wanted   = ImGui::IsItemActive () ? 0.55f : active ? 0.38f : hovered ? 0.22f : 0.f;
-        const float strength = animate (ImGui::GetItemID (), wanted);
+        const bool  held     = ImGui::IsItemActive ();
+        const float strength = animate (ImGui::GetItemID (), hovered ? 1.f : 0.f);
 
         ImDrawList & list = *ImGui::GetWindowDrawList ();
 
-        if (strength > 0.01f)
+        const ImVec2 end (corner.x + side, corner.y + side);
+        const float  round = ImGui::GetStyle ().FrameRounding;
+
+        ImU32 ink = disabled ? color (theme ().dim, 0.4f) : color (tint, active || hovered ? 1.f : 0.85f);
+
+        // What is on is filled at once: only the light under the mouse comes little by little.
+        if (active && !disabled)
         {
-            draw_fade (list, corner, { corner.x + side, corner.y + side }, tone (theme ().get (tint), strength), tone (theme ().get (fading_into (tint)), strength * 0.5f),
-                       ImGui::GetStyle ().FrameRounding, 0, { 1.f, 1.f });
+            const Fill fill = filled (theme (), tint, held ? Press::held : hovered ? Press::hovered : Press::none);
+
+            draw_fill (list, corner, end, fill, round);
+            ink = color (fill.front);
         }
+        else if (held)             list.AddRectFilled (corner, end, color (blend (theme ().raised, theme ().deep, 0.45f)), round);
+        else if (strength > 0.01f) list.AddRectFilled (corner, end, color (theme ().raised, strength), round);
 
         const float picture = side * 0.62f, margin = (side - picture) * 0.5f;
 
-        draw_icon (list, icon, { corner.x + margin, corner.y + margin }, picture, disabled ? color (theme ().dim, 0.4f) : color (tint, active || hovered ? 1.f : 0.85f));
+        draw_icon (list, icon, { corner.x + margin, corner.y + margin }, picture, ink);
 
         tooltip (help);
 
         return pressed;
     }
 
-    bool big_button (const char * label, Icon icon, Tint tint, const ImVec2 & wanted, const float * to_red)
+    bool big_button (const char * label, Icon icon, Tint tint, const ImVec2 & wanted, Button_Kind kind, const float * to_red)
     {
+        // What stands out has its name in bold.
+        ImGui::PushFont (kind == Button_Kind::normal ? nullptr : bold_font, 0.f);
+
         const char * const end  = ImGui::FindRenderedTextEnd (label);
         const ImVec2       text = ImGui::CalcTextSize (label, end);
         const float        gap  = text.x > 0.f ? em () * 0.4f : 0.f, picture = em () * 0.95f;
@@ -786,39 +838,53 @@ namespace engine::ui
         const ImVec2 corner   = ImGui::GetCursorScreenPos ();
         const bool   pressed  = ImGui::InvisibleButton (label, size);
         const bool   disabled = (ImGui::GetItemFlags () & ImGuiItemFlags_Disabled) != 0;
+        const bool   held     = ImGui::IsItemActive ();
 
-        // A solid yellow dark enough for a light theme is olive: its buttons are orange there.
-        if (tint == Tint::yellow && theme ().is_light ()) tint = Tint::orange;
-
-        // Its colour and the one it melts into; with `to_red`, both go from green to red.
-        glm::vec3 first = theme ().get (tint), last = melted (theme (), tint);
-
-        if (to_red)
-        {
-            first = blend (theme ().get (Tint::green), theme ().get (Tint::red), *to_red);
-            last  = blend (melted (theme (), Tint::green), melted (theme (), Tint::red), *to_red);
-        }
-
-        const float light = animate (ImGui::GetItemID (), ImGui::IsItemHovered () ? 0.18f : 0.f);
-
-        // Decided once, from the colour of the tint.
-        const ImU32 front = disabled ? color (theme ().dim, 0.6f) : text_over (first);
-
-        for (glm::vec3 * each : { &first, &last })
-        {
-            if      (disabled)               *each = blend (theme ().raised, theme ().window, 0.3f);
-            else if (ImGui::IsItemActive ()) *each = blend (*each, theme ().deep, 0.25f);
-            else                             *each = blend (*each, glm::vec3(1.f), light);
-        }
+        const Press press = held ? Press::held : ImGui::IsItemHovered () ? Press::hovered : Press::none;
 
         ImDrawList & list = *ImGui::GetWindowDrawList ();
 
-        draw_fade (list, corner, { corner.x + size.x, corner.y + size.y }, first, last, ImGui::GetStyle ().FrameRounding);
+        const ImVec2 last (corner.x + size.x, corner.y + size.y);
+        const float  round = ImGui::GetStyle ().FrameRounding;
+
+        ImU32 front, ink;
+
+        if (disabled)
+        {
+            list.AddRectFilled (corner, last, color (blend (theme ().raised, theme ().window, 0.3f)), round);
+            front = ink = color (theme ().dim, 0.6f);
+        }
+        else if (kind == Button_Kind::normal)
+        {
+            const glm::vec3 ground = press == Press::held    ? blend (theme ().raised, theme ().deep, 0.45f)
+                                   : press == Press::hovered ? blend (theme ().raised, theme ().text, 0.08f) : theme ().raised;
+
+            list.AddRectFilled (corner, last, color (ground), round);
+            front = color (theme ().text);
+            ink   = color (tint);
+        }
+        else
+        {
+            Fill fill = kind == Button_Kind::primary ? filled (theme (), Tint::green, press) : destroying (theme (), press);
+
+            // With `to_red` it is on its way from green to red.
+            if (to_red)
+            {
+                const Fill from = filled (theme (), Tint::green, press), to = destroying (theme (), press);
+
+                fill = { mix_colors (from.top, to.top, *to_red), mix_colors (from.bottom, to.bottom, *to_red), *to_red < 0.5f ? from.front : to.front };
+            }
+
+            draw_fill (list, corner, last, fill, round);
+            front = ink = color (fill.front);
+        }
 
         const float left = corner.x + (size.x - picture - gap - text.x) * 0.5f;
 
-        draw_icon    (list, icon, { left, corner.y + (size.y - picture) * 0.5f }, picture, front);
+        draw_icon    (list, icon, { left, corner.y + (size.y - picture) * 0.5f }, picture, ink);
         list.AddText ({ left + picture + gap, corner.y + (size.y - text.y) * 0.5f }, front, label, end);
+
+        ImGui::PopFont ();
 
         return pressed;
     }
@@ -921,6 +987,16 @@ namespace engine::ui
 
         const float column = std::max (usual, std::min (text.x + air, available - em () * widget));
         const bool  fits   = text.x <= column - air + 0.5f;
+
+        // In a panel too narrow for both, the value goes under its name and both are read.
+        if (available - column < em () * 3.f)
+        {
+            ImGui::PushStyleColor (ImGuiCol_Text, color (blend (theme ().dim, theme ().text, 0.45f)));
+            ImGui::TextWrapped    ("%.*s", int(end - label), label);
+            ImGui::PopStyleColor  ();
+            ImGui::SetNextItemWidth (-FLT_MIN);
+            return;
+        }
 
         ImGui::AlignTextToFramePadding ();
 
@@ -1181,6 +1257,7 @@ namespace engine::ui
 
             const float gap   = em () * 0.3f, chip = em () * 1.15f, round = ImGui::GetStyle ().FrameRounding;
             const float each  = std::floor ((ImGui::GetContentRegionAvail ().x - gap * float(count - 1)) / float(count));
+            const float bar   = std::max (std::floor (em () * 0.15f), 2.f);
 
             // Rounding leaves things like -0.00001, which would be read as "-0.00".
             float shown  [3] {};
@@ -1224,12 +1301,20 @@ namespace engine::ui
                 ImGui::PopStyleVar ();
                 ImGui::PopID       ();
 
-                const glm::vec3 & tint = theme ().get (tints[axis]);
-                const ImVec2      text = ImGui::CalcTextSize (names[axis]);
+                // The letter in a box like the field, with a bar of the colour of its axis.
+                ImGui::PushFont (bold_font, 0.f);
+
+                const ImVec2 text = ImGui::CalcTextSize (names[axis]);
+                const ImVec2 box (corner.x + chip + round * 0.5f, corner.y + height);
 
                 ImDrawList & list = *ImGui::GetWindowDrawList ();
-                list.AddRectFilled (corner, { corner.x + chip + round * 0.5f, corner.y + height }, color (tint), round, ImDrawFlags_RoundCornersLeft);
-                list.AddText       ({ corner.x + (chip - text.x) * 0.5f, corner.y + (height - text.y) * 0.5f }, text_over (tint), names[axis]);
+                list.AddRectFilled (corner, box, color (theme ().raised), round, ImDrawFlags_RoundCornersLeft);
+                list.PushClipRect  (corner, { corner.x + bar, box.y }, true);
+                list.AddRectFilled (corner, box, color (tints[axis]), round, ImDrawFlags_RoundCornersLeft);
+                list.PopClipRect   ();
+                list.AddText       ({ corner.x + bar + (chip - bar - text.x) * 0.5f, corner.y + (height - text.y) * 0.5f }, color (tints[axis]), names[axis]);
+
+                ImGui::PopFont ();
             }
 
             ImGui::EndGroup ();
@@ -1349,26 +1434,39 @@ namespace engine::ui
 
         const bool hovered = ImGui::IsItemHovered ();
 
-        if (more)
-        {
-            ImGui::SameLine (0.f, 0.f);
-            ImGui::PushID   (label);
-            if (icon_button ("more", Icon::more, tint, "Options", false, height)) *more = true;
-            ImGui::PopID    ();
-        }
-
         ImDrawList & list = *ImGui::GetWindowDrawList ();
 
         const ImDrawFlags corners = open ? ImDrawFlags_RoundCornersTop : ImDrawFlags_RoundCornersAll;
 
-        // A strip of the colour of the component that fades to the right.
+        // An open one is chosen, with a line of its colour under the title; a folded one is neutral.
 
-        const glm::vec3 ground = blend (theme ().window, theme ().raised, 0.42f);
+        const glm::vec3 title = open ? chosen_ground (theme (), tint, hovered) : hovered ? blend (theme ().raised, theme ().text, 0.08f) : theme ().raised;
 
-        draw_fade (list, corner, { corner.x + width, corner.y + height }, ui::tone (own, ground, hovered ? 0.52f : 0.42f),
-                   ui::tone (theme ().get (fading_into (tint)), ground, hovered ? 0.18f : 0.10f), round, corners);
+        list.AddRectFilled (corner, { corner.x + width, corner.y + height }, color (title), round, corners);
 
-        list.AddRectFilled (corner, { corner.x + em () * 0.3f, corner.y + height }, color (own), round, open ? ImDrawFlags_RoundCornersTopLeft : ImDrawFlags_RoundCornersLeft);
+        if (open)
+        {
+            const ImU32 first = color (own), clear = color (own, 0.f);
+
+            list.AddRectFilledMultiColor ({ corner.x, corner.y + height - px (2.f) }, { corner.x + width * 0.75f, corner.y + height }, first, clear, clear, first);
+        }
+
+        // The dots, quiet until the mouse is over them.
+        if (more)
+        {
+            ImGui::SameLine (0.f, 0.f);
+            ImGui::PushID   (label);
+
+            if (ImGui::InvisibleButton ("more", { height, height })) *more = true;
+
+            const ImVec2 at = ImGui::GetItemRectMin ();
+
+            if (ImGui::IsItemHovered ()) list.AddRectFilled (at, ImGui::GetItemRectMax (), color (theme ().text, 0.08f), ImGui::GetStyle ().FrameRounding);
+
+            tooltip      ("Options");
+            draw_icon    (list, Icon::more, { at.x + height * 0.19f, at.y + height * 0.19f }, height * 0.62f, color (theme ().dim));
+            ImGui::PopID ();
+        }
 
         const float picture = em () * 1.1f, arrow = em () * 0.75f;
 
@@ -1394,7 +1492,9 @@ namespace engine::ui
 
             point = { middle.x + x * cosine - y * sine, middle.y + x * sine + y * cosine };
         }
-        draw_icon (list, icon, { corner.x + em () * 1.6f, corner.y + (height - picture) * 0.5f }, picture, color (own));
+        const ImVec2 picture_at (corner.x + em () * 1.6f, corner.y + (height - picture) * 0.5f);
+
+        draw_row_icon (list, icon, picture_at, picture, tint, open);
 
         ImGui::PushFont (bold_font, 0.f);
         list.AddText    ({ corner.x + em () * 3.05f, corner.y + (height - ImGui::GetTextLineHeight ()) * 0.5f }, color (theme ().text), label, ImGui::FindRenderedTextEnd (label));
@@ -1435,48 +1535,17 @@ namespace engine::ui
         ImGui::EndChild ();
     }
 
-    namespace
-    {
-
-        /// The body of a tab goes from more of its colour at the top to less, and the line over it
-        /// melts into the next tint.
-        void melt_tab (ImDrawList & list, const ImRect & tab, ImU32 body, ImU32 line, Tint tint)
-        {
-            const glm::vec3 & own    = theme ().get (tint);
-            const glm::vec3   top    = tone (own, 0.30f), bottom = tone (own, 0.13f);
-            const glm::vec3   melts  = melted (theme (), tint);
-            constexpr ImU32   colors = IM_COL32_R_SHIFT == 0 ? 0x00FFFFFF : 0xFFFFFF00;
-
-            for (ImDrawVert & vertex : list.VtxBuffer)
-            {
-                if (vertex.pos.x < tab.Min.x - 1.f || vertex.pos.x > tab.Max.x + 1.f || vertex.pos.y < tab.Min.y - 1.f || vertex.pos.y > tab.Max.y + 1.f) continue;
-
-                const bool is_body = (vertex.col & colors) == (body & colors), is_line = (vertex.col & colors) == (line & colors);
-
-                if (!is_body && !is_line) continue;
-
-                const float across = std::clamp ((vertex.pos.x - tab.Min.x) / std::max (tab.GetWidth  (), 1.f), 0.f, 1.f);
-                const float down   = std::clamp ((vertex.pos.y - tab.Min.y) / std::max (tab.GetHeight (), 1.f), 0.f, 1.f);
-
-                const glm::vec3 value = is_line ? glm::mix (own, melts, across) : glm::mix (top, bottom, down);
-
-                vertex.col = (color (value) & colors) | (vertex.col & ~colors);
-            }
-        }
-
-    }
-
     bool begin_panel (const char * name, Icon icon, Tint tint, bool * open, ImGuiWindowFlags flags)
     {
         const glm::vec3 & own = theme ().get (tint);
 
-        // The tab remembers these colours with its window. They are flat: what melts is painted over them
-        // afterwards, in the vertices that have them, so that the name and the cross stay on top.
+        // The tab remembers these colours with its window. The one in front has the colour of the top of
+        // its panel, with a line of its own over it.
 
-        const glm::vec3 line = own, body = ui::tone (own, 0.13f);
+        const glm::vec3 body = ui::tone (own, theme ().is_light () ? 0.10f : 0.13f);
 
-        ImGui::PushStyleColor (ImGuiCol_TabSelectedOverline,       color (line));
-        ImGui::PushStyleColor (ImGuiCol_TabDimmedSelectedOverline, color (line));
+        ImGui::PushStyleColor (ImGuiCol_TabSelectedOverline,       color (own));
+        ImGui::PushStyleColor (ImGuiCol_TabDimmedSelectedOverline, color (own));
         ImGui::PushStyleColor (ImGuiCol_TabHovered,                color (ui::tone (own, 0.35f)));
         ImGui::PushStyleColor (ImGuiCol_TabSelected,               color (body));
         ImGui::PushStyleColor (ImGuiCol_TabDimmedSelected,         color (body));
@@ -1486,9 +1555,14 @@ namespace engine::ui
         const bool        compact = is_crowded_tab (name);
         const std::string title   = (compact ? with_gap ("") : with_gap (name)) + "###" + name;
 
+        // The name of a tab that is behind is soft. The window keeps the colour of its tab, not the one of what is in it.
+        const bool behind = is_behind (name);
+
+        if (behind) ImGui::PushStyleColor (ImGuiCol_Text, color (theme ().dim));
+
         const bool visible = ImGui::Begin (title.c_str (), compact ? nullptr : open, flags | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoFocusOnAppearing);
 
-        ImGui::PopStyleColor (5);
+        ImGui::PopStyleColor (behind ? 6 : 5);
 
         ImGuiWindow & window = *ImGui::GetCurrentWindow ();
 
@@ -1503,8 +1577,6 @@ namespace engine::ui
             if (tab.GetWidth () > size * 2.f && !window.DockNode->IsHiddenTabBar ())
             {
                 ImDrawList & list = *window.DockNode->HostWindow->DrawList;
-
-                melt_tab (list, tab, color (body), color (line), tint);
 
                 list.PushClipRect (tab.Min, tab.Max, false);
                 draw_icon         (list, icon, { tab.Min.x + ImGui::GetStyle ().FramePadding.x, tab.Min.y + (tab.GetHeight () - size) * 0.5f }, size, color (own));

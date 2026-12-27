@@ -177,10 +177,7 @@ namespace engine
         const float  size   = ui::em () * 2.6f;
         const ImVec2 corner = ImGui::GetCursorScreenPos ();
 
-        ImDrawList & list = *ImGui::GetWindowDrawList ();
-
-        list.AddRectFilled (corner, { corner.x + size, corner.y + size }, ui::color (look.tint, 0.22f), ui::em () * 0.5f);
-        ui::draw_icon      (list, look.icon, { corner.x + size * 0.2f, corner.y + size * 0.2f }, size * 0.6f, ui::color (look.tint));
+        ui::draw_tile (*ImGui::GetWindowDrawList (), look.icon, corner, size, look.tint);
 
         ImGui::Dummy    ({ size, size });
         ImGui::SameLine ();
@@ -690,18 +687,21 @@ namespace engine
 
                     ImGui::PopID ();
 
-                    list.AddRectFilled (from, to, ui::color (chosen ? ui::theme ().get (Tint::orange) : ui::theme ().text, chosen ? 0.35f : hovered ? 0.2f : 0.08f), ui::em () * 0.3f);
+                    list.AddRectFilled (from, to, chosen ? ui::color (ui::theme ().accent) : ui::color (ui::theme ().text, hovered ? 0.2f : 0.08f), ui::em () * 0.3f);
+
+                    // Over the accent, the drawing is in what is read on it.
+                    const glm::vec3 ink = chosen ? choose_text_color (ui::theme ().accent) : ui::theme ().text;
 
                     // A small screen with the element in it.
                     const float  margin = side * 0.2f, room = side - margin * 2.f, part = room * 0.4f;
                     const ImVec2 inner (from.x + margin, from.y + margin);
 
-                    list.AddRect (inner, { inner.x + room, inner.y + room }, ui::color (ui::theme ().text, 0.45f));
+                    list.AddRect (inner, { inner.x + room, inner.y + room }, ui::color (ink, 0.55f));
 
                     const auto start = [&] (int axis) { return high[axis] > low[axis] ? 0.f : low[axis] * (room - part); };
                     const auto size  = [&] (int axis) { return high[axis] > low[axis] ? room : part; };
 
-                    list.AddRectFilled ({ inner.x + start (0), inner.y + start (1) }, { inner.x + start (0) + size (0), inner.y + start (1) + size (1) }, ui::color (Tint::orange));
+                    list.AddRectFilled ({ inner.x + start (0), inner.y + start (1) }, { inner.x + start (0) + size (0), inner.y + start (1) + size (1) }, chosen ? ui::color (ink) : ui::color (Tint::orange));
 
                     if (hovered) ImGui::SetTooltip ("%s, %s\nShift: keep it where it is", rows[row], columns[column]);
 

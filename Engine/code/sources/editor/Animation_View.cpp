@@ -532,7 +532,7 @@ namespace engine
 
                 const float width = ImGui::CalcTextSize (percent).x;
 
-                list.AddText ({ from.x + ImGui::GetItemRectSize ().x - width - em * 0.5f, from.y + (row - ImGui::GetTextLineHeight ()) * 0.5f }, ui::color (ui::theme ().dim), percent);
+                list.AddText ({ from.x + ImGui::GetItemRectSize ().x - width - em * 0.5f, from.y + (row - ImGui::GetTextLineHeight ()) * 0.5f }, ui::color (i == layer ? glm::mix (ui::theme ().dim, ui::theme ().text, 0.45f) : ui::theme ().dim), percent);
 
                 ImGui::PopID ();
             }

@@ -417,7 +417,7 @@ namespace engine
         const bool away   = registry.has< Editor_Hidden >(entity);
         const bool locked = registry.has< Editor_Locked >(entity);
 
-        ui::draw_icon (list, look.icon, { left + em * 0.95f, middle }, picture, ui::color (look.tint, hidden || away ? 0.4f : row.matches ? 1.f : 0.45f));
+        ui::draw_row_icon (list, look.icon, { left + em * 0.95f, middle }, picture, look.tint, selected, hidden || away ? 0.4f : row.matches ? 1.f : 0.45f);
 
         if (renamed == entity)
         {
@@ -580,7 +580,7 @@ namespace engine
         const float text_x = left + em * 2.25f;
         const float text_y = corner.y + (height - ImGui::GetTextLineHeight ()) * 0.5f;
 
-        ui::draw_icon (list, look.icon, { left + em * 0.95f, corner.y + (height - picture) * 0.5f }, picture, ui::color (look.tint, hidden ? 0.4f : row.matches ? 1.f : 0.45f));
+        ui::draw_row_icon (list, look.icon, { left + em * 0.95f, corner.y + (height - picture) * 0.5f }, picture, look.tint, chosen, hidden ? 0.4f : row.matches ? 1.f : 0.45f);
 
         if (renamed == folder)
         {
@@ -594,7 +594,7 @@ namespace engine
 
             list.PushClipRect (corner, { end.x - height * 2.f, end.y }, true);
             list.AddText      (ui::bold (), size, { text_x, text_y }, ui::color (tone), name.c_str ());
-            list.AddText      ({ text_x + wide + em * 0.5f, text_y }, ui::color (ui::theme ().dim), std::to_string (row.count).c_str ());
+            list.AddText      ({ text_x + wide + em * 0.5f, text_y }, ui::color (chosen ? glm::mix (ui::theme ().dim, ui::theme ().text, 0.45f) : ui::theme ().dim), std::to_string (row.count).c_str ());
             list.PopClipRect  ();
 
             if (folder_switch ("eye", Icon::eye_off, Icon::eye, look.tint, data.hidden ? "Show" : "Hide while editing", { end.x - height * 2.f, corner.y }, height, data.hidden, row.hidden, hovered))
