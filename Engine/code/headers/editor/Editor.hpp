@@ -24,6 +24,7 @@ namespace engine
 {
 
     class Debug_UI_System;
+    class Audio;
     class Input;
     class Kernel;
     class Lua_Runtime;
@@ -90,6 +91,7 @@ namespace engine
         Ui_System        & ui_system;
         Debug_UI_System  & debug_ui;
         Lua_Runtime      * scripts = nullptr;
+        Audio         * audio   = nullptr;
         Input         * input   = nullptr;
         const Project * project = nullptr;
 
@@ -102,6 +104,14 @@ namespace engine
         bool        has_edit_camera = false;    // false until the first time in edit mode
         Free_Camera edit_camera;
         bool        flying = false;             // with the right button, since it was over the scene
+
+        // The camera is moved around something while a button that was pressed over the scene is held.
+        enum class Camera_Drag { none, orbit, pan, zoom };
+
+        Camera_Drag camera_drag = Camera_Drag::none;
+        int         drag_button = 0;
+        glm::vec3   camera_pivot { 0.f };
+        float       pan_depth   = 0.f;
 
         std::optional< Free_Camera > camera_goal;               // the camera is on its way there
 
@@ -150,6 +160,7 @@ namespace engine
         void set_scripts (Lua_Runtime & runtime) { scripts = &runtime; }
 
         /// Who has the mouse while playing, and if the game of the project takes it from its start.
+        void set_audio (Audio & given_audio) { audio = &given_audio; }
         void set_game (Input & given_input, const Project & given_project) { input = &given_input; project = &given_project; }
 
         void free_mouse ();                             // Escape: to use the windows without stopping
@@ -308,6 +319,11 @@ namespace engine
         bool can_touch        (Entity entity) const;
 
         void move_camera      (float delta_time);
+        void move_around      ();                       // orbit, pan and zoom with the buttons
+
+        /// The middle of the selection, without the interface.
+        std::optional< glm::vec3 > find_selection_center () const;
+        glm::vec3                  find_pivot            () const;
         void pick             ();
         void draw_labels      ();
         void move_together    (Entity leader, const std::vector< Entity > & roots, const std::function< void () > & change);
@@ -328,6 +344,9 @@ namespace engine
 
         /// What is under the mouse, and where. Without an entity, the point is on the ground.
         std::pair< Entity, glm::vec3 > find_under_mouse () const;
+
+        /// The same at a point of the picture, from 0 to 1.
+        std::pair< Entity, glm::vec3 > find_at (const glm::vec2 & unit) const;
 
         /// Changes the text of the scene that is open and of every step, and loads it again. The library of
         /// materials of each one receives `change_library`, or the same change.

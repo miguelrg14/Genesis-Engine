@@ -51,6 +51,23 @@ TEST (mixer_plays_a_sound_once_and_a_loop_forever)
     CHECK (mixer.get_voice_count () == 0);
 }
 
+TEST (a_held_mixer_only_plays_the_tools)
+{
+    Mixer mixer;
+    std::vector< float > output (20);
+
+    mixer.set_held (true);
+    mixer.set_paused (false);                       // the game says it runs
+    mixer.play (make_constant (1000, 0.5f), { .loop = true });
+
+    mixer.mix (output.data (), 10);
+    CHECK (output[0] == 0.f);
+
+    mixer.play (make_constant (1000, 0.5f), { .loop = true, .always = true });
+    mixer.mix (output.data (), 10);
+    CHECK (close (output[0], std::tanh (0.5f)));
+}
+
 TEST (mixer_places_sounds_in_the_world)
 {
     Mixer mixer;

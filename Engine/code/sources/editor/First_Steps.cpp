@@ -12,7 +12,7 @@ namespace engine
     {
         static const First_Step_Info steps[std::size_t(First_Step::count)]
         {
-            { "look_around", "Look around",        "Hold the right button over the scene and move with W, A, S and D.", Icon::eye,     Tint::teal,   ""             },
+            { "look_around", "Look around",        "Hold the right button over the scene and move with W, A, S and D. Alt and drag turns around what you see.", Icon::eye,     Tint::teal,   ""             },
             { "move_object", "Move an object",     "Click an object and drag one of its arrows.",                       Icon::move,    Tint::orange, ""             },
             { "play",        "Play the scene",     "Try the game inside the editor. Stop brings the scene back.",       Icon::play,    Tint::green,  "game.play"    },
             { "palette",     "Search everything",  "Every action, object and asset is one search away.",                Icon::search,  Tint::blue,   "view.palette" },

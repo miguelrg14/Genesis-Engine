@@ -592,6 +592,12 @@ Everything that the editor can be asked to do is an `Action`: an id, a name, an 
 - While a text is being written only function keys and combinations with `Ctrl` that the field does not use work. `Ctrl+Alt` never does: it is `AltGr`.
 - An open popup stops everything except `F1`, `F2`, `F3` and `F4`; a dialog that waits for an answer stops those too.
 
+### Camera of the scene
+While editing, the right button flies (`W` `A` `S` `D` `Q` `E`, the wheel sets the speed). `Alt` + drag, or `Shift` + middle drag, turns around a pivot: the middle of the selection if it is in the picture, or else what is in the middle of the view. Middle drag moves the view so that what was grabbed follows the mouse, and the wheel or `Alt` + right drag go closer by a part of the distance, so the pivot is never gone through. The maths are the pure functions of `Camera_Moves`, with tests. `Escape` or losing the focus end a drag.
+
+### Materials in the assets
+The materials live in `materials.json` and are not files, but the assets window shows them inside a folder `materials`, which is the same one as a real folder of that name. A name with `/` does not make subfolders.
+
 ### Command palette
 `Ctrl+P` finds commands, objects, assets, and components to add to the selection. The letters do not need to be together: `fuzzy_match` gives more points to whole words and to their starts, and says which letters to highlight. What is chosen runs at the start of the next frame, outside of the popup.
 
@@ -695,6 +701,26 @@ A script of the project is a `.lua` file of its assets ([how to write one](scrip
 
 **Reloading** fills the same table of the file again, so objects have the new functions at once. What was asked for with functions of the old file (timers, tasks, listeners) is dropped, and `on_reload` lets the script ask again.
 
+## Animation (phase 25)
+
+**A file for the machine.** `animations/*.json` holds parameters, layers with their states and transitions, events in the clips and the parts of the body. It names clips and bones instead of counting them, so it can be read and compared. A broken file is reported and never written over. `Animation_Player` keeps a phase from 0 to 1 for each state instead of seconds, so the clips of a blend keep their feet in step.
+
+**Two systems.** `Animation_System` poses the characters in several threads. `Ik_System` runs after physics and collisions, in the main thread, because it casts rays: the pose is corrected when bodies are already where they will be drawn.
+
+**Inverse kinematics.** A limb is a bone, its parent and its grandparent, solved with the law of cosines, keeping the way it was bent. Each foot casts a ray to what does not move; the difference with the base of the character is added to the animated foot, so a step keeps its swing. A body with legs in front and behind leans with the ground first, and then goes down until the lowest foot gets there. The head turns at most 70 degrees and gives up with what is behind. All changes are smoothed.
+
+**Far characters.** The renderer writes the part of the height of the view that each one takes. From 12 % it is posed in every frame, from 4 % every two, smaller every four, and hidden and farther than 30 units not at all. The machine and its events always go on. The inverse kinematics fades out under 6 %.
+
+**Measured** with `--benchmark-animation`: foxes that walk, in rows that move away from the camera, each with feet on the ground, in Release on a GTX 1660 Ti.
+
+| Foxes | Posed in every frame: frame, poses, IK | Far ones less often: frame, poses, IK |
+|---|---|---|
+| 1 | 1.31 ms | 1.34 ms |
+| 100 | 2.58, 0.15, 1.29 ms | 2.53, 0.15, 1.22 ms |
+| 500 | 7.01, 0.47, 5.15 ms | 4.83, 0.31, 3.26 ms |
+
+Limits: the bones of a frame go in one texture buffer, and OpenGL 3.3 only promises room for 682 foxes; past what the card holds, characters are drawn without moving. There is no root motion, no two-dimensional blend and no additive layers. The ray of a foot reaches 0.4 units up or down, and does not see what moves.
+
 ## Modules so far
 
 | Module | Files | Responsibility |
@@ -761,7 +787,9 @@ A script of the project is a `.lua` file of its assets ([how to write one](scrip
 | `core/Console`, `Log_History`, `Engine_Commands` | | Commands and the last messages of the log. |
 | `systems/Raycast` | `Raycast.hpp/.cpp` | Rays against the box colliders. |
 | `animation/*` | `Skeleton`, `Model`, `Gltf_Loader` | Skeletons, clips and glTF files. |
+| `animation/Animation_Graph`, `Animation_Player`, `Inverse_Kinematics` | | The state machine, where each character is in it, and what bends limbs and turns heads. |
 | `systems/Animation_System` | `Animation_System.hpp/.cpp` | Poses of every `Animator`. |
+| `systems/Ik_System` | `Ik_System.hpp/.cpp` | Feet on the ground, heads and hands towards their targets. |
 | `audio/*` | `Mixer`, `Audio` | Mixing, and the sound card. |
 | `systems/Audio_System` | `Audio_System.hpp/.cpp` | Listener and `Audio_Source` components. |
 | `ui/*` | `Ui_Layout`, `Ui_Renderer`, `Font` | Place, drawing and letters of the interface of the game. |

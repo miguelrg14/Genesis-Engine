@@ -68,6 +68,10 @@ namespace engine
     /// From each node to the model.
     void compute_nodes (const Skeleton & skeleton, const Pose & pose, std::vector< glm::mat4 > & nodes);
 
+    /// Again from one node on, after changing its pose: a parent always comes before its
+    /// children, so the ones before it stay as they are.
+    void compute_nodes_from (const Skeleton & skeleton, const Pose & pose, int first, std::vector< glm::mat4 > & nodes);
+
     /// The same as compute_bones, from nodes that are already computed.
     void compute_bones_from (const Skeleton & skeleton, const std::vector< glm::mat4 > & nodes, std::vector< glm::mat4 > & bones);
 

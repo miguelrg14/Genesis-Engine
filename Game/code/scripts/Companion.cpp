@@ -44,11 +44,22 @@ void Companion::on_update (float delta_time)
         float yaw, unused_pitch;
         camera_math::yaw_pitch_from_direction (direction, yaw, unused_pitch);
 
-        transform.rotation  = glm::slerp (transform.rotation, camera_math::rotation_from_yaw_pitch (yaw, 0.f), 1.f - std::exp (-8.f * delta_time));
-        transform.position += transform.rotation * glm::vec3(0.f, 0.f, -1.f) * speed * delta_time;
+        transform.rotation = glm::slerp (transform.rotation, camera_math::rotation_from_yaw_pitch (yaw, 0.f), 1.f - std::exp (-8.f * delta_time));
     }
 
-    transform.position.y = std::max (transform.position.y - 4.f * delta_time, 0.f);
+    const glm::vec3 step = moving ? transform.rotation * glm::vec3(0.f, 0.f, -1.f) * speed : glm::vec3(0.f);
+
+    // A Character is moved by the physics, which takes it up steps and ramps.
+    if (Character * walker = registry ().try_get< Character >(entity ()))
+    {
+        walker->velocity.x = step.x;
+        walker->velocity.z = step.z;
+    }
+    else
+    {
+        transform.position  += step * delta_time;
+        transform.position.y = std::max (transform.position.y - 4.f * delta_time, 0.f);
+    }
 
     Animator * const animator = registry ().try_get< Animator >(body);
 
@@ -59,6 +70,17 @@ void Companion::on_update (float delta_time)
         // The graph chooses between resting, walking and running; here, only how fast the steps go.
         animator->player.set (*animator->graph, "speed", speed);
         animator->speed = speed < walk_speed && speed >= 0.3f ? std::max (speed / walk_speed, 0.4f) : 1.f;
+
+        // Standing, it looks up at the face; the position of the whole target is at its feet.
+        Entity face = target;
+
+        for (const Entity child : children_of (registry (), target))
+        {
+            const Name * name = registry ().try_get< Name >(child);
+            if (name && name->value.ends_with (" head")) face = child;
+        }
+
+        animator->look_at = moving ? null_entity : face;
 
         // It has just arrived: it looks around.
         if (was_moving && !moving) animator->player.set (*animator->graph, "look", 1.f);

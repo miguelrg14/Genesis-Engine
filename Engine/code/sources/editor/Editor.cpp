@@ -2,6 +2,7 @@
 // This code is released under the MIT License.
 
 #include "editor/Editor.hpp"
+#include "audio/Audio.hpp"
 #include "core/Input.hpp"
 #include "core/Project.hpp"
 
@@ -16,6 +17,7 @@
 #include "core/Profiler.hpp"
 #include "core/Window.hpp"
 #include "editor/Asset_List.hpp"
+#include "editor/Camera_Moves.hpp"
 #include "editor/Scene_Folders.hpp"
 #include "resources/Asset_Paths.hpp"
 #include "resources/Resource_Manager.hpp"
@@ -66,11 +68,6 @@ namespace engine
             out vec4 fragment_color;
             void main () { fragment_color = vec4(material.color, 1.0); }
         )";
-
-        glm::quat orientation (float yaw, float pitch)
-        {
-            return glm::angleAxis (glm::radians (yaw), glm::vec3(0.f, 1.f, 0.f)) * glm::angleAxis (glm::radians (pitch), glm::vec3(1.f, 0.f, 0.f));
-        }
 
         /// Box around what the entity draws, or else its collider, or else a small one.
         Oriented_Box box_of (Registry & registry, Entity entity)
@@ -183,6 +180,9 @@ namespace engine
     {
         stops_soon = true;
 
+        // Nothing of the game is heard in that first frame, however long it takes.
+        if (audio) audio->set_held (true);
+
         // The scripts run once before stopping: they must not take the mouse for an instant.
         if (input) input->allow_mouse (false);
     }
@@ -212,7 +212,8 @@ namespace engine
         ui_system.get_visible () = true;
         ui_system.reveal (null_entity);
         camera_goal.reset ();
-        flying = false;
+        flying      = false;
+        camera_drag = Camera_Drag::none;
         mode   = Mode::playing;
         kernel.set_simulation_running (true);
         render_system.set_free_view (std::nullopt);
@@ -241,6 +242,7 @@ namespace engine
         kernel.set_simulation_running (false);
         free_mouse ();
         if (input) input->capture_mouse (false);
+        if (audio) { audio->set_paused (true); audio->set_held (false); }
         debug_ui.set_visible (true);
 
         if (scripts) (void) scripts->take_scene ();             // one asked for and not loaded yet
@@ -520,7 +522,7 @@ namespace engine
         move_camera (delta_time);
 
         const Entity selected = debug_ui.get_selected ();
-        const bool   free     = area.hovered && !flying;
+        const bool   free     = area.hovered && !flying && camera_drag == Camera_Drag::none;
         const bool   adds     = ImGui::GetIO ().KeyCtrl || ImGui::GetIO ().KeyShift;
 
         ui_system.get_visible () = show_ui;
@@ -1255,6 +1257,32 @@ namespace engine
         };
     }
 
+    std::optional< glm::vec3 > Editor::find_selection_center () const
+    {
+        glm::vec3 low (1e9f), high (-1e9f);
+
+        for (const Entity entity : debug_ui.get_selection ())
+        {
+            if (!registry.has< Transform >(entity) || is_ui (registry, entity)) continue;
+
+            const Oriented_Box box = box_of (registry, entity);
+
+            low  = glm::min (low,  box.center);
+            high = glm::max (high, box.center);
+        }
+
+        if (low.x > high.x) return std::nullopt;
+
+        return (low + high) * 0.5f;
+    }
+
+    glm::vec3 Editor::find_pivot () const
+    {
+        const Renderer::Frame & frame = renderer.get_frame ();
+
+        return choose_pivot (find_selection_center (), find_at (glm::vec2(0.5f)).second, frame.projection * frame.view);
+    }
+
     void Editor::focus ()
     {
         // A ball around everything that is selected.
@@ -1273,7 +1301,7 @@ namespace engine
 
         if (low.x > high.x) return;
 
-        const glm::vec3 forward = orientation (camera.yaw, camera.pitch) * glm::vec3(0.f, 0.f, -1.f);
+        const glm::vec3 forward = camera_rotation (camera.yaw, camera.pitch) * glm::vec3(0.f, 0.f, -1.f);
 
         Free_Camera goal = camera;
         goal.position = (low + high) * 0.5f - forward * std::clamp ((high.x - low.x) * 1.5f, 2.f, std::max (60.f, glm::length (high - low)));
@@ -1291,7 +1319,7 @@ namespace engine
     {
         // Around what is selected, if there is something, or else around a point ahead.
 
-        const glm::vec3 forward = orientation (camera.yaw, camera.pitch) * glm::vec3(0.f, 0.f, -1.f);
+        const glm::vec3 forward = camera_rotation (camera.yaw, camera.pitch) * glm::vec3(0.f, 0.f, -1.f);
 
         glm::vec3 center = camera.position + forward * 12.f;
 
@@ -1305,16 +1333,66 @@ namespace engine
         go_to (goal);
     }
 
+    void Editor::move_around ()
+    {
+        const ImGuiIO & io = ImGui::GetIO ();
+
+        if (camera_drag != Camera_Drag::none)
+        {
+            if (!ImGui::IsMouseDown (drag_button) || io.AppFocusLost || ImGui::IsKeyPressed (ImGuiKey_Escape, false)) camera_drag = Camera_Drag::none;
+        }
+        else if (area.hovered && !flying && !box_start && !gizmo.is_dragging () && !ui_handles.is_dragging ())
+        {
+            if      (io.KeyAlt && ImGui::IsMouseClicked (ImGuiMouseButton_Left))  { camera_drag = Camera_Drag::orbit; drag_button = ImGuiMouseButton_Left;   }
+            else if (io.KeyAlt && ImGui::IsMouseClicked (ImGuiMouseButton_Right)) { camera_drag = Camera_Drag::zoom;  drag_button = ImGuiMouseButton_Right;  }
+            else if (ImGui::IsMouseClicked (ImGuiMouseButton_Middle))             { camera_drag = io.KeyShift ? Camera_Drag::orbit : Camera_Drag::pan; drag_button = ImGuiMouseButton_Middle; }
+
+            if (camera_drag == Camera_Drag::none) return;
+
+            camera_pivot = find_pivot ();
+
+            // What is grabbed to pan is what is under the mouse, as deep as it is.
+            const ImVec2    mouse = io.MousePos;
+            const glm::vec3 ahead = camera_rotation (camera.yaw, camera.pitch) * glm::vec3(0.f, 0.f, -1.f);
+
+            pan_depth = glm::dot (find_at (area.to_unit ({ mouse.x, mouse.y })).second - camera.position, ahead);
+        }
+
+        if (camera_drag == Camera_Drag::none) return;
+
+        camera_goal.reset ();
+
+        const glm::vec2 moved (io.MouseDelta.x, io.MouseDelta.y);
+
+        if (moved == glm::vec2(0.f)) return;
+
+        if (camera_drag == Camera_Drag::orbit)
+        {
+            const float turn = 0.3f / area.scale;
+
+            orbit_camera (camera.position, camera.yaw, camera.pitch, camera_pivot, -moved.x * turn, -moved.y * turn);
+        }
+        else if (camera_drag == Camera_Drag::pan)
+        {
+            camera.position = pan_camera (camera.position, camera.yaw, camera.pitch, moved, pan_depth, renderer.get_frame ().projection[1][1], area.size.y);
+        }
+        else
+        {
+            // To the right or up is closer.
+            camera.position = dolly_camera (camera.position, camera_pivot, std::exp ((moved.y - moved.x) * 0.006f / area.scale));
+        }
+    }
+
     void Editor::move_camera (float delta_time)
     {
         const ImGuiIO & io = ImGui::GetIO ();
 
-        if (area.hovered && ImGui::IsMouseClicked (ImGuiMouseButton_Right)) flying = true;
-        if (!ImGui::IsMouseDown (ImGuiMouseButton_Right))                   flying = false;
+        if (area.hovered && !io.KeyAlt && camera_drag == Camera_Drag::none && ImGui::IsMouseClicked (ImGuiMouseButton_Right)) flying = true;
+        if (!ImGui::IsMouseDown (ImGuiMouseButton_Right) || io.AppFocusLost || ImGui::IsKeyPressed (ImGuiKey_Escape, false))  flying = false;
 
-        const bool zooms = area.hovered && io.MouseWheel != 0.f;
+        const bool wheel = (area.hovered || flying) && io.MouseWheel != 0.f;
 
-        if (flying || zooms) camera_goal.reset ();
+        if (flying || wheel) camera_goal.reset ();
 
         if (camera_goal)
         {
@@ -1351,22 +1429,32 @@ namespace engine
 
             const float speed = camera.speed * (io.KeyShift ? 3.f : 1.f);
 
-            if (glm::length (direction) > 0.f) camera.position += orientation (camera.yaw, camera.pitch) * glm::normalize (direction) * speed * delta_time;
+            if (glm::length (direction) > 0.f) camera.position += camera_rotation (camera.yaw, camera.pitch) * glm::normalize (direction) * speed * delta_time;
         }
 
-        if (zooms) camera.position += orientation (camera.yaw, camera.pitch) * glm::vec3(0.f, 0.f, -1.f) * io.MouseWheel;
+        // The wheel: while flying, how fast; if not, closer or farther.
+        if      (wheel && flying) camera.speed    = std::clamp (camera.speed * std::pow (1.2f, io.MouseWheel), 0.5f, 100.f);
+        else if (wheel)           camera.position = dolly_camera (camera.position, find_pivot (), std::pow (0.85f, io.MouseWheel));
 
-        const glm::mat4 placement = glm::translate (glm::mat4(1.f), camera.position) * glm::mat4_cast (orientation (camera.yaw, camera.pitch));
+        move_around ();
+
+        const glm::mat4 placement = glm::translate (glm::mat4(1.f), camera.position) * glm::mat4_cast (camera_rotation (camera.yaw, camera.pitch));
 
         render_system.set_free_view (glm::inverse (placement));
     }
 
     std::pair< Entity, glm::vec3 > Editor::find_under_mouse () const
     {
-        const ImVec2            mouse = ImGui::GetIO ().MousePos;
+        const ImVec2 mouse = ImGui::GetIO ().MousePos;
+
+        return find_at (area.to_unit ({ mouse.x, mouse.y }));
+    }
+
+    std::pair< Entity, glm::vec3 > Editor::find_at (const glm::vec2 & unit) const
+    {
         const Renderer::Frame & frame = renderer.get_frame ();
 
-        const Ray ray = ray_through_screen (area.to_unit ({ mouse.x, mouse.y }), frame.view, frame.projection);
+        const Ray ray = ray_through_screen (unit, frame.view, frame.projection);
 
         Entity found    = null_entity;
         float  distance = 1e9f;
@@ -1546,7 +1634,7 @@ namespace engine
                     // Sees what the editor sees, and waits for its turn.
                     registry.add< Camera_Component >(entity).active = false;
 
-                    if (on_floor) { transform.position = camera.position; transform.rotation = orientation (camera.yaw, camera.pitch); }
+                    if (on_floor) { transform.position = camera.position; transform.rotation = camera_rotation (camera.yaw, camera.pitch); }
                     break;
                 }
 
@@ -1972,7 +2060,7 @@ namespace engine
         }
 
         if (chosen && pressed) look_from (chosen->side);
-        if (chosen)            ImGui::SetTooltip ("Look from %s%s", chosen->positive ? "" : "-", names[chosen->axis]);
+        if (chosen)            ImGui::SetTooltip ("Look from %s%s\nAlt+drag turns around, middle drag moves", chosen->positive ? "" : "-", names[chosen->axis]);
     }
 
 }

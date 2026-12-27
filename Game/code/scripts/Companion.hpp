@@ -6,7 +6,8 @@
 #include <Engine.hpp>
 
 /// An animal that follows the target: it walks, runs when it falls behind and sits
-/// looking around when it is near. The animation goes to the child that has the Animator.
+/// looking around when it is near. The animation goes to the child that has the Animator, and
+/// once it has stopped its head turns to the head of the one it follows.
 class Companion final : public engine::Script
 {
     engine::Entity target       = engine::null_entity;

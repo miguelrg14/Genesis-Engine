@@ -120,6 +120,7 @@
     <ClCompile Include="..\code\Test_Preview_Choice.cpp" />
     <ClCompile Include="..\code\Test_Hierarchy_Tree.cpp" />
     <ClCompile Include="..\code\Test_Input_Mouse.cpp" />
+    <ClCompile Include="..\code\Test_Camera_Moves.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Engine\project\Engine.vcxproj">

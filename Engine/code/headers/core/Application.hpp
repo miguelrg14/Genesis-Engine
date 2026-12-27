@@ -26,6 +26,7 @@
 #include "systems/Collision_System.hpp"
 #include "systems/Debug_UI_System.hpp"
 #include "systems/Event_System.hpp"
+#include "systems/Ik_System.hpp"
 #include "systems/Input_System.hpp"
 #include "systems/Loading_System.hpp"
 #include "systems/Movement_System.hpp"
@@ -77,6 +78,7 @@ namespace engine
         Transform_System transform_system;
         Physics_System   physics_system;
         Collision_System collision_system;
+        Ik_System        ik_system;
         Audio_System     audio_system;
         Event_System     event_system;
         Render_System    render_system;
@@ -112,6 +114,7 @@ namespace engine
         Type_Registry    & get_types     ()       { return types;     }
         Scene            & get_scene     ()       { return scene;     }
         Render_System    & get_render_system ()   { return render_system; }
+        Animation_System & get_animation_system () { return animation_system; }
         Input_System     & get_input_system  ()   { return input_system;  }
         Debug_UI_System  & get_debug_ui      ()   { return debug_ui_system; }
         Editor           & get_editor    ()       { return editor; }

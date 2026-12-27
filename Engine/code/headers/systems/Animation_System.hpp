@@ -23,6 +23,9 @@ namespace engine
 
         std::vector< std::shared_ptr< const Graph_Binding > > bindings;     // one per graph and model in use
 
+        unsigned frame    = 0;
+        bool     skipping = true;
+
     public:
 
         Animation_System (Registry & registry, Event_Bus & events);
@@ -30,9 +33,17 @@ namespace engine
         void execute  (float delta_time) override;
         void complete () override;
 
+        /// Each how many frames a character is posed, by the part of the height of the view that
+        /// it takes (Animator::screen_size); 0: never.
+        static int pose_period (float screen_size);
+
+        /// Off, every character is posed in every frame: to compare.
+        void set_skipping (bool value) { skipping = value; }
+
         /// One Animator. It only touches that component, so several can be updated at once.
         /// A graph is only followed once it has been bound, which execute () does.
-        static void update (Animator & animator, float delta_time);
+        /// Without `poses` time passes, with its events, and the bones stay as they were.
+        static void update (Animator & animator, float delta_time, bool poses = true);
 
     private:
 

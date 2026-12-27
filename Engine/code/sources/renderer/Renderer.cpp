@@ -180,6 +180,7 @@ namespace engine
 
         glGenBuffers      (1, &instance_buffer);
         glGenBuffers      (1, &bone_buffer);
+        find_bone_limit ();
         glGenTextures     (1, &bone_texture);
 
         for (std::size_t i = 0; i < max_lights; ++i)
@@ -198,6 +199,14 @@ namespace engine
         }
 
         Render_Command::set_depth_test (true);
+    }
+
+    // Each matrix takes four texels of the buffer. OpenGL 3.3 promises 65536 texels: 682 foxes.
+    void Renderer::find_bone_limit ()
+    {
+        GLint texels = 0;
+        glGetIntegerv (GL_MAX_TEXTURE_BUFFER_SIZE, &texels);
+        most_bones = std::size_t(std::max (texels, GLint(65536))) / 4;
     }
 
     Renderer::~Renderer ()
@@ -271,7 +280,13 @@ namespace engine
 
         objects.push_back ({ &mesh, &material, model_matrix });
 
-        if (!object_bones.empty ())
+        if (!object_bones.empty () && bones.size () + object_bones.size () > most_bones)
+        {
+            // Past what the card can read in one buffer: drawn without moving.
+            if (!warned_bones) log_warning ("Renderer: more than %zu bones; the rest are drawn without them", most_bones);
+            warned_bones = true;
+        }
+        else if (!object_bones.empty ())
         {
             // The last row of a model matrix is always 0 0 0 1. Its first number tells the shader
             // where the bones of this object start (0: none), without another attribute per instance.
@@ -299,7 +314,7 @@ namespace engine
         {
             for (std::size_t i = begin; i < end; ++i)
             {
-                const Bounds & bounds = objects[i].mesh->get_bounds ();
+                const Bounds & bounds = objects[i].mesh->get_culling_bounds ();
 
                 if (shadow_area && shadow_done[i]) { slots[i] = not_visible; continue; }
 

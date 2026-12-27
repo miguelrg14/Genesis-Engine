@@ -158,6 +158,7 @@
       "b_LeftFoot01_017",
       "b_RightFoot01_021"
     ],
+    "left_hand": "b_LeftHand_011",
     "look": [
       "b_Neck_04",
       "b_Head_05"

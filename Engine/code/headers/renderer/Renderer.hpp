@@ -104,6 +104,8 @@ namespace engine
         std::uint32_t bone_buffer   = 0;                        // bones of the frame, one object after another
         std::uint32_t bone_texture  = 0;                        // the shaders read them as a texture
         std::size_t   bones_on_gpu  = 0;
+        std::size_t   most_bones    = 0;                        // that fit in the buffer
+        bool          warned_bones  = false;
 
         std::vector< glm::mat4 >      bones;
         std::vector< Object >         objects;
@@ -166,6 +168,7 @@ namespace engine
         void        gather_batches   (const Frustum & visible, unsigned & rejected, const Frustum * shadow_area = nullptr);
         void        parallel_for     (std::size_t count, const Job_System::Loop_Body & body) const;
         void        upload_bones     ();
+        void        find_bone_limit  ();
         void        upload_batches   ();
         void        draw_batch       (const Batch & batch);
         void        prepare_shader   (const Shader & shader);

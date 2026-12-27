@@ -8,6 +8,7 @@
 #include <memory>
 #include <vector>
 
+#include <glm/common.hpp>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
@@ -56,6 +57,7 @@ namespace engine
         std::uint32_t skin_vbo_id = 0;          // 0: does not deform
         std::int32_t  index_count = 0;
         Bounds        bounds;
+        Bounds        moving;                   // all that an animation reaches; empty: none
 
         std::shared_ptr< const Mesh_Geometry > geometry;
 
@@ -82,6 +84,11 @@ namespace engine
 
         bool           is_skinned         () const { return skin_vbo_id != 0; }
         const Bounds & get_bounds         () const { return bounds;      }
+        /// What has to be seen to draw it: an animation can leave the box of the mesh.
+        const Bounds & get_culling_bounds () const { return moving.min == moving.max ? bounds : moving; }
+
+        /// Grows the bounds for culling with the ones that the animations reach.
+        void set_moving_bounds (const Bounds & reached) { moving = { glm::min (bounds.min, reached.min), glm::max (bounds.max, reached.max) }; }
         const std::shared_ptr< const Mesh_Geometry > & get_geometry () const { return geometry; }
         std::int32_t   get_index_count    () const { return index_count; }
 

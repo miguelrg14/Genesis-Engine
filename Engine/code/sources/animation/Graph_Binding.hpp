@@ -48,6 +48,14 @@ namespace engine
             std::vector< Transition > transitions;          // those of any state first
         };
 
+        /// Three nodes that bend like an arm; -1 when the model has not got them.
+        struct Limb { int start = -1, middle = -1, end = -1; };
+
+        std::vector< Limb > feet;
+        Limb                left_hand, right_hand;
+        std::vector< int >  look;                           // from the body to the head
+        int                 hips = -1;                      // what all the feet hang from
+
         std::shared_ptr< const Animation_Graph > graph;
         std::shared_ptr< const Model >           model;
         unsigned                                 version = 0;

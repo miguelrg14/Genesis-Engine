@@ -54,14 +54,17 @@ namespace engine
         ImGui::SetNextItemAllowOverlap ();
         ImGui::InvisibleButton ("canvas", size, ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight | ImGuiButtonFlags_MouseButtonMiddle);
 
+        // Alt turns the camera around with a drag: letting go of it does not go to the menus.
+        ImGui::SetItemKeyOwner (ImGuiMod_Alt);
+
         View_Area area { { corner.x, corner.y }, { size.x, size.y } };
 
         area.hovered = ImGui::IsItemHovered () || ImGui::IsItemActive ();
         area.focused = ImGui::IsWindowFocused ();
         area.scale   = services.window.get_screen_scale ();
 
-        // With the right button too, so that the keys that fly the camera are for it.
-        if (ImGui::IsItemHovered () && ImGui::IsMouseClicked (ImGuiMouseButton_Right)) ImGui::SetWindowFocus ();
+        // With the buttons of the camera too, so that the keys that move it are for the scene.
+        if (ImGui::IsItemHovered () && (ImGui::IsMouseClicked (ImGuiMouseButton_Right) || ImGui::IsMouseClicked (ImGuiMouseButton_Middle))) ImGui::SetWindowFocus ();
 
         services.debug_ui.set_area (area);
 

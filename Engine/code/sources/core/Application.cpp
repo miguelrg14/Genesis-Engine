@@ -39,6 +39,7 @@ namespace engine
         transform_system(registry),
         physics_system  (registry, events, transform_system),
         collision_system(registry, events, transform_system),
+        ik_system       (registry, physics_system),
         audio_system    (registry, audio, kernel),
         event_system    (events),
         render_system   (registry, renderer, window),
@@ -74,6 +75,7 @@ namespace engine
         script_system.set_lua (lua_runtime);
         editor       .set_scripts (lua_runtime);
         editor       .set_game (input, project);
+        editor       .set_audio (audio);
         script_system.set_scene (scene);
         script_system.set_audio (audio);
         script_system.set_physics (physics_system);
@@ -96,6 +98,7 @@ namespace engine
         kernel.add (transform_system);
         kernel.add (physics_system  );
         kernel.add (collision_system);
+        kernel.add (ik_system       );
         kernel.add (particle_system );
         kernel.add (audio_system    );
         kernel.add (event_system    );

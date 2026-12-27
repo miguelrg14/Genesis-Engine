@@ -81,7 +81,12 @@ namespace engine
     {
         nodes.resize (pose.size ());
 
-        for (std::size_t i = 0; i < pose.size (); ++i)
+        compute_nodes_from (skeleton, pose, 0, nodes);
+    }
+
+    void compute_nodes_from (const Skeleton & skeleton, const Pose & pose, int first, std::vector< glm::mat4 > & nodes)
+    {
+        for (std::size_t i = std::size_t(first); i < pose.size (); ++i)
         {
             const glm::mat4 local = glm::scale (glm::translate (glm::mat4(1.f), pose[i].position) * glm::mat4_cast (pose[i].rotation), pose[i].scale);
 

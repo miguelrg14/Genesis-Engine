@@ -154,6 +154,8 @@ An animation is a file of `animations/`: states that play clips, arrows with con
 | `animation.play (object, "Rest", fade)` | goes to a state; without a graph, to a clip |
 | `animation.state (object, "Head")` | the state of a layer; without it, of the first |
 
+**Inverse kinematics** is not a function but three fields of the `Animator`: `look_at`, `left_hand` and `right_hand` take an object, and `ik_weight` says how much it counts. In a script, `self:get ("Animator").look_at = find ("Player")`. The bones that they move are chosen in the window of the animation.
+
 `on_animation_event (name)` and `self:on ("animation_event", ...)` (with `entity`, `name` and `state`) hear the events. From C++: `animator.player.set (*animator.graph, "speed", 3.f)`.
 
 ## More files and other scenes

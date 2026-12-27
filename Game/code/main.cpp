@@ -31,6 +31,7 @@ int main (int argument_count, char * arguments[])
     try
     {
         bool        measures = false;           // --benchmark: always with the same size
+        bool        animates = false;           // --benchmark-animation: the same with animated foxes
         bool        plays    = false;           // --play: the game in the whole window, without the editor
         std::string folder;                     // --project <folder>
 
@@ -39,6 +40,7 @@ int main (int argument_count, char * arguments[])
             const std::string_view option = arguments[i];
 
             if      (option == "--benchmark") measures = true;
+            else if (option == "--benchmark-animation") measures = animates = true;
             else if (option == "--play")      plays    = true;
             else if (option == "--project" && i + 1 < argument_count) folder = arguments[++i];
         }
@@ -69,7 +71,7 @@ int main (int argument_count, char * arguments[])
 
         std::optional< Benchmark > benchmark;
 
-        if      (measures) application.get_kernel ().add (benchmark.emplace (application));
+        if      (measures) application.get_kernel ().add (benchmark.emplace (application, animates));
         else if (plays || project.is_exported) application.get_debug_ui ().set_visible (false);
         else             application.get_editor ().start_stopped ();
 

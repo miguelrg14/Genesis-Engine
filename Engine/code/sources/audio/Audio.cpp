@@ -155,6 +155,14 @@ namespace engine
         mixer.set_paused (value);
     }
 
+    void Audio::set_held (bool value)
+    {
+        if (!device) return;
+
+        const Lock lock (device);
+        mixer.set_held (value);
+    }
+
     bool Audio::is_playing (Mixer::Voice_Id id) const
     {
         if (!device) return false;

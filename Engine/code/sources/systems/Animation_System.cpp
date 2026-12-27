@@ -6,6 +6,7 @@
 #include "../animation/Graph_Binding.hpp"
 #include "components/Animator.hpp"
 #include "core/Log.hpp"
+#include "core/Profiler.hpp"
 #include "events/Animation_Events.hpp"
 #include "events/Event_Bus.hpp"
 
@@ -69,7 +70,19 @@ namespace engine
         // What no character uses any more.
         std::erase_if (bindings, [] (const auto & binding) { return binding.use_count () == 1; });
 
-        parallel_each< Animator >(4, [delta_time] (Animator & animator) { update (animator, delta_time); });
+        const Profile_Scope scope ("Poses");
+
+        ++frame;
+
+        parallel_each< Animator >(4, [this, delta_time] (Entity entity, Animator & animator)
+        {
+            const int period = skipping ? pose_period (animator.screen_size) : 1;
+
+            // Spread by the entity, so they are not all posed in the same frame. Without bones yet, always.
+            const bool poses = animator.bones.empty () || (period > 0 && (frame + unsigned(entity)) % unsigned(period) == 0);
+
+            update (animator, delta_time, poses);
+        });
     }
 
     void Animation_System::complete ()
@@ -83,17 +96,28 @@ namespace engine
         });
     }
 
-    void Animation_System::update (Animator & animator, float delta_time)
+    int Animation_System::pose_period (float screen_size)
+    {
+        if (screen_size >= 0.12f) return 1;
+        if (screen_size >= 0.04f) return 2;
+
+        return screen_size > 0.f ? 4 : 0;
+    }
+
+    void Animation_System::update (Animator & animator, float delta_time, bool poses)
     {
         if (!animator.model || animator.model->skeleton.joints.empty ()) return;
 
         if (follows_graph (animator) && is_bound (animator.binding.get (), animator))
         {
-            thread_local Pose pose;                             // kept to reuse its memory
+            // The machine and its events go on whether it is seen or not.
+            animator.player.advance (*animator.binding, delta_time * animator.speed, animator.told);
 
-            animator.player.advance   (*animator.binding, delta_time * animator.speed, animator.told);
-            animator.player.make_pose (*animator.binding, pose);
-            compute_bones             (animator.model->skeleton, pose, animator.bones);
+            if (!poses) return;
+
+            animator.player.make_pose (*animator.binding, animator.pose);
+            compute_bones             (animator.model->skeleton, animator.pose, animator.bones);
+            animator.has_new_pose = true;
             return;
         }
 
@@ -110,19 +134,24 @@ namespace engine
 
         const float step = delta_time * animator.speed;
 
-        Pose pose = animator.model->skeleton.rest;
+        if (animator.playing) animator.time = wrap (animator.time + step, *animator.playing);
 
-        if (animator.playing)
-        {
-            animator.time = wrap (animator.time + step, *animator.playing);
-            sample (*animator.playing, animator.time, pose);
-        }
+        const bool fading = animator.fade < 1.f && animator.previous;
 
-        if (animator.fade < 1.f && animator.previous)
+        if (fading)
         {
             animator.fade          = std::min (animator.fade + delta_time / animator.fade_seconds, 1.f);
             animator.previous_time = wrap (animator.previous_time + step, *animator.previous);
+        }
 
+        if (!poses) return;
+
+        Pose pose = animator.model->skeleton.rest;
+
+        if (animator.playing) sample (*animator.playing, animator.time, pose);
+
+        if (fading)
+        {
             Pose old = animator.model->skeleton.rest;
             sample (*animator.previous, animator.previous_time, old);
             blend  (pose, old, 1.f - animator.fade);

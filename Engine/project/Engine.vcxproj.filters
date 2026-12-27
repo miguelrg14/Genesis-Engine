@@ -366,6 +366,9 @@
     <ClInclude Include="..\code\headers\systems\Ui_System.hpp">
       <Filter>code\headers\systems</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\headers\systems\Ik_System.hpp">
+      <Filter>code\headers\systems</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\headers\scene\Archive.hpp">
       <Filter>code\headers\scene</Filter>
     </ClInclude>
@@ -441,6 +444,9 @@
     <ClInclude Include="..\code\headers\editor\Hierarchy_Tree.hpp">
       <Filter>code\headers\editor</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\headers\editor\Camera_Moves.hpp">
+      <Filter>code\headers\editor</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\headers\animation\Model.hpp">
       <Filter>code\headers\animation</Filter>
     </ClInclude>
@@ -451,6 +457,9 @@
       <Filter>code\headers\animation</Filter>
     </ClInclude>
     <ClInclude Include="..\code\headers\animation\Animation_Player.hpp">
+      <Filter>code\headers\animation</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\headers\animation\Inverse_Kinematics.hpp">
       <Filter>code\headers\animation</Filter>
     </ClInclude>
     <ClInclude Include="..\code\headers\audio\Audio.hpp">
@@ -740,6 +749,9 @@
     <ClCompile Include="..\code\sources\systems\Physics_Shapes.cpp">
       <Filter>code\sources\systems</Filter>
     </ClCompile>
+    <ClCompile Include="..\code\sources\systems\Ik_System.cpp">
+      <Filter>code\sources\systems</Filter>
+    </ClCompile>
     <ClCompile Include="..\code\sources\third_party\third_party.cpp">
       <Filter>code\sources\third_party</Filter>
     </ClCompile>
@@ -908,6 +920,9 @@
     <ClCompile Include="..\code\sources\editor\Hierarchy_Tree.cpp">
       <Filter>code\sources\editor</Filter>
     </ClCompile>
+    <ClCompile Include="..\code\sources\editor\Camera_Moves.cpp">
+      <Filter>code\sources\editor</Filter>
+    </ClCompile>
     <ClCompile Include="..\code\sources\animation\Gltf_Loader.cpp">
       <Filter>code\sources\animation</Filter>
     </ClCompile>
@@ -924,6 +939,9 @@
       <Filter>code\sources\animation</Filter>
     </ClCompile>
     <ClCompile Include="..\code\sources\animation\Graph_File.cpp">
+      <Filter>code\sources\animation</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\animation\Inverse_Kinematics.cpp">
       <Filter>code\sources\animation</Filter>
     </ClCompile>
     <ClCompile Include="..\code\sources\audio\Audio.cpp">

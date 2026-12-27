@@ -11,6 +11,7 @@
 #include "components/Transform.hpp"
 #include "core/Log.hpp"
 #include "core/Window.hpp"
+#include "renderer/Frustum.hpp"
 #include "renderer/Render_Command.hpp"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -20,6 +21,28 @@
 
 namespace engine
 {
+
+    namespace
+    {
+
+        /// What Animation_System needs to know to pose a character less often: the part of the
+        /// height of the view that it takes, or whether its shadow can still be seen.
+        float size_on_screen (const Mesh & mesh, const glm::mat4 & world, const Renderer::Frame & frame, const Frustum & frustum, const glm::vec3 & eye)
+        {
+            constexpr float shadow_distance = 30.f;
+
+            const Bounds &  bounds   = mesh.get_bounds ();
+            const glm::vec3 center   = glm::vec3(world * glm::vec4(bounds.get_center (), 1.f));
+            const float     distance = glm::distance (center, eye);
+
+            if (!frustum.sees (mesh.get_culling_bounds (), world)) return distance < shadow_distance ? 0.001f : 0.f;
+
+            const float radius = glm::length (glm::mat3(world) * (bounds.get_size () * 0.5f));
+
+            return distance > radius ? std::min (radius * frame.projection[1][1] / distance, 1.f) : 1.f;
+        }
+
+    }
 
     Render_System::Render_System (Registry & given_registry, Renderer & given_renderer, Window & given_window)
     :
@@ -60,17 +83,22 @@ namespace engine
         frame.lighting.fog         = fog;
         frame.lighting.environment = environment;
 
-        find_lights (glm::vec3(glm::inverse (frame.view)[3]), frame.lighting);
+        const glm::vec3 eye = glm::vec3(glm::inverse (frame.view)[3]);
+        const Frustum   frustum (frame.projection * frame.view);
+
+        find_lights (eye, frame.lighting);
 
         renderer.set_jobs    (get_jobs ());
         renderer.begin_frame (frame);
 
-        registry.view< Transform, Mesh_Renderer >().each ([this] (Entity entity, const Transform & transform, const Mesh_Renderer & mesh_renderer)
+        registry.view< Transform, Mesh_Renderer >().each ([&] (Entity entity, const Transform & transform, const Mesh_Renderer & mesh_renderer)
         {
+            Animator * animator = mesh_renderer.mesh && mesh_renderer.mesh->is_skinned () ? registry.try_get< Animator >(entity) : nullptr;
+
+            if (animator) animator->screen_size = mesh_renderer.visible ? size_on_screen (*mesh_renderer.mesh, transform.world, frame, frustum, eye) : 0.f;
+
             if (mesh_renderer.visible && mesh_renderer.mesh && mesh_renderer.material && !registry.has< Editor_Hidden >(entity))
             {
-                const Animator * animator = mesh_renderer.mesh->is_skinned () ? registry.try_get< Animator >(entity) : nullptr;
-
                 if (animator) renderer.submit (*mesh_renderer.mesh, *mesh_renderer.material, transform.world, animator->bones);
                 else          renderer.submit (*mesh_renderer.mesh, *mesh_renderer.material, transform.world);
             }

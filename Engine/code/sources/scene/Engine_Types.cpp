@@ -146,6 +146,10 @@ namespace engine
         archive.field ("clip",         animator.clip        );
         archive.field ("speed",        animator.speed       );
         archive.field ("fade_seconds", animator.fade_seconds);
+        archive.entity ("look_at",    animator.look_at    );
+        archive.entity ("left_hand",  animator.left_hand  );
+        archive.entity ("right_hand", animator.right_hand );
+        archive.field ("ik_weight",   animator.ik_weight   );
     }
 
     static void reflect (Archive & archive, Audio_Source & source)

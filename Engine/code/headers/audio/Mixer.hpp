@@ -60,6 +60,7 @@ namespace engine
         Voice_Id             last_id = 0;
         float                volume  = 1.f;
         bool                 paused  = false;
+        bool                 held    = false;
         glm::vec3            ears       { 0.f };
         glm::vec3            ears_right { 1.f, 0.f, 0.f };
 
@@ -79,6 +80,8 @@ namespace engine
 
         /// While paused only the voices with `always` are heard; the rest wait where they are.
         void     set_paused   (bool value)  { paused = value; }
+        /// Silences the sounds of the game whatever set_paused says, until it is released.
+        void     set_held     (bool value)  { held = value; }
 
         /// Writes `frames` pairs of samples, left and right.
         void     mix          (float * output, std::size_t frames);

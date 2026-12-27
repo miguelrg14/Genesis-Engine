@@ -437,6 +437,12 @@ namespace engine
 
             if (!has_graph) { archive.field ("fade_seconds", animator.fade_seconds); return true; }
 
+            // Inverse kinematics: what it looks at and what its hands reach for.
+            archive.entity ("look_at",    animator.look_at);
+            archive.entity ("left_hand",  animator.left_hand);
+            archive.entity ("right_hand", animator.right_hand);
+            archive.field  ("ik_weight",  animator.ik_weight);
+
             if (ui::big_button ("Edit the animation", Icon::animation, Tint::pink, { -1.f, 0.f }))
             {
                 const std::string path = services.resources.name_of (*animator.graph);

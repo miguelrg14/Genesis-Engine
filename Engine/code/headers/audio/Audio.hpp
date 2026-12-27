@@ -36,6 +36,8 @@ namespace engine
         void            set_muted    (bool value);
         /// Pauses the sounds of the game, not the ones that are asked for with `always`.
         void            set_paused   (bool value);
+        /// The same, and set_paused cannot undo it. For the editor while it opens.
+        void            set_held     (bool value);
         bool            is_playing   (Mixer::Voice_Id id) const;
 
         bool            is_available () const { return device != 0; }

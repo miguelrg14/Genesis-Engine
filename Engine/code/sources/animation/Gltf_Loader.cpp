@@ -258,6 +258,55 @@ namespace engine
             }
         }
 
+
+        /// The box of all the places the vertices go through, sampled along each clip.
+        Bounds moving_bounds (const Model & model, const std::vector< Vertex > & vertices, const std::vector< Skin_Vertex > & skin)
+        {
+            constexpr int samples = 8;
+
+            Bounds bounds;
+            bool   any = false;
+
+            std::vector< glm::mat4 > bones;
+
+            for (const Animation_Clip & clip : model.clips)
+            {
+                for (int i = 0; i < samples; ++i)
+                {
+                    Pose pose = model.skeleton.rest;
+                    sample (clip, clip.duration * float(i) / float(samples), pose);
+                    compute_bones (model.skeleton, pose, bones);
+
+                    for (std::size_t v = 0; v < std::min (vertices.size (), skin.size ()); ++v)
+                    {
+                        glm::vec4 moved (0.f);
+                        float     total = 0.f;
+
+                        for (int k = 0; k < 4; ++k)
+                        {
+                            if (skin[v].weights[k] <= 0.f || skin[v].joints[k] >= bones.size ()) continue;
+
+                            moved += bones[skin[v].joints[k]] * glm::vec4(vertices[v].position, 1.f) * skin[v].weights[k];
+                            total += skin[v].weights[k];
+                        }
+
+                        if (total <= 0.f) continue;
+
+                        const glm::vec3 point = glm::vec3(moved) / total;
+
+                        bounds.min = any ? glm::min (bounds.min, point) : point;
+                        bounds.max = any ? glm::max (bounds.max, point) : point;
+                        any        = true;
+                    }
+                }
+            }
+
+            // What happens between one sample and the next.
+            const glm::vec3 margin = bounds.get_size () * 0.1f;
+
+            return { bounds.min - margin, bounds.max + margin };
+        }
+
     }
 
     std::shared_ptr< Model > load_gltf (const std::string & path)
@@ -309,6 +358,8 @@ namespace engine
         }
 
         model->mesh = std::make_shared< Mesh >(vertices, indices, skin_vertices);
+
+        if (skin && !model->clips.empty ()) model->mesh->set_moving_bounds (moving_bounds (*model, vertices, skin_vertices));
 
         load_textures (*data, path, *model);
 

@@ -36,6 +36,37 @@ namespace engine
             return mask;
         }
 
+        /// The named node, its parent and its grandparent.
+        Graph_Binding::Limb limb_of (const Skeleton & skeleton, const std::string & name)
+        {
+            const int end    = find_node (skeleton, name);
+            const int middle = end    >= 0 ? skeleton.parents[std::size_t(end)]    : -1;
+            const int start  = middle >= 0 ? skeleton.parents[std::size_t(middle)] : -1;
+
+            return start >= 0 ? Graph_Binding::Limb{ start, middle, end } : Graph_Binding::Limb{};
+        }
+
+        /// The nearest node that all the limbs hang from, or -1.
+        int common_of (const Skeleton & skeleton, const std::vector< Graph_Binding::Limb > & limbs)
+        {
+            if (limbs.empty ()) return -1;
+
+            const auto hangs_from = [&] (int node, int above)
+            {
+                while (node >= 0 && node != above) node = skeleton.parents[std::size_t(node)];
+                return node == above;
+            };
+
+            int node = skeleton.parents[std::size_t(limbs.front ().start)];
+
+            while (node >= 0 && !std::ranges::all_of (limbs, [&] (const Graph_Binding::Limb & limb) { return hangs_from (limb.start, node); }))
+            {
+                node = skeleton.parents[std::size_t(node)];
+            }
+
+            return node;
+        }
+
         Graph_Binding::State bind_state (const Graph & graph, const Graph::State & state, const Model & model)
         {
             Graph_Binding::State bound;
@@ -111,6 +142,19 @@ namespace engine
                 }
             }
         }
+
+        const Skeleton & skeleton = model->skeleton;
+
+        for (const std::string & foot : graph->body.feet)
+        {
+            if (const Graph_Binding::Limb limb = limb_of (skeleton, foot); limb.end >= 0) binding->feet.push_back (limb);
+        }
+
+        binding->hips       = common_of (skeleton, binding->feet);
+        binding->left_hand  = limb_of (skeleton, graph->body.left_hand);
+        binding->right_hand = limb_of (skeleton, graph->body.right_hand);
+
+        for (const std::string & bone : graph->body.look) if (const int node = find_node (skeleton, bone); node >= 0) binding->look.push_back (node);
 
         return binding;
     }
