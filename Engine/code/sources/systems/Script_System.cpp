@@ -6,6 +6,7 @@
 #include "core/Input.hpp"
 #include "core/Log.hpp"
 #include "scene/Scene.hpp"
+#include "scripting/Cs_Runtime.hpp"
 #include "scripting/Lua_Runtime.hpp"
 #include "scripting/Script_Component.hpp"
 
@@ -55,6 +56,8 @@ namespace engine
             lua->advance (delta_time);
         }
 
+        if (cs) cs->advance (delta_time);
+
         snapshot.clear ();
 
         registry.view< Script_Component >().each ([this] (Entity entity, Script_Component & )
@@ -81,6 +84,21 @@ namespace engine
                 prepare (*script, entity);
 
                 script->on_update (delta_time);
+            }
+        }
+
+        // Those that the game made or removed on the way are looked up again here too.
+        for (const Entity entity : snapshot)
+        {
+            for (std::size_t i = 0; ; ++i)
+            {
+                Script_Component * component = registry.try_get< Script_Component >(entity);
+
+                if (!component || i >= component->scripts.size ()) break;
+
+                Script * script = component->scripts[i].get ();
+
+                if (script && script->created) script->on_late_update (delta_time);
             }
         }
 

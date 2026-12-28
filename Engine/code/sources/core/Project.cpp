@@ -405,6 +405,17 @@ namespace engine
         if (is_inside (folder, destination)) throw std::runtime_error ("Project: the game cannot be written over the project");
         if (project.first_scene.empty () || !fs::exists (folder / "assets" / platform::from_utf8 (project.first_scene))) throw std::runtime_error ("Project: choose the first scene of the game");
 
+        // An exported game has no .NET yet: its scripts would be dead.
+        std::error_code error;
+
+        for (fs::recursive_directory_iterator each (folder / "assets", error), end; !error && each != end; each.increment (error))
+        {
+            if (_wcsicmp (each->path ().extension ().c_str (), L".cs") == 0)
+            {
+                throw std::runtime_error ("Project: games with C# cannot be exported yet. " + platform::to_utf8 (each->path ().filename ()) + " is a C# script");
+            }
+        }
+
         if (fs::exists (destination) && !fs::is_empty (destination))
         {
             if (!is_exported_game (destination)) throw std::runtime_error ("Project: " + shown + " has other files. Choose an empty folder");

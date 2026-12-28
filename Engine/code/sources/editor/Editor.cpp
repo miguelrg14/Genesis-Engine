@@ -22,6 +22,7 @@
 #include "editor/Scene_Folders.hpp"
 #include "resources/Asset_Paths.hpp"
 #include "resources/Resource_Manager.hpp"
+#include "scripting/Cs_Runtime.hpp"
 #include "scripting/Lua_Runtime.hpp"
 #include "scene/Scene.hpp"
 #include "systems/Debug_UI_System.hpp"
@@ -206,6 +207,8 @@ namespace engine
             if (input) input->capture_mouse (project && project->captures_mouse);
 
             if (audio) volume_before = audio->get_volume ();
+
+            if (cs) cs->finish ();                  // the game runs what is saved
 
             record_changes ();
             before_playing  = take_snapshot ();
@@ -513,7 +516,10 @@ namespace engine
             resources.reload_changed ();
             reload_animations (resources, saved.animations, all_animations ());
 
-            if (scripts && !scripts->reload_changed ().empty ())
+            const bool lua_changed = scripts && !scripts->reload_changed ().empty ();
+            const bool cs_changed  = cs      && !cs     ->reload_changed ().empty ();
+
+            if (lua_changed || cs_changed)
             {
                 // Other fields: the prefabs are read again, and what there is now is where undo starts.
                 scene.forget_prefabs ();

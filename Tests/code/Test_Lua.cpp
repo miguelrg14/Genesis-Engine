@@ -126,7 +126,7 @@ namespace
         {
             register_engine_types (types);
 
-            types.set_script_files
+            types.add_script_files
             (
                 ".lua",
                 [this] (const std::string & file) -> std::unique_ptr< Script > { return std::make_unique< Lua_Script >(lua, file); },

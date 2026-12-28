@@ -5,6 +5,11 @@
 - Windows 10/11 x64
 - Visual Studio 2026 with the **Desktop development with C++** workload (platform toolset **v145**, MSVC 14.50)
 - A GPU and driver with OpenGL 3.3 Core Profile support
+- Optional: the **.NET SDK 10** or later, for the scripts in C#. Without it everything else builds and works the same
+
+## C#
+
+A target of `Engine.vcxproj` builds `Scripting/` into `binaries/<Configuration>/csharp/` when `%ProgramFiles%\dotnet\sdk` is there (another folder: `/p:DotnetRoot=...`). It uses no packages and no network. The project is not in the solution; open the `.csproj` to edit it. After changing the list of functions of `Cs_Table.cpp`, run `Genesis_Engine_Tests.exe --write-bindings Scripting`; a test fails while it is not done.
 
 ## Steps
 
@@ -19,7 +24,7 @@
 
 ## Tests
 
-`Tests` is a console project in the same solution. It links `Engine` and its post-build step runs the test executable, so building the solution runs the tests, and a failing test makes the build fail with the test's name, file and line in the Output window. To run them by hand: `binaries/<Configuration>/Genesis_Engine_Tests.exe`.
+`Tests` is a console project in the same solution. It links `Engine` and its post-build step runs the test executable, so building the solution runs the tests, and a failing test makes the build fail with the test's name, file and line in the Output window. To run them by hand: `binaries/<Configuration>/Genesis_Engine_Tests.exe`. The ones that need the .NET SDK are skipped without it, unless `GENESIS_NEEDS_DOTNET` is set, as in CI.
 
 ## Benchmark
 

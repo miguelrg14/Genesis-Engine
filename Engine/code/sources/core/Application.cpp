@@ -6,6 +6,7 @@
 #include "core/Engine_Commands.hpp"
 #include "core/Log.hpp"
 #include "core/Version.hpp"
+#include "scripting/Cs_Script.hpp"
 #include "scripting/Lua_Script.hpp"
 
 #include <stdexcept>
@@ -32,6 +33,7 @@ namespace engine
         project         (std::move(given_project)),
         window          (settings),
         lua_runtime     (resources.get_root ()),
+        cs_runtime      (resources.get_root ()),
         scene           (registry, events, types, &resources),
         loading_system  (resources),
         input_system    (input, window, kernel),
@@ -50,7 +52,7 @@ namespace engine
         debug_ui_system (registry, window, input_system, renderer, render_system),
         editor          (registry, kernel, window, scene, resources, renderer, render_system, ui_system, debug_ui_system),
         workspace       ({ registry, kernel, window, scene, types, resources, audio, renderer, render_system,
-                           physics_system, collision_system, ui_system, debug_ui_system, editor, console, log, project, input, actions }),
+                           physics_system, collision_system, ui_system, debug_ui_system, editor, console, log, project, input, actions, cs_runtime }),
         present_system  (window)
     {
         log_info ("Genesis Engine %s", get_engine_version ().to_text ().c_str ());
@@ -65,7 +67,7 @@ namespace engine
 
         register_engine_types (types);
 
-        types.set_script_files
+        types.add_script_files
         (
             ".lua",
             [this] (const std::string & file) -> std::unique_ptr< Script > { return std::make_unique< Lua_Script >(lua_runtime, file); },
@@ -73,11 +75,24 @@ namespace engine
             [this] (const std::string & file) { return resources.find_file (file); }
         );
 
+        types.add_script_files
+        (
+            ".cs",
+            [this] (const std::string & file) -> std::unique_ptr< Script > { return std::make_unique< Cs_Script >(cs_runtime, file); },
+            [] (Script & script, Archive & archive) { static_cast< Cs_Script & >(script).reflect (archive); },
+            [this] (const std::string & file) { return resources.find_file (file); }
+        );
+
+        cs_runtime.connect (registry, scene);
+        cs_runtime.set_forget ([this] (const std::vector< std::string > & texts) { log.forget (texts); });
+
         lua_runtime.connect ({ registry, events, types, scene, input, script_system, &resources, &physics_system, &audio });
         lua_runtime.set_watched (!project.is_exported);
 
         script_system.set_lua (lua_runtime);
+        script_system.set_cs  (cs_runtime);
         editor       .set_scripts (lua_runtime);
+        editor       .set_cs_scripts (cs_runtime);
         editor       .set_game (input, project);
         editor       .set_audio (audio);
         script_system.set_scene (scene);

@@ -760,7 +760,7 @@ namespace engine
 
         const Item   item   { entry.path, entry.type, entry.is_folder };
         const Asset  asset  { entry.path, entry.type };
-        const Look   look   = entry.is_folder ? Look{ Icon::folder, Tint::yellow } : look_of (entry.type);
+        const Look   look   = entry.is_folder ? Look{ Icon::folder, Tint::yellow } : look_of (entry.type, entry.path);
         const float  name   = ui::em () * 1.6f, round = ui::em () * 0.5f;
         const ImVec2 corner = ImGui::GetCursorScreenPos ();
         const ImVec2 end    (corner.x + size, corner.y + size + name);
@@ -858,7 +858,7 @@ namespace engine
     {
         ImDrawList & list = *ImGui::GetWindowDrawList ();
 
-        const Look   look  = look_of (asset.type);
+        const Look   look  = look_of (asset.type, asset.path);
         const ImVec2 end   (corner.x + size, corner.y + size);
         const float  round = ui::em () * 0.5f;
 
@@ -960,7 +960,7 @@ namespace engine
     void Asset_Browser::draw_details ()
     {
         const Asset asset = *selected;
-        const Look  look  = look_of (asset.type);
+        const Look  look  = look_of (asset.type, asset.path);
 
         // Title.
 

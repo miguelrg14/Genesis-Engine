@@ -46,7 +46,7 @@ namespace engine::launcher
         {
             const std::string extension = platform::to_utf8 (each->path ().extension ());
 
-            if (!each->is_regular_file () || (extension != ".json" && extension != ".lua" && extension != ".vert" && extension != ".frag")) continue;
+            if (!each->is_regular_file () || (extension != ".json" && extension != ".lua" && extension != ".cs" && extension != ".vert" && extension != ".frag")) continue;
 
             const fs::path to = copy / each->path ().lexically_relative (project);
 

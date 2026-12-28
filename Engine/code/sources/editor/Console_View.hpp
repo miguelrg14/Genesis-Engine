@@ -27,6 +27,7 @@ namespace engine
         Log_History & log;
 
         std::function< void (const Code_Place &) > open_place;
+        std::function< std::string () >            get_status;       // of the compilation of C#
 
         std::vector< Log_History::Entry > entries;          // copy of the log
         std::uint64_t                     version = 0;
@@ -42,9 +43,10 @@ namespace engine
     public:
 
         /// `open_place` is called when a message that names a line of a file is clicked.
-        Console_View (Console & given_console, Log_History & given_log, std::function< void (const Code_Place &) > given_open_place)
+        Console_View (Console & given_console, Log_History & given_log, std::function< void (const Code_Place &) > given_open_place,
+                      std::function< std::string () > given_status)
         :
-            console (given_console), log (given_log), open_place (std::move(given_open_place))
+            console (given_console), log (given_log), open_place (std::move(given_open_place)), get_status (std::move(given_status))
         {
         }
 

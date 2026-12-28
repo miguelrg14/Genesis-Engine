@@ -167,6 +167,20 @@ From inside a script: `entity()`, `registry()`, `get<T>()` / `try_get<T>()` / `h
 
 `Script_System` lists the entities with scripts before running any of them, and looks each `Script_Component` up again before every script, so a script can create entities and bind scripts (they start the next frame) without invalidating the loop. `destroy()` is deferred to the end of the pass: calling `registry().destroy(entity())` from a script would delete the script while it is running.
 
+### Scripts that are files
+
+`Type_Registry` keeps one kind of script file for each extension: `.lua` (`Lua_Script`) and `.cs` (`Cs_Script`). Both keep the values of their fields the same way (`Script_Fields`).
+
+| Piece of C# | Does |
+|---|---|
+| `Cs_Runtime` | Watches the `.cs` files, compiles and loads them. Nothing of .NET is touched until a project has one |
+| `Dotnet_Host` | Finds .NET and starts it through `hostfxr` |
+| `Cs_Compiler` | Runs the `csc.dll` of the SDK (no `dotnet build`, no restore); `.genesis/csharp` keeps what it makes |
+| `Cs_Table` | The functions that C# calls. `Scripting/Generated/Native.g.cs` is written from them |
+| `Scripting/` | `Genesis.Scripting.dll`: `Behaviour`, `Transform`, vectors, and the methods that C++ calls |
+
+Each new version of the scripts is loaded in a collectible `AssemblyLoadContext`; each `Cs_Script` takes the values of its fields from the old object before letting it go.
+
 ### Event bus
 
 `Event_Bus` is typed: an event is any struct, and handlers receive it as `const T &`. There is no base class and no string id, so a typo is a compile error.

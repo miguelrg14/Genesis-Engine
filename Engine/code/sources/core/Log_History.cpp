@@ -3,6 +3,8 @@
 
 #include "core/Log_History.hpp"
 
+#include <algorithm>
+
 namespace engine
 {
 
@@ -49,6 +51,14 @@ namespace engine
 
         ++version;
         entries.clear ();
+    }
+
+    void Log_History::forget (const std::vector< std::string > & texts)
+    {
+        const std::scoped_lock lock (mutex);
+
+        ++version;
+        std::erase_if (entries, [&texts] (const Entry & entry) { return std::ranges::find (texts, entry.text) != texts.end (); });
     }
 
     std::vector< Log_History::Entry > Log_History::get_entries () const

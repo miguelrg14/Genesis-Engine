@@ -1,0 +1,27 @@
+<!-- Copyright (c) 2026 Miguel Rodriguez Gallego. This code is released under the MIT License. -->
+<!-- The C# side of the scripts. Engine.vcxproj builds it when there is a .NET SDK. No packages: it never needs the network. -->
+<Project>
+
+  <!-- Before the SDK is read, so that no bin or obj is left in this folder. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\build\Scripting\</BaseIntermediateOutputPath>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+  </PropertyGroup>
+
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Genesis.Scripting</AssemblyName>
+    <RootNamespace>Genesis</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RollForward>Major</RollForward>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+</Project>

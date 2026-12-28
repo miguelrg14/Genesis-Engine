@@ -37,6 +37,7 @@
 #include "core/Input.hpp"
 #include "core/Log.hpp"
 #include "core/Log_History.hpp"
+#include "scripting/Cs_Runtime.hpp"
 #include "core/Platform.hpp"
 #include "core/Profiler.hpp"
 #include "core/Project.hpp"
@@ -233,7 +234,8 @@ namespace engine
         console_view   = std::make_unique< Console_View   >(services.console, services.log, [this] (const Code_Place & place)
         {
             edit_code (services.resources.get_root () + place.file, place.line);
-        });
+        },
+        [this] { return services.cs.get_status (); });
         profiler_view  = std::make_unique< Profiler_View  >();
         project_view   = std::make_unique< Project_View   >(services, *this);
         palette        = std::make_unique< Palette_View   >(services, *this);

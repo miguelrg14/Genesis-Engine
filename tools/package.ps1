@@ -23,7 +23,7 @@ $into  = Join-Path $stage $name
 
 New-Item -ItemType Directory -Force $into, $Out | Out-Null
 
-foreach ($file in 'Genesis_Engine.exe', 'SDL2.dll', 'project.json', 'assets', 'templates', 'licenses')
+foreach ($file in 'Genesis_Engine.exe', 'SDL2.dll', 'project.json', 'assets', 'templates', 'licenses', 'csharp')
 {
     Copy-Item -LiteralPath (Join-Path $Binaries $file) -Destination $into -Recurse
 }

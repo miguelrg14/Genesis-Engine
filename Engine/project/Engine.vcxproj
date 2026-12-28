@@ -130,6 +130,9 @@
     <ClInclude Include="..\code\headers\scripting\Lua_Script.hpp" />
     <ClInclude Include="..\code\headers\scripting\Script_Value.hpp" />
     <ClInclude Include="..\code\headers\scripting\Script_Help.hpp" />
+    <ClInclude Include="..\code\headers\scripting\Cs_Runtime.hpp" />
+    <ClInclude Include="..\code\headers\scripting\Cs_Script.hpp" />
+    <ClInclude Include="..\code\headers\scripting\Cs_Tools.hpp" />
     <ClInclude Include="..\code\headers\systems\Collision_System.hpp" />
     <ClInclude Include="..\code\headers\systems\Debug_UI_System.hpp" />
     <ClInclude Include="..\code\headers\systems\Event_System.hpp" />
@@ -221,6 +224,8 @@
     <ClInclude Include="..\code\sources\systems\Physics_Shapes.hpp" />
     <ClInclude Include="..\code\sources\scripting\Kept_Script.hpp" />
     <ClInclude Include="..\code\sources\scripting\Lua_State.hpp" />
+    <ClInclude Include="..\code\sources\scripting\Cs_State.hpp" />
+    <ClInclude Include="..\code\sources\scripting\Script_Fields.hpp" />
     <ClInclude Include="..\code\sources\animation\Graph_Binding.hpp" />
     <ClInclude Include="..\code\headers\launcher\Backup.hpp" />
     <ClInclude Include="..\code\headers\launcher\Download.hpp" />
@@ -289,6 +294,15 @@
       <AdditionalIncludeDirectories>$(EngineRoot)libraries\lua\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\code\sources\scripting\Script_Help.cpp" />
+    <ClCompile Include="..\code\sources\scripting\Cs_Compiler.cpp" />
+    <ClCompile Include="..\code\sources\scripting\Cs_Names.cpp" />
+    <ClCompile Include="..\code\sources\scripting\Cs_Runtime.cpp" />
+    <ClCompile Include="..\code\sources\scripting\Cs_Script.cpp" />
+    <ClCompile Include="..\code\sources\scripting\Cs_Table.cpp" />
+    <ClCompile Include="..\code\sources\scripting\Dotnet_Host.cpp">
+      <AdditionalIncludeDirectories>$(EngineRoot)libraries\dotnet\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Script_Fields.cpp" />
     <ClCompile Include="..\code\sources\systems\Collision_System.cpp">
       <AdditionalIncludeDirectories>$(EngineRoot)libraries\bullet\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -442,6 +456,21 @@
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- The C# side of the scripts, when there is a .NET SDK. Without it the engine builds the same, without C#.
+       Here because Game and Tests depend on Engine: it runs once. -->
+  <PropertyGroup>
+    <DotnetRoot Condition="'$(DotnetRoot)'==''">$(ProgramW6432)\dotnet</DotnetRoot>
+    <ScriptingOut>$(EngineRoot)binaries\$(Configuration)\csharp\</ScriptingOut>
+  </PropertyGroup>
+  <ItemGroup>
+    <ScriptingSource Include="$(EngineRoot)Scripting\**\*.cs;$(EngineRoot)Scripting\Genesis.Scripting.csproj" />
+  </ItemGroup>
+  <Target Name="BuildScripting" AfterTargets="Build" Condition="Exists('$(DotnetRoot)\sdk')" Inputs="@(ScriptingSource)" Outputs="$(ScriptingOut)Genesis.Scripting.dll">
+    <!-- No build server is left holding the output of this build. -->
+    <!-- Without the variables that this MSBuild leaves, which are not the ones of that SDK. -->
+    <Exec Command="set &quot;MSBuildSDKsPath=&quot;&amp; set &quot;MSBUILD_EXE_PATH=&quot;&amp; set &quot;MSBuildExtensionsPath=&quot;&amp; &quot;$(DotnetRoot)\dotnet.exe&quot; build &quot;$(EngineRoot)Scripting\Genesis.Scripting.csproj&quot; -c Release -o &quot;$(ScriptingOut.TrimEnd('\'))&quot; --disable-build-servers -nologo -v:quiet"
+          EnvironmentVariables="DOTNET_CLI_TELEMETRY_OPTOUT=1;DOTNET_NOLOGO=1;DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1" ContinueOnError="WarnAndContinue" />
+  </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>

@@ -27,6 +27,7 @@ namespace engine
     class Audio;
     class Input;
     class Kernel;
+    class Cs_Runtime;
     class Lua_Runtime;
     class Mesh;
     class Render_System;
@@ -91,6 +92,7 @@ namespace engine
         Ui_System        & ui_system;
         Debug_UI_System  & debug_ui;
         Lua_Runtime      * scripts = nullptr;
+        Cs_Runtime       * cs      = nullptr;
         Audio         * audio   = nullptr;
         float           volume_before = 0.f;            // of before playing: a game can change it
         Input         * input   = nullptr;
@@ -160,6 +162,7 @@ namespace engine
 
         /// Its files are read again when they change, as the shaders are.
         void set_scripts (Lua_Runtime & runtime) { scripts = &runtime; }
+        void set_cs_scripts (Cs_Runtime & runtime) { cs = &runtime; }
 
         /// Who has the mouse while playing, and if the game of the project takes it from its start.
         void set_audio (Audio & given_audio);

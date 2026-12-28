@@ -27,6 +27,9 @@ namespace engine
     /// What a new script file of that name has: short, and it does something that is seen.
     std::string make_script_text (const std::string & name);
 
+    /// What a new script of C# has, for a class that is called like its file.
+    std::string make_cs_script_text (const std::string & class_name);
+
     /// A row or a cell: a folder or a file, with what is needed to sort it.
     struct Asset_Entry
     {

@@ -127,6 +127,7 @@
     <ClCompile Include="..\code\Test_Templates.cpp">
       <AdditionalIncludeDirectories>$(EngineRoot)libraries\lua\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <ClCompile Include="..\code\Test_Cs.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Engine\project\Engine.vcxproj">

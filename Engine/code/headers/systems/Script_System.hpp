@@ -12,6 +12,7 @@ namespace engine
 {
 
     class Audio;
+    class Cs_Runtime;
     class Input;
     class Lua_Runtime;
     class Resource_Manager;
@@ -20,7 +21,7 @@ namespace engine
     class Window;
 
     /// Runs every Script of every Script_Component: on_create the first time,
-    /// then on_update each frame.
+    /// then on_update each frame and, after all of them, on_late_update.
     ///
     /// The entities are listed before running any script, so scripts may create
     /// entities and bind scripts (they start next frame) or destroy entities
@@ -37,6 +38,7 @@ namespace engine
         Audio            * audio = nullptr;
         Physics_System   * physics = nullptr;
         Lua_Runtime      * lua = nullptr;
+        Cs_Runtime       * cs  = nullptr;
 
         std::vector< Entity > snapshot;
         std::vector< Entity > to_destroy;
@@ -55,6 +57,7 @@ namespace engine
         /// Lets scripts ask what is around and push bodies.
         void set_physics (Physics_System & given_physics) { physics = &given_physics; }
         void set_lua     (Lua_Runtime      & given_lua    ) { lua     = &given_lua;     }
+        void set_cs      (Cs_Runtime       & given_cs     ) { cs      = &given_cs;      }
 
         /// Gives a script what it needs and calls its on_create, if it has not been done.
         void prepare (Script & script, Entity entity);

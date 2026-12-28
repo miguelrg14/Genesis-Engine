@@ -25,6 +25,12 @@ namespace tests
         std::string message;
     };
 
+    /// A test that cannot run on this computer. With GENESIS_NEEDS_DOTNET set it is a failure.
+    struct Skip
+    {
+        std::string reason;
+    };
+
     inline std::vector< Test_Case > & all_tests ()
     {
         static std::vector< Test_Case > list;
@@ -45,6 +51,8 @@ namespace tests
     static void name ();                                                    \
     static const tests::Registrar name##_registrar (#name, &name);         \
     static void name ()
+
+#define SKIP(reason) throw tests::Skip { reason }
 
 #define CHECK(...)                                                          \
     do                                                                      \

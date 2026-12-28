@@ -269,6 +269,25 @@ namespace engine
                "-- end\r\n";
     }
 
+    std::string make_cs_script_text (const std::string & class_name)
+    {
+        return "using Genesis;\r\n"
+               "\r\n"
+               "public class " + class_name + " : Behaviour\r\n"
+               "{\r\n"
+               "    public float speed = 1f;            // a public field: it is in the inspector\r\n"
+               "\r\n"
+               "    void Start()                        // once, before the first Update\r\n"
+               "    {\r\n"
+               "    }\r\n"
+               "\r\n"
+               "    void Update()                       // every frame\r\n"
+               "    {\r\n"
+               "        transform.Rotate(0f, 45f * speed * Time.deltaTime, 0f);\r\n"
+               "    }\r\n"
+               "}\r\n";
+    }
+
     std::string join_path (const std::string & folder, const std::string & name) { return folder.empty () ? name : folder + "/" + name; }
 
     void add_material_folder (std::vector< Asset_Entry > & entries)

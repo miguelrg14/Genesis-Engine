@@ -2,6 +2,8 @@
 
 A script is a file of the project that says how an object of the scene behaves. This page describes what works now. The language is [Lua 5.4](https://www.lua.org/manual/5.4/).
 
+Scripts can also be written in [C#](#scripts-in-c); what follows is Lua.
+
 ## First script
 
 1. In the file explorer, right click and choose **New > Script**, and write a name. The file is made in `scripts`.
@@ -183,6 +185,51 @@ function Sentry:on_reload () self:listen () end
 `on_reload` runs in the next frame of the game, only in objects that had started. A function of `self:run` starts from its beginning.
 
 A file with a mistake leaves the last good version running. The console and the card of the script say what is wrong and where; a click opens that line. An error while running stops that script in that object until the file is saved, and is said once.
+
+## Scripts in C#
+
+The first part of C# works: a script moves objects. The rest of the API, debugging with Visual Studio and exported games are not there yet.
+
+It needs the [.NET SDK](https://dotnet.microsoft.com/download) 10 or later, only in projects that have `.cs` files. Without it the project opens, saves and runs its Lua and C++ as always, and says why C# does not.
+
+1. **New > C# script** in the file explorer. A name such as "my door" becomes the class `MyDoor`, in `MyDoor.cs`.
+2. Put it on an object, as any script. Change its fields in the inspector.
+3. Press Play. Saving the file while the game runs compiles it again.
+
+```csharp
+using Genesis;
+
+public class Lift : Behaviour
+{
+    public float height = 2f;               // public fields are in the inspector
+    [SerializeField] private float speed = 1f;
+
+    private Vector3 start;
+
+    void Start() => start = transform.position;
+
+    void Update() => transform.position = start + Vector3.up * Mathf.Abs(Mathf.Sin(Time.time * speed)) * height;
+}
+```
+
+The class has to be called like its file and derive from `Behaviour`. All the `.cs` files of `assets` are one assembly: a mistake in one keeps the last good version of all of them, and the console says the file and the line.
+
+| There is | |
+| --- | --- |
+| Methods | `Awake`, `OnEnable`, `Start`, `Update`, `LateUpdate`, `OnDisable`, `OnDestroy`, private or not |
+| Fields | `bool`, `int`, `long`, `short`, `byte`, `float`, `double`, `string`, `Vector2`, `Vector3`, `Quaternion`, `Color` (the alpha is not kept), `GameObject`, `Transform`; private with `[SerializeField]`, not with `[NonSerialized]` |
+| Objects | `gameObject`, `transform`, `name`, `GameObject.Find`, `isAlive`; a destroyed one is equal to `null` |
+| `Transform` | `position`, `rotation`, `localPosition`, `localRotation`, `localScale`, `eulerAngles`, `localEulerAngles`, `forward`, `right`, `up`, `Translate`, `Rotate` |
+| Others | `Vector2`, `Vector3`, `Quaternion`, `Color`, `Mathf`, `Time`, `Debug`, `print`, `Console.WriteLine` |
+
+**Different from Unity**
+
+- The engine is right-handed: `forward` is -Z. Code that uses `forward` and `right` works; signs written by hand may not.
+- After an error, the script stops in that object until a file is saved or the game stops.
+- After saving while playing, each script is a new object: it keeps the fields of the inspector and runs `Awake` and `Start` again. Private state is lost, and so is every `static`. A `static` does stay between one Play and the next.
+- A `Transform` is relative to its parent in Lua; in C# `position` is of the world, as in Unity.
+
+**Not yet**: components (`GetComponent`), input, physics, sound, `Instantiate`, `Destroy`, triggers and collisions, coroutines, `[Range]`, `[Header]`, `[Tooltip]`, lists, enums, assets as fields, a limit of time (an endless loop hangs the editor: save your scene), *Build game* (it refuses a project with C#).
 
 ## Completion in VS Code
 

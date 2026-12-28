@@ -15,7 +15,7 @@ namespace engine
         {
             const std::string_view before = message.substr (0, colon);
 
-            if (!before.ends_with (".lua") && !before.ends_with (".vert") && !before.ends_with (".frag")) continue;
+            if (!before.ends_with (".lua") && !before.ends_with (".cs") && !before.ends_with (".vert") && !before.ends_with (".frag")) continue;
 
             int line = 0;
 

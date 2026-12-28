@@ -54,7 +54,7 @@ namespace engine
         if (is_one_of (".wav"))                                  return Asset_Type::sound;
         if (is_one_of (".vert", ".frag"))                        return Asset_Type::shader;
         if (is_one_of (".ttf", ".otf"))                          return Asset_Type::font;
-        if (is_one_of (".lua"))                                  return Asset_Type::script;
+        if (is_one_of (".lua", ".cs"))                           return Asset_Type::script;
 
         // Scenes and prefabs have the same format: the folder tells them apart.
         if (is_one_of (".json") && path.starts_with ("scenes/"))  return Asset_Type::scene;

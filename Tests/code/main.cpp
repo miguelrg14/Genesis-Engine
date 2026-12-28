@@ -3,13 +3,31 @@
 
 #include "Test_Framework.hpp"
 
+#include <scripting/Cs_Tools.hpp>
+
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <exception>
+#include <filesystem>
+#include <fstream>
 
-int main ()
+int main (int count, char * arguments[])
 {
-    int failures = 0;
+    // Genesis_Engine_Tests.exe --write-bindings <Scripting folder>: after changing the table of Cs_Table.cpp.
+    if (count == 3 && std::strcmp (arguments[1], "--write-bindings") == 0)
+    {
+        std::ofstream file(std::filesystem::path(arguments[2]) / "Generated/Native.g.cs", std::ios::binary);
+
+        file << engine::write_native_bindings ();
+        file.close ();
+
+        std::printf (file ? "written\n" : "cannot write it\n");
+        return file ? 0 : 1;
+    }
+
+    int failures = 0, skipped = 0;
 
     const auto start = std::chrono::steady_clock::now ();
 
@@ -25,6 +43,16 @@ int main ()
             ++failures;
             std::printf ("[ FAIL ] %s\n         %s\n", test.name, failure.message.c_str ());
         }
+        catch (const tests::Skip & skip)
+        {
+            std::size_t length = 0;
+            getenv_s (&length, nullptr, 0, "GENESIS_NEEDS_DOTNET");
+
+            const bool needed = length > 0;
+
+            ++(needed ? failures : skipped);
+            std::printf ("[ %s ] %s\n         %s\n", needed ? "FAIL" : "SKIP", test.name, skip.reason.c_str ());
+        }
         catch (const std::exception & exception)
         {
             ++failures;
@@ -36,8 +64,8 @@ int main ()
 
     std::printf
     (
-        "\n%zu tests, %d failed (%.1f ms)\n",
-        tests::all_tests ().size (), failures, milliseconds
+        "\n%zu tests, %d failed, %d skipped (%.1f ms)\n",
+        tests::all_tests ().size (), failures, skipped, milliseconds
     );
 
     return failures;

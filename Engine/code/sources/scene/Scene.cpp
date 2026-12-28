@@ -578,11 +578,14 @@ namespace engine
             std::size_t dot = path.find ('.');
 
             // A script that is a file has a dot in its name: "scripts/door.lua.speed".
-            const std::string_view extension = ".lua";
-            const std::size_t      found     = path.find (extension);
-            const std::size_t      end       = found == std::string::npos ? std::string::npos : found + extension.size ();
+            for (const std::string_view extension : { ".lua", ".cs" })
+            {
+                const std::size_t found = path.find (extension);
+                const std::size_t end   = found == std::string::npos ? std::string::npos : found + extension.size ();
 
-            if (end == path.size () || (end != std::string::npos && path[end] == '.')) dot = end < path.size () ? end : std::string::npos;
+                // Only if the extension ends there: "Light.csomething" is not a file.
+                if (end == path.size () || (end != std::string::npos && path[end] == '.')) dot = end < path.size () ? end : std::string::npos;
+            }
 
             return { path.substr (0, dot), dot == std::string::npos ? "" : path.substr (dot + 1) };
         }

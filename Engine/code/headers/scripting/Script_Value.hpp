@@ -50,6 +50,14 @@ namespace engine
         float                      min = 0.f, max = 0.f;        // the same: without limits
         std::vector< std::string > options;                     // of a choice
         Asset_Type                 asset {};                    // of an asset
+        bool                       is_transform = false;        // of an object, in C#
+    };
+
+    /// A field of a script that is a file, with the value it has on one object.
+    struct Script_Slot
+    {
+        Script_Field field;
+        Script_Value value;
     };
 
 }

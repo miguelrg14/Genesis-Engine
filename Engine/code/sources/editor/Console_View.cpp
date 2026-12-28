@@ -46,6 +46,24 @@ namespace engine
         kind (Log_History::Level::warning, Icon::warning, Tint::yellow, "Warnings");
         kind (Log_History::Level::error,   Icon::error,   Tint::red,    "Errors");
 
+        // Only in projects with C#. A click shows the messages of its compiler.
+        if (const std::string status = get_status (); !status.empty ())
+        {
+            const Tint tint = status == "C# ready" ? Tint::green : status.ends_with ("in C#") ? Tint::red : Tint::violet;
+
+            ImGui::PushStyleColor (ImGuiCol_Text, ui::color (tint));
+            ImGui::AlignTextToFramePadding ();
+
+            if (ImGui::Selectable (status.c_str (), false, ImGuiSelectableFlags_None, ImGui::CalcTextSize (status.c_str ())))
+            {
+                std::snprintf (filter, sizeof(filter), "%s", std::string_view(filter) == "(CS" ? "" : "(CS");
+            }
+
+            ImGui::PopStyleColor ();
+            ImGui::SetItemTooltip ("Click to see only the messages of the compiler");
+            ImGui::SameLine ();
+        }
+
         const float buttons = ImGui::GetFrameHeight () * 2.f + ImGui::GetStyle ().ItemSpacing.x * 2.f;
 
         ImGui::SetNextItemWidth (std::max (ImGui::GetContentRegionAvail ().x - buttons, ui::em () * 4.f));

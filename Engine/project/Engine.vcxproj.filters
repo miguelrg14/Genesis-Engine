@@ -324,6 +324,15 @@
     <ClInclude Include="..\code\headers\scripting\Script_Help.hpp">
       <Filter>code\headers\scripting</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\headers\scripting\Cs_Runtime.hpp">
+      <Filter>code\headers\scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\headers\scripting\Cs_Script.hpp">
+      <Filter>code\headers\scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\headers\scripting\Cs_Tools.hpp">
+      <Filter>code\headers\scripting</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\headers\systems\Collision_System.hpp">
       <Filter>code\headers\systems</Filter>
     </ClInclude>
@@ -597,6 +606,12 @@
     <ClInclude Include="..\code\sources\scripting\Lua_State.hpp">
       <Filter>code\sources\scripting</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\sources\scripting\Cs_State.hpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\sources\scripting\Script_Fields.hpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\sources\animation\Graph_Binding.hpp">
       <Filter>code\sources\animation</Filter>
     </ClInclude>
@@ -753,6 +768,27 @@
       <Filter>code\sources\scripting</Filter>
     </ClCompile>
     <ClCompile Include="..\code\sources\scripting\Script_Help.cpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Cs_Compiler.cpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Cs_Names.cpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Cs_Runtime.cpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Cs_Script.cpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Cs_Table.cpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Dotnet_Host.cpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Script_Fields.cpp">
       <Filter>code\sources\scripting</Filter>
     </ClCompile>
     <ClCompile Include="..\code\sources\systems\Collision_System.cpp">

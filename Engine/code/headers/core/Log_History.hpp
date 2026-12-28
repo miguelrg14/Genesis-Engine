@@ -52,6 +52,9 @@ namespace engine
         void add   (Level level, const std::string & text);
         void clear ();
 
+        /// Takes away the messages with those texts: they are no longer true.
+        void forget (const std::vector< std::string > & texts);
+
         std::vector< Entry > get_entries () const;
 
         /// Changes with every message.

@@ -32,7 +32,7 @@ namespace engine::platform
     /// Whether that program is running.
     bool is_in_use (const std::filesystem::path & program);
 
-    /// Opens a page in the browser, only if it is of https://github.com/.
+    /// Opens a page in the browser, only if it is of https://github.com/ or https://dotnet.microsoft.com/.
     void open_page (const std::string & address);
 
     /// Starts another program and does not wait for it. False if it could not start.

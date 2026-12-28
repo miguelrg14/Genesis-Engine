@@ -662,14 +662,14 @@ TEST (a_backup_has_what_the_engine_rewrites)
     Folder folder;
     const fs::path project = folder.path / "game", backups = folder.path / "backups";
 
-    for (const char * file : { "project.json", "assets/scenes/a.json", "assets/scripts/b.lua", "assets/shaders/c.vert", "assets/shaders/c.frag", "assets/textures/d.png", "assets/models/e.glb" })
+    for (const char * file : { "project.json", "assets/scenes/a.json", "assets/scripts/b.lua", "assets/scripts/F.cs", "assets/shaders/c.vert", "assets/shaders/c.frag", "assets/textures/d.png", "assets/models/e.glb" })
     {
         write (project / file, "x");
     }
 
     const fs::path copy = make_backup (project, backups);
 
-    for (const char * file : { "project.json", "assets/scenes/a.json", "assets/scripts/b.lua", "assets/shaders/c.vert", "assets/shaders/c.frag" }) CHECK (fs::exists (copy / file));
+    for (const char * file : { "project.json", "assets/scenes/a.json", "assets/scripts/b.lua", "assets/scripts/F.cs", "assets/shaders/c.vert", "assets/shaders/c.frag" }) CHECK (fs::exists (copy / file));
 
     CHECK (!fs::exists (copy / "assets/textures") && !fs::exists (copy / "assets/models"));
 }

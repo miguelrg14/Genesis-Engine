@@ -197,7 +197,7 @@ namespace engine::platform
 
     void open_page (const std::string & address)
     {
-        if (address.starts_with ("https://github.com/")) ShellExecuteW (nullptr, L"open", from_utf8 (address).c_str (), nullptr, nullptr, SW_SHOWNORMAL);
+        if (address.starts_with ("https://github.com/") || address.starts_with ("https://dotnet.microsoft.com/")) ShellExecuteW (nullptr, L"open", from_utf8 (address).c_str (), nullptr, nullptr, SW_SHOWNORMAL);
     }
 
     bool recycle (const std::filesystem::path & path)

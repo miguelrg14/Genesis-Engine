@@ -33,7 +33,10 @@ namespace engine
 
     Look look_of (Asset_Type type);
 
-    /// Scripts have the same icon, and a colour by their name.
+    /// The same, telling the scripts of C# from the ones of Lua.
+    Look look_of (Asset_Type type, std::string_view path);
+
+    /// Scripts have a colour by their name; the ones of C# their own icon and colour.
     Look look_of_script (std::string_view type);
 
     /// "walk_speed" and "Walk_Speed" are "Walk speed".

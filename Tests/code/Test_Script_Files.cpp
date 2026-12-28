@@ -73,7 +73,7 @@ namespace
 
             if (!knows_files) return;
 
-            types.set_script_files
+            types.add_script_files
             (
                 ".lua",
                 [] (const std::string & file) -> std::unique_ptr< Script > { return std::make_unique< Fake_Script >(file); },

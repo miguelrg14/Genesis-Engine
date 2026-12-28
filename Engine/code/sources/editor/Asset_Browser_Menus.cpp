@@ -7,6 +7,7 @@
 
 #include "Widgets.hpp"
 #include "core/Log.hpp"
+#include "scripting/Cs_Tools.hpp"
 #include "core/Platform.hpp"
 #include "core/Project.hpp"
 #include "editor/Actions.hpp"
@@ -58,7 +59,7 @@ namespace engine
 
         const std::vector< std::string > & added_extensions ()
         {
-            static const std::vector< std::string > list { ".png", ".jpg", ".jpeg", ".tga", ".bmp", ".obj", ".glb", ".gltf", ".wav", ".ttf", ".otf", ".json", ".vert", ".frag", ".lua" };
+            static const std::vector< std::string > list { ".png", ".jpg", ".jpeg", ".tga", ".bmp", ".obj", ".glb", ".gltf", ".wav", ".ttf", ".otf", ".json", ".vert", ".frag", ".lua", ".cs" };
             return list;
         }
 
@@ -129,7 +130,8 @@ namespace engine
         if (ui::menu_item (Icon::folder,   Tint::yellow, "New folder"))     new_folder   ();
         if (ui::menu_item (Icon::material, Tint::pink,   "New material"))   new_material ();
         if (ui::menu_item (Icon::scene,    Tint::orange, "New scene"))      new_scene    ();
-        if (ui::menu_item (Icon::script,   Tint::red,    "New script"))     new_script   ();
+        if (ui::menu_item (Icon::csharp,   Tint::violet, "New C# script"))  ask_name (Name_Question::Purpose::new_cs_script, folder ());
+        if (ui::menu_item (Icon::script,   Tint::red,    "New Lua script")) new_script   ();
         if (ui::menu_item (Icon::animation, Tint::pink,  "New animation"))  new_animation ();
 
         ImGui::Separator ();
@@ -170,7 +172,8 @@ namespace engine
             if (ui::menu_item (Icon::folder,   Tint::yellow, "Folder"))   ask_name (Name_Question::Purpose::new_folder, path);
             if (ui::menu_item (Icon::material, Tint::pink,   "Material")) ask_name (Name_Question::Purpose::new_material, path);
             if (ui::menu_item (Icon::scene,    Tint::orange, "Scene"))    ask_name (Name_Question::Purpose::new_scene, path);
-            if (ui::menu_item (Icon::script,   Tint::red,    "Script"))   ask_name (Name_Question::Purpose::new_script, path);
+            if (ui::menu_item (Icon::csharp,   Tint::violet, "C# script"))  ask_name (Name_Question::Purpose::new_cs_script, path);
+            if (ui::menu_item (Icon::script,   Tint::red,    "Lua script")) ask_name (Name_Question::Purpose::new_script, path);
             if (ui::menu_item (Icon::animation, Tint::pink,  "Animation")) ask_name (Name_Question::Purpose::new_animation, path);
             ImGui::EndMenu ();
         }
@@ -818,6 +821,21 @@ namespace engine
             name += ".lua";
         }
 
+        if (question->purpose == Purpose::new_cs_script)
+        {
+            const std::string class_name = make_class_name (new_name);
+
+            if (const std::string problem = find_class_name_problem (class_name); !problem.empty ()) return problem;
+
+            // The class is found by the name of its file: there can only be one in the whole project.
+            const auto same = [&class_name] (const Asset & asset)
+            {
+                return asset.path.ends_with (".cs") && _stricmp (asset.get_name ().c_str (), class_name.c_str ()) == 0;
+            };
+
+            return std::ranges::any_of (list_assets (get_root ()), same) ? "There is already one with that name" : "";
+        }
+
         if (question->purpose == Purpose::new_animation)
         {
             if (question->model.empty ()) return "No model of the assets has clips";
@@ -886,16 +904,19 @@ namespace engine
             }
 
             case Purpose::new_script:
+            case Purpose::new_cs_script:
             {
+                const bool        is_cs          = asked.purpose == Purpose::new_cs_script;
+                const std::string called         = is_cs ? make_class_name (name) : name;
                 const bool        is_for_scripts = asked.folder == "scripts" || asked.folder.starts_with ("scripts/");
                 const std::string where          = is_for_scripts ? asked.folder : "scripts";
-                const std::string path           = where + "/" + name + ".lua";
+                const std::string path           = where + "/" + called + (is_cs ? ".cs" : ".lua");
 
                 fs::create_directories (platform::from_utf8 (get_root () + where), error);
 
                 std::ofstream file (platform::from_utf8 (get_root () + path), std::ios::binary);
 
-                file << make_script_text (name);
+                file << (is_cs ? make_cs_script_text (called) : make_script_text (called));
                 file.close ();
 
                 if (!file) { log_error ("Assets: cannot make %s", path.c_str ()); return; }
@@ -982,6 +1003,7 @@ namespace engine
                 case Purpose::new_scene:    return { Icon::scene,    Tint::orange };
                 case Purpose::new_material: return { Icon::material, Tint::pink   };
                 case Purpose::new_script:   return { Icon::script,   Tint::red    };
+                case Purpose::new_cs_script: return { Icon::csharp,   Tint::violet };
                 case Purpose::new_animation: return { Icon::animation, Tint::pink };
                 default:                    return { Icon::pencil,   Tint::violet };
             }
@@ -989,7 +1011,8 @@ namespace engine
 
         const std::string title = question->purpose == Purpose::new_folder   ? "New folder in " + (question->folder.empty () ? std::string("assets") : question->folder)
                                 : question->purpose == Purpose::new_scene    ? std::string("New scene")
-                                : question->purpose == Purpose::new_script   ? std::string("New script")
+                                : question->purpose == Purpose::new_script   ? std::string("New Lua script")
+                                : question->purpose == Purpose::new_cs_script ? std::string("New C# script")
                                 : question->purpose == Purpose::new_animation ? std::string("New animation")
                                 : question->purpose == Purpose::new_material ? (question->target.is_material () ? "A copy of " + question->target.path : std::string("New material, white"))
                                 : "Rename " + file_of (question->target.path);
@@ -1015,6 +1038,12 @@ namespace engine
         const bool entered = ImGui::InputTextWithHint ("##name", "Name", new_name, sizeof(new_name), ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
 
         const std::string problem = find_answer_problem ();
+
+        // "my door" is offered as MyDoor, which is what a class can be called.
+        if (question->purpose == Purpose::new_cs_script && problem.empty () && make_class_name (new_name) != new_name)
+        {
+            ImGui::TextDisabled ("The file and the class: %s", make_class_name (new_name).c_str ());
+        }
 
         // Enter leaves the field: without an answer it has to stay.
         if (entered && !problem.empty ()) ImGui::SetKeyboardFocusHere (-1);

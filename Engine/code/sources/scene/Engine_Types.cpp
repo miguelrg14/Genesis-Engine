@@ -467,22 +467,32 @@ namespace engine
         return found != component_types.end () ? &*found : nullptr;
     }
 
-    void Type_Registry::set_script_files (std::string extension, std::function< std::unique_ptr< Script > (const std::string &) > make,
+    void Type_Registry::add_script_files (std::string extension, std::function< std::unique_ptr< Script > (const std::string &) > make,
                                           std::function< void (Script &, Archive &) > visit, std::function< std::string (const std::string &) > find)
     {
-        script_files = { std::move(extension), std::move(make), std::move(visit), std::move(find) };
+        std::erase_if (script_files, [&] (const Script_Files & each) { return each.extension == extension; });
+
+        script_files.push_back ({ std::move(extension), std::move(make), std::move(visit), std::move(find) });
         file_types.clear ();
+    }
+
+    const Type_Registry::Script_Files * Type_Registry::files_of (const std::string & file) const
+    {
+        const auto found = std::ranges::find_if (script_files, [&] (const Script_Files & each) { return file.ends_with (each.extension); });
+        return found != script_files.end () ? &*found : nullptr;
     }
 
     const Type_Registry::Script_Type & Type_Registry::file_script (const std::string & file) const
     {
         if (const auto found = file_types.find (file); found != file_types.end ()) return found->second;
 
+        const Script_Files & files = *files_of (file);
+
         return file_types.emplace (file, Script_Type
         {
             file, typeid(Script),
-            [make = script_files.make, file] () { return make (file); },
-            script_files.visit
+            [make = files.make, file] () { return make (file); },
+            files.visit
         })
         .first->second;
     }
@@ -506,9 +516,10 @@ namespace engine
 
         if (found != script_types.end ()) return &*found;
 
-        if (script_files.extension.empty () || !name.ends_with (script_files.extension)) return nullptr;
+        const Script_Files * files = files_of (name);
+        if (!files) return nullptr;
 
-        return &file_script (script_files.find ? script_files.find (name) : name);
+        return &file_script (files->find ? files->find (name) : name);
     }
 
     const Type_Registry::Script_Type * Type_Registry::find_script (const Script & script) const
@@ -518,7 +529,7 @@ namespace engine
         // All the files are of one class of C++: the file says which one it is.
         if (const std::string & file = script.get_file (); !file.empty ())
         {
-            return script_files.extension.empty () ? nullptr : &file_script (file);
+            return files_of (file) ? &file_script (file) : nullptr;
         }
 
         const auto found = std::ranges::find (script_types, std::type_index(typeid(script)), &Script_Type::type);

@@ -43,7 +43,7 @@ Without the launcher, unzip `Genesis_Engine-windows-x64.zip` of the same page an
 | **Projects** | A game is a folder with its assets and a `project.json`. *Build game* writes a folder with the finished game, which starts without the editor. |
 | **Launcher** | One `.exe` that installs versions of the engine from the releases of this repository, checking the SHA-256 of each download, opens each project with the version that made it, keeps a copy before a newer one touches it, checks the files of an installed version, and makes new projects from templates. |
 | **Input** | Keyboard, mouse and gamepad, as actions with a name (`jump`, `move`) whose keys are changed in the editor. |
-| **Scripts** | Gameplay logic as C++ classes or as [Lua files of the project](docs/scripting.md) attached to entities (`on_create`, `on_update`, `on_destroy`), several per entity, deferred destruction. Lua scripts are made and added from the editor, show their fields in the inspector and are reloaded while the game runs. |
+| **Scripts** | Gameplay logic as C++ classes, as [Lua files of the project](docs/scripting.md) or, in a first part, as [C# files](docs/scripting.md#scripts-in-c) (.NET SDK 10, not in exported games yet), attached to entities (`on_create`, `on_update`, `on_destroy`), several per entity, deferred destruction. Lua scripts are made and added from the editor, show their fields in the inspector and are reloaded while the game runs. |
 | **Events** | Typed publish/subscribe: any struct is an event, delivered once per frame; subscribing and unsubscribing from inside a handler is safe. |
 | **Collisions** | Boxes, spheres, capsules, cylinders, hulls and meshes, solid or as triggers with enter and exit events; 16 named layers that say which ones touch; rays, sweeps and overlaps for the scripts. |
 | **Physics** | Optional rigid bodies simulated with Bullet, with a fixed time step: they fall, roll, stack and get pushed. Joints of five types (fixed, ball, hinge, slider, spring) with limits, motors and a force that breaks them. |
@@ -52,7 +52,7 @@ Without the launcher, unzip `Genesis_Engine-windows-x64.zip` of the same page an
 | **Profiler** | What each thread and the graphics card did in each of the last 300 frames, with a pause at the first slow one. Traces open in Perfetto. |
 | **Console** | Log and commands with completion: open scenes, spawn prefabs, read and change any field of an entity. The game adds its own. |
 | **Asset browser** | Thumbnails of models, materials and textures, dragged to the scene or to a field; a material is edited with a double click and deleted after choosing what takes its place. Materials, which live in one file, are shown in their own folder. Folders with a menu on the right button to create, add, copy, move and delete, favourites, sorting, back and forward, and files dropped from Windows. What is moved or renamed is changed in everything that uses it; what is deleted goes to the recycle bin. |
-| **Tests and CI** | 560 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
+| **Tests and CI** | 583 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The editor: a bar of liquid paint in many colours, the hierarchy at the left, the arena in the middle with the handles of the selected object, the inspector at the right with a coloured card for each component, and the materials as spheres at the bottom" width="900">

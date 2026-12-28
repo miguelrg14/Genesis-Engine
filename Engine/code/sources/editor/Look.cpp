@@ -58,6 +58,8 @@ namespace engine
 
     Look look_of_script (std::string_view type)
     {
+        if (type.ends_with (".cs")) return { Icon::csharp, Tint::violet };
+
         std::uint32_t hash = 2166136261u;
         for (const char c : type) hash = (hash ^ std::uint8_t(c)) * 16777619u;
 
@@ -128,6 +130,11 @@ namespace engine
         }
 
         return { Icon::assets, Tint::orange };
+    }
+
+    Look look_of (Asset_Type type, std::string_view path)
+    {
+        return type == Asset_Type::script && path.ends_with (".cs") ? look_of_script (path) : look_of (type);
     }
 
     std::string to_label (std::string_view name)

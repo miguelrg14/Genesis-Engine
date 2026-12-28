@@ -38,6 +38,7 @@ namespace engine
     class Input;
     class Inspector_View;
     class Kernel;
+    class Cs_Runtime;
     class Log_History;
     class Material_View;
     class First_Steps_View;
@@ -91,6 +92,7 @@ namespace engine
         Project             & project;
         const Input         & input;
         Actions             & actions;
+        Cs_Runtime          & cs;
     };
 
     /// The main window of the editor: menus, toolbar, status bar, and the windows that are docked

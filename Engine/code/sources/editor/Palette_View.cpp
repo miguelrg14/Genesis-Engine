@@ -158,7 +158,7 @@ namespace engine
 
             for (std::size_t i = 0; i < scripts.size (); ++i)
             {
-                entries.push_back ({ Source::script, "Add " + to_label (scripts[i].name), "Script", {}, Icon::script, look_of_script (scripts[i].name).tint, i });
+                entries.push_back ({ Source::script, "Add " + to_label (scripts[i].name), "Script", {}, look_of_script (scripts[i].name).icon, look_of_script (scripts[i].name).tint, i });
             }
         }
 
@@ -172,7 +172,7 @@ namespace engine
         // It reads the disk: only here.
         for (const Asset & asset : list_assets (services.resources.get_root ()))
         {
-            const Look look = look_of (asset.type);
+            const Look look = look_of (asset.type, asset.path);
 
             entries.push_back ({ Source::asset, asset.get_name (), asset.path, {}, look.icon, look.tint, 0, null_entity, asset });
 

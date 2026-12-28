@@ -195,6 +195,14 @@ namespace engine
                 std::size_t objects = 0;
                 float       total   = 0.f;
 
+                for (const Cs_Runtime::Cost & cost : application.get_cs ().get_costs ())
+                {
+                    log_info ("%-32s %5zu objects  %7.3f ms", cost.file.c_str (), cost.objects, double(cost.milliseconds));
+
+                    objects += cost.objects;
+                    total   += cost.milliseconds;
+                }
+
                 for (const Lua_Runtime::Cost & cost : lua.get_costs ())
                 {
                     log_info ("%-32s %5zu objects  %7.3f ms", cost.file.c_str (), cost.objects, double(cost.milliseconds));

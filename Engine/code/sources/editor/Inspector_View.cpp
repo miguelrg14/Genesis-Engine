@@ -5,7 +5,8 @@
 
 #include "resources/Resource_Manager.hpp"
 #include "core/Code_Place.hpp"
-#include "scripting/Lua_Script.hpp"
+#include "core/Platform.hpp"
+#include "scripting/Cs_Runtime.hpp"
 #include "components/Scene_Folder.hpp"
 #include "Asset_Drag.hpp"
 
@@ -927,7 +928,7 @@ namespace engine
             const bool        is_file = asset_type_of (name) == Asset_Type::script;
             const std::string label   = to_label (is_file ? Asset{ name, Asset_Type::script }.get_name () : name);
 
-            if (ui::begin_card (label.c_str (), Icon::script, look_of_script (name).tint, &more, is_different))
+            if (ui::begin_card (label.c_str (), look_of_script (name).icon, look_of_script (name).tint, &more, is_different))
             {
                 if (type)
                 {
@@ -940,9 +941,9 @@ namespace engine
                 }
                 else ui::hint ("This script is not registered: it cannot be edited or saved.");
 
-                if (auto * file = dynamic_cast< Lua_Script * >(script))
+                if (const std::string & file = script->get_file (); !file.empty ())
                 {
-                    if (const std::string problem = file->get_problem (); !problem.empty ())
+                    if (const std::string problem = script->get_problem (); !problem.empty ())
                     {
                         const auto place = find_code_place (problem);
 
@@ -959,7 +960,10 @@ namespace engine
                         if (place && ImGui::IsItemClicked ()) open_code (place->file, place->line);
                     }
 
-                    if (ui::big_button ("Edit code", Icon::pencil, Tint::green, { -1.f, 0.f })) open_code (file->get_file (), 0);
+                    if (file.ends_with (".cs") && services.cs.is_missing_dotnet ()
+                        && ui::big_button ("Get the .NET SDK", Icon::link, Tint::violet, { -1.f, 0.f })) platform::open_page ("https://dotnet.microsoft.com/download");
+
+                    if (ui::big_button ("Edit code", Icon::pencil, Tint::green, { -1.f, 0.f })) open_code (file, 0);
                 }
             }
 
@@ -1098,7 +1102,7 @@ namespace engine
         {
             const std::string label = to_label (type.name);
 
-            if (!has_text (label, filter) || !ui::menu_item (Icon::script, look_of_script (type.name).tint, label.c_str ())) continue;
+            if (!has_text (label, filter) || !ui::menu_item (look_of_script (type.name).icon, look_of_script (type.name).tint, label.c_str ())) continue;
 
             add_script (services, type);
             ImGui::CloseCurrentPopup ();
@@ -1110,7 +1114,7 @@ namespace engine
 
             ImGui::PushID (file.c_str ());
 
-            if (has_text (label, filter) && ui::menu_item (Icon::script, look_of_script (file).tint, label.c_str ()))
+            if (has_text (label, filter) && ui::menu_item (look_of_script (file).icon, look_of_script (file).tint, label.c_str ()))
             {
                 add_script_file (services, file, services.debug_ui.get_selection ());
                 ImGui::CloseCurrentPopup ();

@@ -83,7 +83,7 @@ namespace engine
         std::vector< Component_Type > component_types;
         std::vector< Script_Type    > script_types;
         std::vector< Event_Type     > event_types;
-        Script_Files                  script_files;
+        std::vector< Script_Files   > script_files;         // one for each kind of file
 
         // One for each file or unknown name that has been asked for. A map does not move them.
         mutable std::map< std::string, Script_Type > file_types;
@@ -172,9 +172,9 @@ namespace engine
             });
         }
 
-        /// Scripts that are files: their type is the path. `make` creates one, `visit` describes it and
-        /// `find` says where a moved file is now.
-        void set_script_files (std::string extension, std::function< std::unique_ptr< Script > (const std::string &) > make,
+        /// Scripts that are files of one extension: their type is the path. `make` creates one, `visit`
+        /// describes it and `find` says where a moved file is now.
+        void add_script_files (std::string extension, std::function< std::unique_ptr< Script > (const std::string &) > make,
                                std::function< void (Script &, Archive &) > visit, std::function< std::string (const std::string &) > find = {});
 
         /// The type of a script that nobody knows: its fields are kept as they were, so saving loses nothing.
@@ -192,7 +192,8 @@ namespace engine
 
     private:
 
-        const Script_Type & file_script (const std::string & file) const;
+        const Script_Files * files_of    (const std::string & file) const;
+        const Script_Type  & file_script (const std::string & file) const;
     };
 
     /// Transform, Mesh_Renderer, Box_Collider... every component of the engine.

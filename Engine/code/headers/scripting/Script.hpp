@@ -68,6 +68,12 @@ namespace engine
         virtual void on_update  (float delta_time) { (void)delta_time; }
         virtual void on_destroy ()                 {}
 
+        /// After the on_update of every script.
+        virtual void on_late_update (float delta_time) { (void)delta_time; }
+
+        /// Why it cannot run or has stopped, in plain words. Empty if it is fine.
+        virtual std::string get_problem () { return {}; }
+
         /// The file it comes from, "scripts/door.lua". Empty for the ones written in C++.
         virtual const std::string & get_file () const;
 

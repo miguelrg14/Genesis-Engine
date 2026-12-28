@@ -21,11 +21,7 @@ namespace engine
     /// stopped; once it runs, they are in its table of Lua.
     class Lua_Script final : public Script
     {
-        struct Slot
-        {
-            Script_Field field;
-            Script_Value value;
-        };
+        using Slot = Script_Slot;
 
         struct Timer    { int function; float left; float period; };      // period 0: only once
         struct Waiting  { int thread;   lua_State * state; float left; }; // of self:run
@@ -67,7 +63,7 @@ namespace engine
         Script_Value get_value (const std::string & field);
 
         /// What the card says: the mistake of the file, or the error that stopped this object.
-        std::string get_problem ();
+        std::string get_problem () override;
 
         bool is_stopped () const { return stopped; }
 
