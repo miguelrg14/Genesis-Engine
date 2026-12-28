@@ -191,6 +191,12 @@ namespace engine
     void Editor::free_mouse () { if (input) input->allow_mouse (false); }
     void Editor::give_mouse () { if (input) input->allow_mouse (true);  }
 
+    void Editor::set_audio (Audio & given_audio)
+    {
+        audio         = &given_audio;
+        volume_before = audio->get_volume ();
+    }
+
     void Editor::play ()
     {
         if (input) input->allow_mouse (true);
@@ -198,6 +204,8 @@ namespace engine
         if (mode == Mode::editing)
         {
             if (input) input->capture_mouse (project && project->captures_mouse);
+
+            if (audio) volume_before = audio->get_volume ();
 
             record_changes ();
             before_playing  = take_snapshot ();
@@ -243,7 +251,7 @@ namespace engine
         kernel.set_simulation_running (false);
         free_mouse ();
         if (input) input->capture_mouse (false);
-        if (audio) { audio->set_paused (true); audio->set_held (false); }
+        if (audio) { audio->set_paused (true); audio->set_held (false); audio->set_volume (volume_before); }
         debug_ui.set_visible (true);
 
         if (scripts) (void) scripts->take_scene ();             // one asked for and not loaded yet

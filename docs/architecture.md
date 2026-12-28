@@ -507,7 +507,7 @@ Limits: the code of the editor is still inside the program, although it cannot b
 
 **Shaders.** A shader is read from `assets/shaders` of the project if it is there, and else from `assets/shaders` beside the program, file by file, also when reloading. New projects have that folder empty, so they get the shaders of the engine that runs them. Older projects have copies and go on using them. *Build game* adds to the game the ones that the project does not have.
 
-**New projects.** `Genesis_Engine.exe --project <folder> --create <template> [--name <name>]` creates one and opens it. `empty` is what *New project* of the editor makes; `orb-arena` is a copy of the demo.
+**New projects.** `Genesis_Engine.exe --project <folder> --create <template> [--name <name>]` creates one and opens it. `empty` is what *New project* of the editor makes; `orb-arena` is a copy of the demo. The others are folders of `templates/` beside the program (in the repository, `Game/templates/<id>/`): `project.json`, `assets/`, `picture.jpg` and a `template.json` with its name, its text, its order and the `files` that it takes from the assets of the engine, so that heavy files are not in the repository twice. Every shared file is checked before the first one is written. `list_templates` reads them for the editor and for the launcher, which shows those of the version chosen; a version without the folder has `empty` and `orb-arena`.
 
 **Picture.** Saving a scene writes `.genesis/picture.bmp`, 640x360, from the next image of the scene, drawn without the outlines of the selection and the colliders.
 
@@ -768,6 +768,14 @@ Limits: the bones of a frame go in one texture buffer, and OpenGL 3.3 only promi
 **Projects.** The list joins `projects.json` with the recent ones of the editor. `choose` decides which installed version opens one: the one that made it if it is there; a newer or older one only after asking, and then a copy of what the engine rewrites goes to `%LOCALAPPDATA%/Genesis Engine/Backups/`, the last five of each project.
 
 **Threads.** Each long task (asking GitHub, installing) is one `jthread` with a stop token; the window takes the results between frames. The paint moves only with focus, and without focus or a task the launcher waits for events.
+
+**Check the files** compares each file of an installed version with the size and CRC written in its `installed.json`, in a thread, and says which ones changed or are missing. It does not repair: the version is removed and installed again.
+
+**A newer launcher** is only announced: if a release newer than the running one has `Genesis_Launcher.exe`, a button opens its page on GitHub. The launcher never replaces itself.
+
+**The Start menu** entry is off until the user turns it on. Turning it on copies the program to `%LOCALAPPDATA%/Genesis Engine/Launcher/` and makes the shortcut to that copy, so that the downloaded file can be moved or deleted; a newer launcher that runs refreshes the copy. Turning it off deletes both. With `GENESIS_USER` set, the shortcut goes inside that folder.
+
+In the editor, *File > Projects and versions...* starts the launcher that `launcher.json` names, or opens the releases page if there is none.
 
 **One at a time.** A named mutex per user folder; a second launcher brings the first to the front and ends.
 

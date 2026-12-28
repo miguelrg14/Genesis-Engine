@@ -40,6 +40,10 @@ namespace engine::launcher
     /// The newest that can be installed, or nullptr.
     const Release * find_newest (std::span< const Release > releases, bool previews);
 
+    /// The newest release that brings a launcher newer than this one, or nullptr. It is only said:
+    /// the launcher never replaces itself.
+    const Release * find_newer_launcher (std::span< const Release > releases, const Version & current, bool previews);
+
     struct Note
     {
         enum class Kind { title, point, text };

@@ -8,6 +8,7 @@
 
 #include <filesystem>
 #include <string>
+#include <vector>
 
 namespace engine
 {
@@ -52,8 +53,24 @@ namespace engine
     /// Writes this version of the engine in the project.json of a folder, if it has one with another.
     void stamp_engine_version (const std::filesystem::path & folder);
 
+    /// What a new project can start from.
+    struct Project_Template
+    {
+        std::string           id;                       // "third-person": the folder in templates/
+        std::string           name;
+        std::string           text;                     // one line for its card
+        std::filesystem::path picture;                  // empty if it has none
+        int                   order = 100;
+    };
+
+    /// The ones of the engine of a folder, from templates/<id>/template.json. A version without
+    /// that folder has "empty" and "orb-arena".
+    std::vector< Project_Template > list_templates (const std::filesystem::path & engine_folder);
+
     /// Creates the folder of a new game. The template "empty" is an empty scene with the basic
-    /// materials; "orb-arena", a copy of the demo that is in `engine_assets` and beside it.
+    /// materials; "orb-arena", a copy of the demo that is in `engine_assets` and beside it. The
+    /// others are folders of templates/: their project.json, their assets/ and the files of the
+    /// engine that their template.json names.
     /// Throws if the folder already has something inside, or if there is no such template.
     void create_project (const std::filesystem::path & folder, const std::string & name, const std::filesystem::path & engine_assets,
                          const std::string & template_id = "empty");

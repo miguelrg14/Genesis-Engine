@@ -1,0 +1,11 @@
+{
+  "name": "Physics",
+  "text": "Towers to knock down, joints and balls to throw",
+  "order": 3,
+  "files": [
+    "textures/wood.png",
+    "textures/wood-normal.png",
+    "textures/wood-surface.png",
+    "sounds/knock.wav"
+  ]
+}

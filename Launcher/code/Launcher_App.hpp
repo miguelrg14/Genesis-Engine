@@ -7,6 +7,7 @@
 #include "Theme_Library.hpp"
 #include "Widgets.hpp"
 
+#include <core/Project.hpp>
 #include <core/User_Files.hpp>
 #include <launcher/Open_Choice.hpp>
 #include <launcher/Project_List.hpp>
@@ -107,6 +108,11 @@ namespace launcher_app
         std::string new_where;
         std::string new_engine;
 
+        // The templates of the chosen engine, and their pictures.
+        std::vector< engine::Project_Template > templates;
+        std::vector< Picture >                  template_pictures;
+        std::string                             templates_of = "?";
+
         // What is said at the bottom for a while.
         std::string notice;
         bool        notice_is_bad = false;
@@ -118,6 +124,8 @@ namespace launcher_app
 
         std::optional< engine::Version > to_remove;
 
+        bool        in_start_menu  = false;
+        bool        is_checking    = false;
         bool        wants_minimize = false;
         bool        opens_demo_after = false;
 
@@ -150,7 +158,15 @@ namespace launcher_app
             std::optional< Pixels > pixels;
         };
 
+        /// The result of "Check the files".
+        struct Checked
+        {
+            std::string                name;
+            std::vector< std::string > wrong;
+        };
+
         std::mutex                            guard;
+        std::optional< Checked >              checked;
         Install_State                         install_state;
         std::optional< Fetched >              fetched;
         std::optional< std::vector< Scanned > > scanned;
@@ -161,7 +177,7 @@ namespace launcher_app
         bool is_scanning = false;
         bool scan_again  = false;
 
-        std::jthread install_worker, fetch_worker, scan_worker;
+        std::jthread install_worker, fetch_worker, scan_worker, check_worker;
 
     public:
 
@@ -177,7 +193,7 @@ namespace launcher_app
         /// A test folder has local builds, which are previews.
         bool shows_previews () const { return settings.previews || !test_source.empty (); }
 
-        bool is_busy () const { return install_state.running || is_fetching || is_scanning; }
+        bool is_busy () const { return install_state.running || is_fetching || is_scanning || is_checking; }
 
         void refresh_releases (bool asked);
         void refresh_engines  ();
@@ -190,6 +206,9 @@ namespace launcher_app
         void add_build        ();
         void remove_version   (const engine::Version & version);
         void create_project   ();
+        void read_templates   ();
+        void check_files      (const engine::Version & version);
+        void set_start_menu   (bool on);
         void open_demo        ();
         void say              (std::string text, bool bad = false);
         void save_settings    ();
@@ -209,6 +228,7 @@ namespace launcher_app
         void draw_new_project  (const ImVec2 & from, const ImVec2 & size);
         void draw_first_start  (const ImVec2 & from, const ImVec2 & size);
         void draw_dialogs      ();
+        float draw_launcher_notice (float right, float top);
         void draw_notice       (const ImVec2 & screen);
     };
 

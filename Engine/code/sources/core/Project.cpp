@@ -275,17 +275,63 @@ namespace engine
         }
     }
 
+    std::vector< Project_Template > list_templates (const fs::path & engine_folder)
+    {
+        std::vector< Project_Template > templates;
+        std::error_code                 error;
+
+        for (fs::directory_iterator each (engine_folder / "templates", error), end; !error && each != end; each.increment (error))
+        {
+            try
+            {
+                const Json       json = Json::parse (read_file (each->path () / "template.json"));
+                Project_Template one;
+
+                one.id    = platform::to_utf8 (each->path ().filename ());
+                one.name  = json.value ("name",  one.id);
+                one.text  = json.value ("text",  "");
+                one.order = json.value ("order", one.order);
+
+                if (const fs::path picture = each->path () / "picture.jpg"; fs::is_regular_file (picture)) one.picture = picture;
+
+                templates.push_back (std::move(one));
+            }
+            catch (const std::exception & exception) { log_warning ("Project: a template cannot be read. %s", exception.what ()); }
+        }
+
+        if (templates.empty ()) templates = { { "empty", "Empty", "A floor, a sun, a sky and a camera", {}, 0 }, { "orb-arena", "Orb Arena", "The whole demo, to take apart", {}, 1 } };
+
+        std::ranges::sort (templates, [] (const Project_Template & a, const Project_Template & b) { return a.order != b.order ? a.order < b.order : a.id < b.id; });
+
+        return templates;
+    }
+
     void create_project (const fs::path & folder, const std::string & name, const fs::path & engine_assets, const std::string & template_id)
     {
-        const bool is_demo = template_id == "orb-arena";
+        const bool     is_demo = template_id == "orb-arena", is_empty = template_id == "empty";
+        const fs::path source  = engine_assets.parent_path () / "templates" / platform::from_utf8 (template_id);
 
-        if (!is_demo && template_id != "empty") throw std::runtime_error ("Project: there is no template " + template_id);
+        // A name, not a path: the identifier comes from the command line.
+        const bool is_a_name = !template_id.empty () && to_file_name (template_id) == template_id;
+
+        if (!is_demo && !is_empty && !(is_a_name && fs::is_regular_file (source / Project::file_name))) throw std::runtime_error ("Project: there is no template " + template_id);
         if (fs::exists (folder) && !fs::is_empty (folder)) throw std::runtime_error ("Project: the folder " + platform::to_utf8 (folder) + " is not empty");
 
-        // The demo is read before anything is written.
-        std::optional< Project > demo;
+        // The demo, or the template, is read before anything is written.
+        std::optional< Project >   ready;
+        std::vector< std::string > shared;              // files of the engine that the template uses
 
-        if (is_demo) demo = Project::from_text (read_file (engine_assets.parent_path () / Project::file_name));
+        if (is_demo) ready = Project::from_text (read_file (engine_assets.parent_path () / Project::file_name));
+        else if (!is_empty)
+        {
+            ready  = Project::from_text (read_file (source / Project::file_name));
+            shared = Json::parse (read_file (source / "template.json")).value ("files", shared);
+
+            for (const std::string & file : shared)
+            {
+                if (!fs::is_regular_file (engine_assets / platform::from_utf8 (file))) throw std::runtime_error ("Project: the engine has no " + file);
+            }
+        }
 
         const fs::path assets = folder / "assets";
 
@@ -294,14 +340,29 @@ namespace engine
 
         Project project;
 
-        if (demo)
+        if (ready)
         {
-            for (const fs::directory_entry & entry : fs::directory_iterator (engine_assets))
+            if (is_demo)
             {
-                if (entry.path ().filename () != "shaders") fs::copy (entry.path (), assets / entry.path ().filename (), fs::copy_options::recursive);
+                for (const fs::directory_entry & entry : fs::directory_iterator (engine_assets))
+                {
+                    if (entry.path ().filename () != "shaders") fs::copy (entry.path (), assets / entry.path ().filename (), fs::copy_options::recursive);
+                }
+            }
+            else
+            {
+                fs::copy (source / "assets", assets, fs::copy_options::recursive | fs::copy_options::overwrite_existing);
+
+                for (const std::string & file : shared)
+                {
+                    const fs::path to = assets / platform::from_utf8 (file);
+
+                    fs::create_directories (to.parent_path ());
+                    fs::copy_file (engine_assets / platform::from_utf8 (file), to, fs::copy_options::overwrite_existing);
+                }
             }
 
-            project             = std::move(*demo);
+            project             = std::move(*ready);
             project.is_exported = false;
         }
         else

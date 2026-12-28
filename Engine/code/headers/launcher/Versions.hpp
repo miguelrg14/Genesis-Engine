@@ -100,6 +100,7 @@ namespace engine::launcher
         std::string          path;                          // of the launcher
         std::string          default_engine;                // for new projects
         bool                 previews = false;
+        std::string          shortcut_version;              // of the copy in the Start menu
         std::vector< Build > builds;
 
         std::string to_text () const;

@@ -14,6 +14,11 @@ It revisits the final assignment of the *Graphics Engines and Plugins* course (G
 
 Windows may say that it does not know this program, because it is not signed. *More info > Run anyway*. Its SHA-256 is on the release page, and it is built by GitHub Actions from this code.
 
+<p align="center">
+  <img src="docs/images/launcher.png" alt="The launcher: the last project opened in a large card with its picture, and below it the cards of four projects, each with its picture and the version of the engine that opens it" width="900">
+  <br><em>The launcher: your projects, and the version of the engine of each one</em>
+</p>
+
 Without the launcher, unzip `Genesis_Engine-windows-x64.zip` of the same page and run `Genesis_Engine.exe`.
 
 ---
@@ -34,8 +39,9 @@ Without the launcher, unzip `Genesis_Engine-windows-x64.zip` of the same page an
 | **Editor** | Windows that dock, resize, stack as tabs or leave the main window, on a second monitor as windows of their own that maximise and hold other panels; six layouts and your own, nine colour themes and your own, made from one colour and always readable, with gradients of two to eight colours that flow like liquid paint, keys that can be changed, a command palette, and any size, sharp at any scale of Windows. Create, select several objects, change them together, group and undo; folders with a colour and an icon that hide or lock what is inside, filters by kind (lights, cameras, physics, interface, sounds, scripts, particles, animation) and by name that keep the tree; play inside the editor or in the whole window, pause, step one frame and stop to get the scene back; inspector for any component or script, with visual editors for curves and gradients; a window for materials with a live preview; first steps for who opens it the first time; a toolbar that fits any width and size; hot reload of shaders and textures. |
 | **Game interface** | Text, images, buttons and bars as components, with anchors for any screen size, moved with the mouse in the scene. Vertical, horizontal and grid layouts, lists with scroll, elements that fit their content, and a preview on phones, tablets and monitors with their safe areas. Menus work with mouse, keyboard and gamepad; a button can do the same as any input action. |
 | **Sound and particles** | Own mixer with volume, pitch and position over SDL audio; instanced particles with emitters in the scene, whose size and colour over their life are a curve and a gradient. |
+| **Templates** | *Empty*, *Orb Arena* (the demo), *Third person* (a fox that walks, runs and jumps, with the camera behind), *Physics* (towers, joints, balls to throw) and *Interface* (menus, options, pause, a grid and a list, also on a phone upright). The last three are Lua scripts with comments, offered by the launcher and by *New project* of the editor. |
 | **Projects** | A game is a folder with its assets and a `project.json`. *Build game* writes a folder with the finished game, which starts without the editor. |
-| **Launcher** | One `.exe` that installs versions of the engine from the releases of this repository, checking the SHA-256 of each download, opens each project with the version that made it, keeps a copy before a newer one touches it, and makes new projects. |
+| **Launcher** | One `.exe` that installs versions of the engine from the releases of this repository, checking the SHA-256 of each download, opens each project with the version that made it, keeps a copy before a newer one touches it, checks the files of an installed version, and makes new projects from templates. |
 | **Input** | Keyboard, mouse and gamepad, as actions with a name (`jump`, `move`) whose keys are changed in the editor. |
 | **Scripts** | Gameplay logic as C++ classes or as [Lua files of the project](docs/scripting.md) attached to entities (`on_create`, `on_update`, `on_destroy`), several per entity, deferred destruction. Lua scripts are made and added from the editor, show their fields in the inspector and are reloaded while the game runs. |
 | **Events** | Typed publish/subscribe: any struct is an event, delivered once per frame; subscribing and unsubscribing from inside a handler is safe. |
@@ -46,7 +52,7 @@ Without the launcher, unzip `Genesis_Engine-windows-x64.zip` of the same page an
 | **Profiler** | What each thread and the graphics card did in each of the last 300 frames, with a pause at the first slow one. Traces open in Perfetto. |
 | **Console** | Log and commands with completion: open scenes, spawn prefabs, read and change any field of an entity. The game adds its own. |
 | **Asset browser** | Thumbnails of models, materials and textures, dragged to the scene or to a field; a material is edited with a double click and deleted after choosing what takes its place. Materials, which live in one file, are shown in their own folder. Folders with a menu on the right button to create, add, copy, move and delete, favourites, sorting, back and forward, and files dropped from Windows. What is moved or renamed is changed in everything that uses it; what is deleted goes to the recycle bin. |
-| **Tests and CI** | 554 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
+| **Tests and CI** | 560 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The editor: a bar of liquid paint in many colours, the hierarchy at the left, the arena in the middle with the handles of the selected object, the inspector at the right with a coloured card for each component, and the materials as spheres at the bottom" width="900">

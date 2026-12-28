@@ -30,6 +30,8 @@
 #include "Widgets.hpp"
 #include "World_View.hpp"
 #include "core/Version.hpp"
+#include "launcher/Versions.hpp"
+#include "renderer/Texture.hpp"
 #include "core/Console.hpp"
 #include "core/Kernel.hpp"
 #include "core/Input.hpp"
@@ -946,6 +948,91 @@ namespace engine
     {
         asks_project = true;
         new_name[0]  = 0;
+
+        new_templates = list_templates (get_engine_assets ().parent_path ());
+        new_template  = 0;
+        new_pictures.clear ();
+
+        for (const Project_Template & each : new_templates)
+        {
+            std::shared_ptr< Texture > picture;
+
+            if (!each.picture.empty ())
+            {
+                // Read by hand: the folder of the engine can have any letters.
+                std::ifstream in (each.picture, std::ios::binary);
+                const std::vector< std::uint8_t > bytes { std::istreambuf_iterator< char >(in), std::istreambuf_iterator< char >() };
+
+                try { picture = std::make_shared< Texture > (Image::from_memory (bytes.data (), bytes.size (), each.id), Texture_Use::surface); }
+                catch (const std::exception & exception) { log_warning ("Editor: %s", exception.what ()); }
+            }
+
+            new_pictures.push_back (std::move(picture));
+        }
+    }
+
+    void Workspace::open_launcher ()
+    {
+        std::string path;
+
+        if (const auto kept = User_Files(platform::get_user_folder ()).read ("launcher.json")) path = launcher::Launcher_Settings::from_text (*kept).path;
+
+        const std::filesystem::path program = platform::from_utf8 (path);
+        std::error_code             error;
+
+        if (program.is_absolute () && program.extension () == ".exe" && std::filesystem::is_regular_file (program, error)
+            && platform::launch (program, {}, program.parent_path ())) return;
+
+        platform::open_page ("https://github.com/miguelrg14/Genesis-Engine/releases");
+    }
+
+    void Workspace::draw_templates ()
+    {
+        ImDrawList &  list  = *ImGui::GetWindowDrawList ();
+        const auto &  theme = ui::theme ();
+        const float   em    = ui::em ();
+        const float   wide  = em * 12.f, picture_high = wide * 0.5625f, high = picture_high + em * 4.6f, round = em * 0.7f;
+        const ImVec2  from  = ImGui::GetCursorScreenPos ();
+
+        for (int i = 0; i < int(new_templates.size ()); ++i)
+        {
+            const Project_Template & each = new_templates[std::size_t(i)];
+
+            const bool   on = new_template == i;
+            const ImVec2 a (from.x + float(i % 3) * (wide + em * 0.7f), from.y + float(i / 3) * (high + em * 0.7f)), b (a.x + wide, a.y + high), end (b.x, a.y + picture_high);
+
+            ImGui::PushID (i);
+            ImGui::SetCursorScreenPos (a);
+
+            if (ImGui::InvisibleButton ("template", { wide, high }, ImGuiButtonFlags_EnableNav)) new_template = i;
+
+            const bool hovered = ImGui::IsItemHovered () || (ImGui::IsItemFocused () && ImGui::GetIO ().NavVisible);
+
+            list.AddRectFilled (a, b, ui::color (on ? chosen_ground (theme, Tint::green) : theme.raised), round);
+
+            if (const auto & picture = new_pictures[std::size_t(i)])
+            {
+                list.AddImageRounded (ImTextureRef(ImTextureID(picture->get_id ())), a, end, { 0.f, 0.f }, { 1.f, 1.f }, IM_COL32_WHITE, round, ImDrawFlags_RoundCornersTop);
+            }
+            else
+            {
+                list.AddRectFilled (a, end, ui::color (mix_colors (theme.deep, theme.accent, 0.3f)), round, ImDrawFlags_RoundCornersTop);
+                ui::draw_icon (list, Icon::plus, { a.x + (wide - em * 3.f) * 0.5f, a.y + (picture_high - em * 3.f) * 0.5f }, em * 3.f, ui::color (Tint::green));
+            }
+
+            list.AddText (ui::bold (), ImGui::GetFontSize (), { a.x + em * 0.7f, end.y + em * 0.5f }, ui::color (theme.text), each.name.c_str ());
+            list.AddText (ImGui::GetFont (), ImGui::GetFontSize () * 0.9f, { a.x + em * 0.7f, end.y + em * 1.9f }, ui::color (on ? mix_colors (theme.dim, theme.text, 0.5f) : theme.dim),
+                          each.text.c_str (), nullptr, wide - em * 1.4f);
+
+            if (on || hovered) list.AddRect (a, b, ui::color (theme.accent, on ? 1.f : 0.5f), round, ui::px (2.f));
+
+            ImGui::PopID ();
+        }
+
+        const int rows = (int(new_templates.size ()) + 2) / 3;
+
+        ImGui::SetCursorScreenPos (from);
+        ImGui::Dummy ({ wide * 3.f + em * 1.4f, float(rows) * high + float(rows - 1) * em * 0.7f });
     }
 
     void Workspace::change_project (const std::string & folder)
@@ -1084,6 +1171,7 @@ namespace engine
             item ("file.new_project");
             item ("file.open_project");
             draw_recent_menu ();
+            item ("file.launcher");
             if (ui::menu_item (Icon::project, Tint::orange, "Project settings")) focus (Panel::project);
             item ("file.build");
             ImGui::Separator ();
@@ -1840,7 +1928,10 @@ namespace engine
 
             ImGui::SetNextItemWidth (em * 24.f);
             ImGui::InputTextWithHint ("##name", "Name of the game", new_name, sizeof(new_name));
-            ui::hint     ("A folder with that name is created inside the one that you choose, with a scene to start from.");
+            ui::hint     ("A folder with that name is created inside the one that you choose.");
+            ImGui::Dummy ({ 0.f, em * 0.4f });
+
+            draw_templates ();
             ImGui::Dummy ({ 0.f, em * 0.4f });
 
             const auto close = [this] { asks_project = false; ImGui::CloseCurrentPopup (); };
@@ -1855,7 +1946,7 @@ namespace engine
 
                     try
                     {
-                        create_project (folder, new_name, get_engine_assets ());
+                        create_project (folder, new_name, get_engine_assets (), new_templates[std::size_t(new_template)].id);
                         change_project (platform::to_utf8 (folder));
                     }
                     catch (const std::exception & exception) { problem = exception.what (); }

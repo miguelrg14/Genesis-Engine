@@ -610,6 +610,15 @@ namespace engine
             return 0;
         }
 
+        /// Of everything that sounds, from 0 to 1: the volume of the options of a game.
+        int sound_set_volume (lua_State * lua)
+        {
+            const float volume = float(luaL_checknumber (lua, 1));
+
+            if (Audio * audio = state_of (lua).audio) audio->set_volume (std::clamp (volume, 0.f, 1.f));
+            return 0;
+        }
+
         // --------------------------------------------------------------------
         // animation
 
@@ -805,7 +814,7 @@ namespace engine
         lua_setfield (lua, globals, "physics");
 
         lua_newtable (lua);
-        set_functions (lua, lua_gettop (lua), { { "play", &guarded< sound_play > }, { "play_at", &guarded< sound_play_at > } });
+        set_functions (lua, lua_gettop (lua), { { "play", &guarded< sound_play > }, { "play_at", &guarded< sound_play_at > }, { "set_volume", &guarded< sound_set_volume > } });
         lua_setfield (lua, globals, "sound");
 
         lua_newtable (lua);

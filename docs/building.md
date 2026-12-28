@@ -35,12 +35,19 @@ The version of the engine is in one place, [`props/Version.props`](../props/Vers
 
 ## Publishing a release
 
+1. Choose the version number, `major.minor.patch`. Set it in [`props/Version.props`](../props/Version.props) so that local builds say it too, and commit.
+2. Make the tag and push it:
+
 ```text
 git tag v3.0.0
 git push origin v3.0.0
 ```
 
-The tag has to be a version (`v3.0.0`, `v3.0.0-rc.1`), and that is the version of the build. The workflow builds Release and [`tools/package.ps1`](../tools/package.ps1) packs `Genesis_Engine.exe`, `SDL2.dll`, `project.json`, `assets/`, the README, the license, the third-party licenses and `version.json` into `Genesis_Engine-windows-x64.zip`. A second job, the only one that can write in the repository, leaves a **draft** release with it and with `Genesis_Launcher.exe` (a preview if the tag has a `-`). The launcher only installs a release whose zip has that exact name. Read it, write the notes and publish it by hand on GitHub.
+The tag has to be a version (`v3.0.0`, `v3.0.0-rc.1`), and that is the version of the build. The workflow builds Release and [`tools/package.ps1`](../tools/package.ps1) packs `Genesis_Engine.exe`, `SDL2.dll`, `project.json`, `assets/`, `templates/`, the README, the license, the third-party licenses and `version.json` into `Genesis_Engine-windows-x64.zip`. A second job, the only one that can write in the repository, leaves a **draft** release with it and with `Genesis_Launcher.exe` (a preview if the tag has a `-`). The launcher only installs a release whose zip has that exact name. 
+
+3. When the workflow ends, open the **draft** on the releases page and check that both files are there.
+4. Write the notes. The launcher shows them as *What is new*.
+5. Publish it. Until then nobody sees it, the launcher included.
 
 To get the same files from a local Release build, without publishing anything:
 

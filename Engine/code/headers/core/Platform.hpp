@@ -23,6 +23,12 @@ namespace engine::platform
     /// The documents of the user, or "Documents" in GENESIS_USER.
     std::filesystem::path get_documents_folder ();
 
+    /// The programs of the Start menu of the user, or "Start Menu" in GENESIS_USER.
+    std::filesystem::path get_start_menu_folder ();
+
+    /// Makes a shortcut (.lnk) to a program. False if it could not.
+    bool make_shortcut (const std::filesystem::path & shortcut, const std::filesystem::path & program);
+
     /// Whether that program is running.
     bool is_in_use (const std::filesystem::path & program);
 

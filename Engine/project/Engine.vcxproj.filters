@@ -621,6 +621,9 @@
     <ClInclude Include="..\code\headers\launcher\Zip.hpp">
       <Filter>code\headers\launcher</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\headers\launcher\Start_Menu.hpp">
+      <Filter>code\headers\launcher</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\code\sources\components\Transform.cpp">
@@ -1035,6 +1038,9 @@
       <Filter>code\sources\launcher</Filter>
     </ClCompile>
     <ClCompile Include="..\code\sources\launcher\Zip.cpp">
+      <Filter>code\sources\launcher</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\launcher\Start_Menu.cpp">
       <Filter>code\sources\launcher</Filter>
     </ClCompile>
     <ClCompile Include="..\..\libraries\imgui\source\imgui.cpp">

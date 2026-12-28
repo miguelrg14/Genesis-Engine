@@ -1,0 +1,14 @@
+{
+  "name": "Third person",
+  "text": "A fox that walks, runs and jumps, with a camera behind",
+  "order": 2,
+  "files": [
+    "models/Fox.glb",
+    "textures/wood.png",
+    "textures/wood-normal.png",
+    "textures/wood-surface.png",
+    "sounds/jump.wav",
+    "sounds/land.wav",
+    "prefabs/dust.json"
+  ]
+}

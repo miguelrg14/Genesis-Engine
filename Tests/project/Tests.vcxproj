@@ -124,6 +124,9 @@
     <ClCompile Include="..\code\Test_Screen_Fit.cpp" />
     <ClCompile Include="..\code\Test_Ui_Layout_Groups.cpp" />
     <ClCompile Include="..\code\Test_Launcher.cpp" />
+    <ClCompile Include="..\code\Test_Templates.cpp">
+      <AdditionalIncludeDirectories>$(EngineRoot)libraries\lua\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Engine\project\Engine.vcxproj">

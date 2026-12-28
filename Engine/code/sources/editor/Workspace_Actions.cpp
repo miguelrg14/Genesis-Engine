@@ -232,6 +232,7 @@ namespace engine
         add ("file.new_scene",    "File", "New scene",        Icon::plus,   Tint::green,  "Ctrl+N", [this] { new_scene    (); });
         add ("file.new_project",  "File", "New project...",   Icon::plus,   Tint::pink,   "",       [this] { new_project  (); });
         add ("file.open_project", "File", "Open project...",  Icon::assets, Tint::violet, "",       [this] { open_project (); });
+        add ("file.launcher",     "File", "Projects and versions...", Icon::project, Tint::orange, "", [this] { open_launcher (); });
         add ("file.build",        "File", "Build game...",    Icon::play,   Tint::green,  "",       [this] { build_game   (); });
         add ("file.quit",         "File", "Close the editor", Icon::close,  Tint::red,    "",       [this] { quit         (); });
 

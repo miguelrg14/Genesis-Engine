@@ -141,6 +141,7 @@ They go on only while the object exists and the script has no error.
 | `physics.velocity (object)`, `physics.set_velocity (object, v)`, `physics.set_turn (object, v)` | of a body |
 | `sound.play (file, volume, pitch)` | the same in both ears |
 | `sound.play_at (file, position, volume, pitch)` | from a place |
+| `sound.set_volume (volume)` | of everything, from 0 to 1 |
 
 The options are `{ ignore = object, only_static = true, layers = { "Default" } }`.
 

@@ -143,6 +143,13 @@ namespace engine::launcher
         return found == releases.end () ? nullptr : &*found;
     }
 
+    const Release * find_newer_launcher (std::span< const Release > releases, const Version & current, bool previews)
+    {
+        const auto found = std::ranges::find_if (releases, [previews] (const Release & release) { return release.has_launcher && (previews || !release.is_preview); });
+
+        return found == releases.end () || !(found->version > current) ? nullptr : &*found;
+    }
+
     std::vector< Note > read_notes (std::string_view markdown)
     {
         std::vector< Note > notes;

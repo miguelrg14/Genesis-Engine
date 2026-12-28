@@ -92,6 +92,14 @@ namespace launcher_app
         if (button_at ({ x + taken, y }, "I have a build", Icon::folder, Tint::yellow, { 0.f, px (38.f) })) add_build ();
 
         ImGui::EndDisabled ();
+
+        y += px (54.f);
+
+        bool wanted = in_start_menu;
+
+        if (switch_at ("start menu", { x, y + px (2.f) }, wanted)) set_start_menu (wanted);
+
+        text (list_of, { x + px (46.f), y + px (3.f) }, 14.f, ui::color (theme.dim), "Keep it in the Start menu");
     }
 
 }

@@ -1,0 +1,58 @@
+{
+  "name": "Physics",
+  "first_scene": "scenes/main.json",
+  "window": {
+    "width": 1280,
+    "height": 720,
+    "maximized": false,
+    "vsync": true
+  },
+  "actions": {
+    "move": {
+      "up": [
+        "key:W",
+        "key:Up"
+      ],
+      "down": [
+        "key:S",
+        "key:Down"
+      ],
+      "left": [
+        "key:A",
+        "key:Left"
+      ],
+      "right": [
+        "key:D",
+        "key:Right"
+      ],
+      "sticks": [
+        "stick:left"
+      ]
+    },
+    "aim": {
+      "up": [],
+      "down": [],
+      "left": [],
+      "right": [],
+      "sticks": [
+        "stick:right"
+      ]
+    },
+    "throw": [
+      "key:Space",
+      "mouse:left",
+      "pad:a",
+      "trigger:right"
+    ],
+    "drag": [
+      "mouse:right"
+    ],
+    "reset": [
+      "key:R",
+      "pad:start"
+    ],
+    "leave": [
+      "key:Escape"
+    ]
+  }
+}

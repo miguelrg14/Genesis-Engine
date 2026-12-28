@@ -14,20 +14,6 @@ namespace launcher_app
 
     namespace platform = engine::platform;
 
-    namespace
-    {
-
-        struct Template { const char * name; const char * text; };
-
-        /// The ones that create_project of the engine knows.
-        constexpr Template templates[]
-        {
-            { "Empty",     "A floor, a sun, a sky and a camera" },
-            { "Orb Arena", "The whole demo, to take apart" },
-        };
-
-    }
-
     void Launcher_App::draw_new_project (const ImVec2 & from, const ImVec2 & room)
     {
         ImDrawList & list_of = *ImGui::GetWindowDrawList ();
@@ -49,13 +35,36 @@ namespace launcher_app
 
         // ---- The templates.
 
-        const float gap = px (16.f), wide = std::floor (std::min ((width - gap * 2.f) / 3.f, px (320.f)));
-        const float picture_height = std::floor (wide * 0.74f), high = picture_height + px (86.f), round = px (13.f);
+        if (std::ranges::find (engines, new_engine, &Engine_Ref::name) == engines.end ())
+        {
+            const Engine_Ref * const fallback = default_engine ();
+            new_engine = fallback ? fallback->name : "";
+        }
 
-        for (int i = 0; i < int(std::size (templates)); ++i)
+        read_templates ();
+
+        const auto picture_of = [&] (int i, const ImVec2 & a, const ImVec2 & b, float round)
+        {
+            const Picture * picture = &template_pictures[std::size_t(i)];
+
+            // A version without the folder of templates still has its demo.
+            if (!picture->texture && templates[std::size_t(i)].id == "orb-arena") picture = &arena;
+
+            if (picture->texture) draw_picture     (list_of, *picture, a, b, round, ImDrawFlags_RoundCornersTop);
+            else                  draw_empty_scene (list_of, a, b, round, ImDrawFlags_RoundCornersTop);
+        };
+
+        const float gap = px (16.f), wide = std::floor (std::min ((width - gap * 2.f) / 3.f, px (320.f)));
+        const float picture_height = std::floor (wide * 0.5625f), high = picture_height + px (86.f), round = px (13.f);
+
+        float below = top + px (56.f);
+
+        for (int i = 0; i < int(templates.size ()); ++i)
         {
             const bool   on = chosen_template == i;
-            const ImVec2 a (left + float(i) * (wide + gap), top + px (56.f)), b (a.x + wide, a.y + high), end (b.x, a.y + picture_height);
+            const ImVec2 a (left + float(i % 3) * (wide + gap), top + px (56.f) + float(i / 3) * (high + gap)), b (a.x + wide, a.y + high), end (b.x, a.y + picture_height);
+
+            below = b.y;
 
             ImGui::PushID (i);
             ImGui::SetCursorScreenPos (a);
@@ -66,11 +75,10 @@ namespace launcher_app
 
             list_of.AddRectFilled (a, b, ui::color (on ? engine::chosen_ground (theme, Tint::green) : card_ground ()), round);
 
-            if (i == 0) draw_empty_scene (list_of, a, end, round, ImDrawFlags_RoundCornersTop);
-            else        draw_picture     (list_of, arena, a, end, round, ImDrawFlags_RoundCornersTop);
+            picture_of (i, a, end, round);
 
-            text (list_of, { a.x + px (14.f), end.y + px (11.f) }, 16.f, ui::color (theme.text), templates[i].name, true, wide - px (28.f));
-            text (list_of, { a.x + px (14.f), end.y + px (37.f) }, 13.f, ui::color (on ? engine::mix_colors (theme.dim, theme.text, 0.45f) : theme.dim), templates[i].text, false, wide - px (28.f), true);
+            text (list_of, { a.x + px (14.f), end.y + px (11.f) }, 16.f, ui::color (theme.text), templates[std::size_t(i)].name, true, wide - px (28.f));
+            text (list_of, { a.x + px (14.f), end.y + px (37.f) }, 13.f, ui::color (on ? engine::mix_colors (theme.dim, theme.text, 0.45f) : theme.dim), templates[std::size_t(i)].text, false, wide - px (28.f), true);
 
             if (on || hovered) list_of.AddRect (a, b, ui::color (theme.accent, on ? 1.f : 0.5f), round, px (2.f));
 
@@ -87,8 +95,7 @@ namespace launcher_app
 
         const ImVec2 inner (a.x + border, a.y + border), picture_end (b.x - border, a.y + px (200.f));
 
-        if (chosen_template == 0) draw_empty_scene (list_of, inner, picture_end, px (15.f), ImDrawFlags_RoundCornersTop);
-        else                      draw_picture     (list_of, arena, inner, picture_end, px (15.f), ImDrawFlags_RoundCornersTop);
+        picture_of (chosen_template, inner, picture_end, px (15.f));
 
         const ImU32 solid = ui::color (theme.window), clear = ui::color (theme.window, 0.f);
 
@@ -97,7 +104,7 @@ namespace launcher_app
         const float x = a.x + px (24.f), inside = side - px (48.f);
         float       y = a.y + px (172.f);
 
-        text (list_of, { x, y }, 26.f, ui::color (theme.text), templates[chosen_template].name, true, inside);
+        text (list_of, { x, y }, 26.f, ui::color (theme.text), templates[std::size_t(chosen_template)].name, true, inside);
         y += px (44.f);
 
         const ImU32 label = ui::color (engine::mix_colors (theme.dim, theme.text, 0.45f));
@@ -124,12 +131,6 @@ namespace launcher_app
         text (list_of, { x, y }, 13.f, ui::color (theme.dim), "It will be in " + new_where + "/" + engine::to_file_name (new_name), false, inside);
         y += px (30.f);
 
-        if (std::ranges::find (engines, new_engine, &Engine_Ref::name) == engines.end ())
-        {
-            const Engine_Ref * const fallback = default_engine ();
-            new_engine = fallback ? fallback->name : "";
-        }
-
         text (list_of, { x, y }, 14.f, label, "Version of the engine");
         ImGui::SetCursorScreenPos ({ x, y + px (23.f) });
         ImGui::SetNextItemWidth (inside);
@@ -149,7 +150,7 @@ namespace launcher_app
 
         ImGui::EndDisabled ();
 
-        ImGui::SetCursorScreenPos ({ left, b.y });
+        ImGui::SetCursorScreenPos ({ left, std::max (b.y, below) });
         ImGui::Dummy ({ 1.f, px (16.f) });
     }
 

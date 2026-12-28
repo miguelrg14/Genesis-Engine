@@ -62,7 +62,9 @@ namespace engine
     class Thumbnails;
     class Type_Registry;
     class Ui_System;
+    class Texture;
     class User_Files;
+    struct Project_Template;
     class Window;
     class World_View;
     struct Key_Moment;
@@ -197,6 +199,11 @@ namespace engine
         bool                     takes_picture = false;         // of the project, in the next image
         bool                     asks_name = false;
         bool                     asks_project = false;             // for the name of a new one
+
+        // What it can start from, and their pictures.
+        std::vector< Project_Template >           new_templates;
+        std::vector< std::shared_ptr< Texture > > new_pictures;
+        int                                       new_template = 0;
         std::string              problem;                          // that a dialog shows
         char                     new_name[96] {};
 
@@ -304,6 +311,9 @@ namespace engine
         void open_project  (const std::string & folder);
         void new_project   ();
 
+        /// The launcher that the user has, or else the page of the releases.
+        void open_launcher ();
+
         /// Files dragged from Windows and dropped on a point of the desktop.
         void drop_files    (std::vector< std::string > files, const glm::vec2 & point);
 
@@ -347,6 +357,7 @@ namespace engine
         void play_full       ();
         void draw_dialogs    ();
         void draw_project_dialogs ();
+        void draw_templates       ();
         void draw_keys       ();
         void draw_about      ();
         void write_script_support_once ();

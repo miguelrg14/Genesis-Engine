@@ -149,6 +149,41 @@ namespace engine::platform
         return documents;
     }
 
+    std::filesystem::path get_start_menu_folder ()
+    {
+        if (const std::wstring folder = read_variable (L"GENESIS_USER"); !folder.empty ()) return std::filesystem::path(folder) / "Start Menu";
+
+        PWSTR                 path = nullptr;
+        std::filesystem::path programs;
+
+        if (SUCCEEDED (SHGetKnownFolderPath (FOLDERID_Programs, 0, nullptr, &path))) programs = path;
+
+        CoTaskMemFree (path);
+
+        return programs;
+    }
+
+    bool make_shortcut (const std::filesystem::path & shortcut, const std::filesystem::path & program)
+    {
+        const HRESULT started = CoInitializeEx (nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+        bool          done    = false;
+
+        {
+            Com< IShellLinkW  > link;
+            Com< IPersistFile > file;
+
+            done = SUCCEEDED (CoCreateInstance (CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS (link.address ())))
+                && SUCCEEDED (link->SetPath (shell_path (program).c_str ()))
+                && SUCCEEDED (link->SetWorkingDirectory (shell_path (program.parent_path ()).c_str ()))
+                && SUCCEEDED (link->QueryInterface (IID_PPV_ARGS (file.address ())))
+                && SUCCEEDED (file->Save (shell_path (shortcut).c_str (), TRUE));
+        }
+
+        if (SUCCEEDED (started)) CoUninitialize ();
+
+        return done;
+    }
+
     bool is_in_use (const std::filesystem::path & program)
     {
         // Windows lets the folder of a running program be renamed, but not its file be written.

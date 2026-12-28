@@ -373,6 +373,29 @@ TEST (a_cancelled_install_leaves_nothing)
     }
 }
 
+TEST (cancelling_in_the_middle_of_a_download_is_not_damage)
+{
+    Folder folder;
+    const Bytes      zip = make_engine_zip ();
+    std::stop_source stop;
+    bool             cancelled = false;
+
+    { std::ofstream (folder.path / "release.zip", std::ios::binary).write (reinterpret_cast< const char * >(zip.data ()), std::streamsize(zip.size ())); }
+
+    Release release = release_of (zip);
+    release.url = "release.zip";
+
+    try
+    {
+        versions_in (folder.path / "versions").install (release, fetch_from_folder (folder.path),
+            [&] (Phase , std::uint64_t done, std::uint64_t ) { if (done > 0) stop.request_stop (); }, stop.get_token ());
+    }
+    catch (const Cancelled & ) { cancelled = true; }
+
+    CHECK (cancelled);
+    CHECK (is_clean (folder.path / "versions"));
+}
+
 TEST (a_wrong_checksum_leaves_nothing)
 {
     Folder folder;

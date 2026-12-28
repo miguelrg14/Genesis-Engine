@@ -1,0 +1,37 @@
+{
+  "entities": [
+    {
+      "id": 0,
+      "components": {
+        "Name": {
+          "value": "Ball"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.55, 0.55, 0.55]
+        },
+        "Mesh_Renderer": {
+          "mesh": "sphere",
+          "material": "pink",
+          "visible": true
+        },
+        "Shape_Collider": {
+          "shape": "sphere",
+          "radius": 0.5
+        },
+        "Rigid_Body": {
+          "mass": 4,
+          "friction": 0.6,
+          "restitution": 0.35,
+          "is_fast": true
+        },
+        "Scripts": [
+          {
+            "type": "scripts/ball.lua"
+          }
+        ]
+      }
+    }
+  ]
+}

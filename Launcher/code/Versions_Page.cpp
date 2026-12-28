@@ -152,6 +152,7 @@ namespace launcher_app
             {
                 if (ui::menu_item (Icon::star, Tint::yellow, "Use for new projects")) { settings.default_engine = engine.name; save_settings (); }
                 if (ui::menu_item (Icon::folder, Tint::orange, "Show in the explorer")) platform::show_folder (home.folder);
+                if (!engine.is_build && engine.version && ui::menu_item (Icon::check, Tint::green, "Check the files", nullptr, false, !is_checking)) check_files (*engine.version);
 
                 ImGui::Separator ();
 

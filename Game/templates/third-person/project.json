@@ -1,0 +1,55 @@
+{
+  "name": "Third person",
+  "first_scene": "scenes/main.json",
+  "window": {
+    "width": 1280,
+    "height": 720,
+    "maximized": false,
+    "vsync": true,
+    "captures_mouse": true
+  },
+  "actions": {
+    "move": {
+      "up": [
+        "key:W",
+        "key:Up"
+      ],
+      "down": [
+        "key:S",
+        "key:Down"
+      ],
+      "left": [
+        "key:A",
+        "key:Left"
+      ],
+      "right": [
+        "key:D",
+        "key:Right"
+      ],
+      "sticks": [
+        "stick:left"
+      ]
+    },
+    "look": {
+      "up": [],
+      "down": [],
+      "left": [],
+      "right": [],
+      "sticks": [
+        "stick:right"
+      ]
+    },
+    "jump": [
+      "key:Space",
+      "pad:a"
+    ],
+    "run": [
+      "key:Left Shift",
+      "trigger:right",
+      "pad:x"
+    ],
+    "leave": [
+      "key:Escape"
+    ]
+  }
+}

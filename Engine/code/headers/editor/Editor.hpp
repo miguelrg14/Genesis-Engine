@@ -92,6 +92,7 @@ namespace engine
         Debug_UI_System  & debug_ui;
         Lua_Runtime      * scripts = nullptr;
         Audio         * audio   = nullptr;
+        float           volume_before = 0.f;            // of before playing: a game can change it
         Input         * input   = nullptr;
         Project * project = nullptr;
 
@@ -161,7 +162,7 @@ namespace engine
         void set_scripts (Lua_Runtime & runtime) { scripts = &runtime; }
 
         /// Who has the mouse while playing, and if the game of the project takes it from its start.
-        void set_audio (Audio & given_audio) { audio = &given_audio; }
+        void set_audio (Audio & given_audio);
         void set_game (Input & given_input, Project & given_project) { input = &given_input; project = &given_project; }
 
         void free_mouse ();                             // Escape: to use the windows without stopping

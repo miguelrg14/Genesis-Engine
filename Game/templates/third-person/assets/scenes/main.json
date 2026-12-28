@@ -1,0 +1,890 @@
+{
+  "entities": [
+    {
+      "id": 0,
+      "components": {
+        "Name": {
+          "value": "Environment"
+        },
+        "Environment": {
+          "physical_sky": true,
+          "sky_brightness": 1.6,
+          "ambient": 1,
+          "exposure": 1,
+          "bloom": 0.06,
+          "shadows": true,
+          "shadow_distance": 60,
+          "occlusion": true,
+          "fog": true,
+          "fog_start": 30,
+          "fog_end": 80,
+          "fog_color": [0.75, 0.8, 0.9]
+        }
+      }
+    },
+    {
+      "id": 1,
+      "components": {
+        "Name": {
+          "value": "Sun"
+        },
+        "Transform": {
+          "position": [0, 12, 0],
+          "rotation": [-0.38791, 0.27471, 0.12231, 0.87126],
+          "scale": [1, 1, 1]
+        },
+        "Directional_Light": {
+          "color": [1, 0.94, 0.84],
+          "intensity": 3.1
+        }
+      }
+    },
+    {
+      "id": 2,
+      "components": {
+        "Name": {
+          "value": "Ground"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [44, 1, 44]
+        },
+        "Mesh_Renderer": {
+          "mesh": "plane",
+          "material": "ground",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, -0.5, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 3,
+      "components": {
+        "Name": {
+          "value": "Step 1"
+        },
+        "Transform": {
+          "position": [-6, 0.15, -1.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [3, 0.3, 0.9]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 4,
+      "components": {
+        "Name": {
+          "value": "Step 2"
+        },
+        "Transform": {
+          "position": [-6, 0.3, -2.4],
+          "rotation": [0, 0, 0, 1],
+          "scale": [3, 0.6, 0.9]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 5,
+      "components": {
+        "Name": {
+          "value": "Step 3"
+        },
+        "Transform": {
+          "position": [-6, 0.44999999999999996, -3.3],
+          "rotation": [0, 0, 0, 1],
+          "scale": [3, 0.8999999999999999, 0.9]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 6,
+      "components": {
+        "Name": {
+          "value": "Step 4"
+        },
+        "Transform": {
+          "position": [-6, 0.6, -4.2],
+          "rotation": [0, 0, 0, 1],
+          "scale": [3, 1.2, 0.9]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 7,
+      "components": {
+        "Name": {
+          "value": "Platform"
+        },
+        "Transform": {
+          "position": [-6, 0.6, -6.6],
+          "rotation": [0, 0, 0, 1],
+          "scale": [3, 1.2, 3.4]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 8,
+      "components": {
+        "Name": {
+          "value": "Ramp"
+        },
+        "Transform": {
+          "position": [6, 0.55, -4],
+          "rotation": [0.12187, 0, 0, 0.99255],
+          "scale": [3, 0.25, 5]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 9,
+      "components": {
+        "Name": {
+          "value": "Tower"
+        },
+        "Transform": {
+          "position": [6, 0.6, -8],
+          "rotation": [0, 0, 0, 1],
+          "scale": [3, 1.2, 3.2]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sky",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 10,
+      "components": {
+        "Name": {
+          "value": "Jump 1"
+        },
+        "Transform": {
+          "position": [-1.6, 0.4, -6],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1.6, 0.8, 1.6]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 11,
+      "components": {
+        "Name": {
+          "value": "Jump 2"
+        },
+        "Transform": {
+          "position": [0.6, 0.75, -8],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1.6, 0.4, 1.6]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "pink",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 12,
+      "components": {
+        "Name": {
+          "value": "Jump 3"
+        },
+        "Transform": {
+          "position": [2.8, 1.1, -10],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1.6, 0.4, 1.6]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "lime",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 13,
+      "components": {
+        "Name": {
+          "value": "Jump 4"
+        },
+        "Transform": {
+          "position": [0.4, 1.45, -12],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1.6, 0.4, 1.6]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 14,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [3.377378623516041, 2, 16.66113182330111],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 15,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [11.255461597813966, 2, 12.740274103022081],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 16,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [16.11765272653812, 2, 5.405670225487145],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 17,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [16.66113182330111, 2, -3.377378623516039],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 18,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [12.740274103022081, 2, -11.255461597813964],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 19,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [5.40567022548714, 2, -16.117652726538125],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 20,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [-3.3773786235160417, 2, -16.66113182330111],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 21,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [-11.25546159781397, 2, -12.740274103022077],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 22,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [-16.11765272653812, 2, -5.405670225487147],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 23,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [-16.66113182330111, 2, 3.377378623516041],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 24,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [-12.74027410302208, 2, 11.25546159781397],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 25,
+      "components": {
+        "Name": {
+          "value": "Column"
+        },
+        "Transform": {
+          "position": [-5.405670225487149, 2, 16.11765272653812],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 4, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 26,
+      "components": {
+        "Name": {
+          "value": "Crate"
+        },
+        "Transform": {
+          "position": [2.6, 0.35, 0.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "crate",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 27,
+      "components": {
+        "Name": {
+          "value": "Crate"
+        },
+        "Transform": {
+          "position": [3.4, 0.35, 0.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "crate",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 28,
+      "components": {
+        "Name": {
+          "value": "Crate"
+        },
+        "Transform": {
+          "position": [3, 1.06, 0.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "crate",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 29,
+      "components": {
+        "Name": {
+          "value": "Crate"
+        },
+        "Transform": {
+          "position": [-2.8, 0.35, 2.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "crate",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 30,
+      "components": {
+        "Name": {
+          "value": "Player"
+        },
+        "Transform": {
+          "position": [0, 0.05, 3],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1]
+        },
+        "Character": {
+          "radius": 0.3,
+          "height": 0.8,
+          "step_height": 0.35,
+          "max_slope": 50,
+          "gravity": 22,
+          "push_force": 20
+        },
+        "Scripts": [
+          {
+            "type": "scripts/player.lua",
+            "camera": {
+              "entity": 32
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "components": {
+        "Name": {
+          "value": "Fox body"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 1, 0, 0],
+          "scale": [0.012, 0.012, 0.012],
+          "parent": 30
+        },
+        "Mesh_Renderer": {
+          "mesh": "models/Fox.glb",
+          "material": "fox",
+          "visible": true
+        },
+        "Animator": {
+          "model": "models/Fox.glb",
+          "graph": "animations/fox_jump.json",
+          "clip": "Survey"
+        }
+      }
+    },
+    {
+      "id": 32,
+      "components": {
+        "Name": {
+          "value": "Camera"
+        },
+        "Transform": {
+          "position": [0, 2.6, 8],
+          "rotation": [-0.15643, 0, 0, 0.98769],
+          "scale": [1, 1, 1]
+        },
+        "Camera": {
+          "fov_degrees": 60,
+          "near_plane": 0.1,
+          "far_plane": 200,
+          "active": true
+        },
+        "Scripts": [
+          {
+            "type": "scripts/camera.lua",
+            "target": {
+              "entity": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 33,
+      "components": {
+        "Name": {
+          "value": "HUD"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1]
+        },
+        "Ui_Canvas": {
+          "reference": [1920, 1080],
+          "scaling": "mix",
+          "match": 0.5,
+          "safe_area": true
+        }
+      }
+    },
+    {
+      "id": 34,
+      "components": {
+        "Name": {
+          "value": "Keys panel"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 33
+        },
+        "Ui_Element": {
+          "anchor_min": [0, 1],
+          "anchor_max": [0, 1],
+          "pivot": [0, 1],
+          "position": [32, -32],
+          "size": [860, 120]
+        },
+        "Ui_Image": {
+          "color": [0.22, 0.14, 0.45],
+          "gradient": true,
+          "color_end": [0.08, 0.06, 0.2],
+          "opacity": 0.85,
+          "rounding": 28,
+          "border": 2.5,
+          "border_color": [0.62, 0.45, 1]
+        }
+      }
+    },
+    {
+      "id": 35,
+      "components": {
+        "Name": {
+          "value": "Keys"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 34
+        },
+        "Ui_Element": {
+          "anchor_min": [0, 0],
+          "anchor_max": [1, 0],
+          "pivot": [0.5, 0],
+          "position": [0, 14],
+          "size": [-56, 46]
+        },
+        "Ui_Text": {
+          "text": "WASD move   Shift run   Space jump   mouse look",
+          "size": 34,
+          "color": [1, 1, 1],
+          "alignment": [0, 0.5]
+        }
+      }
+    },
+    {
+      "id": 36,
+      "components": {
+        "Name": {
+          "value": "Pad"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 34
+        },
+        "Ui_Element": {
+          "anchor_min": [0, 0],
+          "anchor_max": [1, 0],
+          "pivot": [0.5, 0],
+          "position": [0, 62],
+          "size": [-56, 46]
+        },
+        "Ui_Text": {
+          "text": "Gamepad: sticks, RT run, A jump",
+          "size": 28,
+          "color": [0.72, 0.85, 1],
+          "alignment": [0, 0.5]
+        }
+      }
+    }
+  ]
+}

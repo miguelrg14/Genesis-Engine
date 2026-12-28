@@ -53,10 +53,14 @@ void Demo_Scene::initialize ()
 
     add_debug_ui ();
 
-    log_info ("Demo_Scene: %zu entities. Collect the 5 orbs before time runs out, avoid the drones, knock the tower down. "
-              "WASD = move, Space = jump, Shift = run, mouse = orbit, wheel = zoom, R = restart, "
-              "Tab = fly camera, F1 = editor or whole window, F2 = play and stop, C = 1000 cubes, L = light, T (hold) = time of day, F = fog, X = wireframe, V = vsync, M = mute, Esc = free the mouse",
-              application.get_registry ().alive_count ());
+    // These keys are the ones of the demo: a new project does not have them.
+    if (application.get_project ().input.find ("crowd"))
+    {
+        log_info ("Demo_Scene: %zu entities. Collect the 5 orbs before time runs out, avoid the drones, knock the tower down. "
+                  "WASD = move, Space = jump, Shift = run, mouse = orbit, wheel = zoom, R = restart, "
+                  "Tab = fly camera, F1 = editor or whole window, F2 = play and stop, C = 1000 cubes, L = light, T (hold) = time of day, F = fog, X = wireframe, V = vsync, M = mute, Esc = free the mouse",
+                  application.get_registry ().alive_count ());
+    }
 }
 
 void Demo_Scene::find_entities ()

@@ -1,0 +1,25 @@
+{
+  "name": "Interface",
+  "first_scene": "scenes/main.json",
+  "window": {
+    "width": 1280,
+    "height": 720,
+    "maximized": false,
+    "vsync": true
+  },
+  "actions": {
+    "catch": [
+      "key:Space",
+      "pad:a"
+    ],
+    "pause": [
+      "key:Escape",
+      "pad:start"
+    ],
+    "back": [
+      "pad:b",
+      "key:Backspace"
+    ],
+    "leave": []
+  }
+}

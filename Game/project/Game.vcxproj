@@ -65,6 +65,7 @@
       <Command>xcopy /y /d /q "$(EngineRoot)libraries\sdl\lib\windows\x64\SDL2.dll" "$(OutDir)" &gt; nul
 xcopy /y /d /q /e /i "$(ProjectDir)..\assets" "$(OutDir)assets" &gt; nul
 xcopy /y /d /q "$(ProjectDir)..\project.json" "$(OutDir)" &gt; nul
+xcopy /y /d /q /e /i "$(ProjectDir)..\templates" "$(OutDir)templates" &gt; nul
 if not exist "$(OutDir)licenses" mkdir "$(OutDir)licenses"
 for /d %%d in ("$(EngineRoot)libraries\*") do if exist "%%d\license.txt" copy /y "%%d\license.txt" "$(OutDir)licenses\%%~nxd.txt" &gt; nul
 exit 0</Command>
@@ -92,6 +93,7 @@ exit 0</Command>
       <Command>xcopy /y /d /q "$(EngineRoot)libraries\sdl\lib\windows\x64\SDL2.dll" "$(OutDir)" &gt; nul
 xcopy /y /d /q /e /i "$(ProjectDir)..\assets" "$(OutDir)assets" &gt; nul
 xcopy /y /d /q "$(ProjectDir)..\project.json" "$(OutDir)" &gt; nul
+xcopy /y /d /q /e /i "$(ProjectDir)..\templates" "$(OutDir)templates" &gt; nul
 if not exist "$(OutDir)licenses" mkdir "$(OutDir)licenses"
 for /d %%d in ("$(EngineRoot)libraries\*") do if exist "%%d\license.txt" copy /y "%%d\license.txt" "$(OutDir)licenses\%%~nxd.txt" &gt; nul
 exit 0</Command>

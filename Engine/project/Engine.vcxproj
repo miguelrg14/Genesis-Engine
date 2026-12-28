@@ -229,6 +229,7 @@
     <ClInclude Include="..\code\headers\launcher\Releases.hpp" />
     <ClInclude Include="..\code\headers\launcher\Versions.hpp" />
     <ClInclude Include="..\code\headers\launcher\Zip.hpp" />
+    <ClInclude Include="..\code\headers\launcher\Start_Menu.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\code\sources\components\Transform.cpp" />
@@ -400,6 +401,7 @@
     <ClCompile Include="..\code\sources\launcher\Releases.cpp" />
     <ClCompile Include="..\code\sources\launcher\Versions.cpp" />
     <ClCompile Include="..\code\sources\launcher\Zip.cpp" />
+    <ClCompile Include="..\code\sources\launcher\Start_Menu.cpp" />
     <ClCompile Include="..\..\libraries\imgui\source\imgui.cpp">
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <SDLCheck>false</SDLCheck>

@@ -87,6 +87,8 @@ namespace launcher_app
             text (canvas, { left + px (84.f), top + px (12.f) }, 14.f, ui::color (theme.text), install_state.name);
         }
 
+        draw_launcher_notice (left - px (10.f), top);
+
         ImGui::SetCursorScreenPos ({ right - px (84.f), top + px (3.f) });
         if (ui::icon_button ("about", Icon::info, Tint::teal, "About", false, px (36.f))) ImGui::OpenPopup ("About");
 
@@ -120,8 +122,36 @@ namespace launcher_app
             ImGui::SameLine ();
             if (ui::big_button ("GitHub", Icon::globe, Tint::blue)) engine::platform::open_page (repository);
 
+            ImGui::Separator ();
+
+            bool         wanted = in_start_menu;
+            const ImVec2 row    = ImGui::GetCursorScreenPos ();
+
+            if (switch_at ("start menu", { row.x, row.y + px (3.f) }, wanted)) set_start_menu (wanted);
+
+            ImGui::SameLine ();
+            ImGui::TextUnformatted ("In the Start menu");
+
             ImGui::EndPopup ();
         }
+    }
+
+    float Launcher_App::draw_launcher_notice (float right, float top)
+    {
+        const Release * const newer = find_newer_launcher (releases, engine::get_engine_version (), shows_previews ());
+
+        if (!newer) return 0.f;
+
+        const std::string what  = "Launcher " + newer->version.to_text () + " is ready";
+        const float       width = button_width (what.c_str ());
+
+        // It only opens the page: the launcher never replaces itself.
+        if (button_at ({ right - width, top + px (4.f) }, what.c_str (), Icon::globe, Tint::yellow, { width, px (34.f) }))
+        {
+            engine::platform::open_page (newer->page.empty () ? std::string(repository) + "/releases" : newer->page);
+        }
+
+        return width;
     }
 
     void Launcher_App::draw_dialogs ()

@@ -1,0 +1,2327 @@
+{
+  "entities": [
+    {
+      "id": 0,
+      "components": {
+        "Name": {
+          "value": "Environment"
+        },
+        "Environment": {
+          "physical_sky": true,
+          "sky_brightness": 0.8,
+          "ambient": 1,
+          "exposure": 1,
+          "bloom": 0.1,
+          "shadows": true,
+          "shadow_distance": 60,
+          "occlusion": true,
+          "fog": true,
+          "fog_start": 18,
+          "fog_end": 45,
+          "fog_color": [0.55, 0.45, 0.8]
+        }
+      }
+    },
+    {
+      "id": 1,
+      "components": {
+        "Name": {
+          "value": "Sun"
+        },
+        "Transform": {
+          "position": [0, 12, 0],
+          "rotation": [-0.33391, 0.20339, 0.07403, 0.91742],
+          "scale": [1, 1, 1]
+        },
+        "Directional_Light": {
+          "color": [1, 0.94, 0.84],
+          "intensity": 3.1
+        }
+      }
+    },
+    {
+      "id": 2,
+      "components": {
+        "Name": {
+          "value": "Ground"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [50, 1, 50]
+        },
+        "Mesh_Renderer": {
+          "mesh": "plane",
+          "material": "dark",
+          "visible": true
+        }
+      }
+    },
+    {
+      "id": 3,
+      "components": {
+        "Name": {
+          "value": "Shape"
+        },
+        "Transform": {
+          "position": [-5, 2, -2],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1.6, 1.6, 1.6]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Velocity": {
+          "linear": [0, 0, 0],
+          "angular": [0.2, 0.5, 0.1]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "components": {
+        "Name": {
+          "value": "Shape"
+        },
+        "Transform": {
+          "position": [5, 3.4, -3],
+          "rotation": [0.10583, 0.35002, 0.03876, 0.92994],
+          "scale": [1.8, 1.8, 1.8]
+        },
+        "Mesh_Renderer": {
+          "mesh": "sphere",
+          "material": "sun",
+          "visible": true
+        },
+        "Velocity": {
+          "linear": [0, 0, 0],
+          "angular": [0.35, -0.4, 0.1]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "components": {
+        "Name": {
+          "value": "Shape"
+        },
+        "Transform": {
+          "position": [-3.4, 4.6, -5],
+          "rotation": [0.10256, 0.64614, -0.0447, 0.75497],
+          "scale": [1.1, 1.1, 1.1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "capsule",
+          "material": "teal",
+          "visible": true
+        },
+        "Velocity": {
+          "linear": [0, 0, 0],
+          "angular": [0.5, 0.5, 0.1]
+        }
+      }
+    },
+    {
+      "id": 6,
+      "components": {
+        "Name": {
+          "value": "Shape"
+        },
+        "Transform": {
+          "position": [3.4, 1.4, 0],
+          "rotation": [-0.01561, 0.81061, -0.22931, 0.5386],
+          "scale": [1.2, 1.2, 1.2]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Velocity": {
+          "linear": [0, 0, 0],
+          "angular": [0.2, -0.4, 0.1]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "components": {
+        "Name": {
+          "value": "Shape"
+        },
+        "Transform": {
+          "position": [-6.5, 5.5, -6],
+          "rotation": [-0.21581, 0.79337, -0.45667, 0.33977],
+          "scale": [1.4, 1.4, 1.4]
+        },
+        "Mesh_Renderer": {
+          "mesh": "sphere",
+          "material": "pink",
+          "visible": true
+        },
+        "Velocity": {
+          "linear": [0, 0, 0],
+          "angular": [0.35, 0.5, 0.1]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "components": {
+        "Name": {
+          "value": "Shape"
+        },
+        "Transform": {
+          "position": [6.8, 5.8, -7],
+          "rotation": [-0.43932, 0.58987, -0.64927, 0.19365],
+          "scale": [1.7, 1.7, 1.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sky",
+          "visible": true
+        },
+        "Velocity": {
+          "linear": [0, 0, 0],
+          "angular": [0.5, -0.4, 0.1]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "components": {
+        "Name": {
+          "value": "Shape"
+        },
+        "Transform": {
+          "position": [1.6, 6.4, -9],
+          "rotation": [-0.62272, 0.24545, -0.73583, 0.10266],
+          "scale": [1.3, 1.3, 1.3]
+        },
+        "Mesh_Renderer": {
+          "mesh": "capsule",
+          "material": "lime",
+          "visible": true
+        },
+        "Velocity": {
+          "linear": [0, 0, 0],
+          "angular": [0.2, 0.5, 0.1]
+        }
+      }
+    },
+    {
+      "id": 10,
+      "components": {
+        "Name": {
+          "value": "Shape"
+        },
+        "Transform": {
+          "position": [-1.4, 1, -6],
+          "rotation": [-0.71965, -0.15557, -0.67548, 0.0405],
+          "scale": [1, 1, 1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Velocity": {
+          "linear": [0, 0, 0],
+          "angular": [0.35, -0.4, 0.1]
+        }
+      }
+    },
+    {
+      "id": 11,
+      "components": {
+        "Name": {
+          "value": "Shape"
+        },
+        "Transform": {
+          "position": [0, 8, -10],
+          "rotation": [-0.71574, -0.51307, -0.47264, -0.03293],
+          "scale": [0.9, 0.9, 0.9]
+        },
+        "Mesh_Renderer": {
+          "mesh": "sphere",
+          "material": "glow",
+          "visible": true
+        },
+        "Velocity": {
+          "linear": [0, 0, 0],
+          "angular": [0.5, 0.5, 0.1]
+        }
+      }
+    },
+    {
+      "id": 12,
+      "components": {
+        "Name": {
+          "value": "Camera"
+        },
+        "Transform": {
+          "position": [0, 3.4, 11],
+          "rotation": [-0.0349, 0, 0, 0.99939],
+          "scale": [1, 1, 1]
+        },
+        "Camera": {
+          "fov_degrees": 60,
+          "near_plane": 0.1,
+          "far_plane": 200,
+          "active": true
+        }
+      }
+    },
+    {
+      "id": 13,
+      "components": {
+        "Name": {
+          "value": "Music"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1]
+        },
+        "Audio_Source": {
+          "sound": "sounds/music.wav",
+          "volume": 0.35
+        }
+      }
+    },
+    {
+      "id": 14,
+      "components": {
+        "Name": {
+          "value": "Menu"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1]
+        },
+        "Ui_Canvas": {
+          "reference": [1080, 1200],
+          "order": 1,
+          "menu": true,
+          "visible": true,
+          "scaling": "fit",
+          "safe_area": true
+        },
+        "Scripts": [
+          {
+            "type": "scripts/menu.lua"
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "components": {
+        "Name": {
+          "value": "Shade"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 14
+        },
+        "Ui_Element": {
+          "anchor_min": [0, 0],
+          "anchor_max": [1, 1],
+          "position": [0, 0],
+          "size": [2400, 2400]
+        },
+        "Ui_Image": {
+          "color": [0.05, 0.02, 0.14],
+          "opacity": 0.35
+        }
+      }
+    },
+    {
+      "id": 16,
+      "components": {
+        "Name": {
+          "value": "Screen Main"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 14
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [860, 1040],
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.22, 0.14, 0.45],
+          "gradient": true,
+          "color_end": [0.07, 0.05, 0.18],
+          "opacity": 0.93,
+          "rounding": 44,
+          "border": 3,
+          "border_color": [0.66, 0.5, 1]
+        },
+        "Ui_List": {
+          "vertical": true,
+          "stretch": true,
+          "fit": false,
+          "spacing": 24,
+          "padding": 52
+        }
+      }
+    },
+    {
+      "id": 17,
+      "components": {
+        "Name": {
+          "value": "Title"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 16
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [700, 126]
+        },
+        "Ui_Text": {
+          "text": "STAR MENU",
+          "size": 92,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        }
+      }
+    },
+    {
+      "id": 18,
+      "components": {
+        "Name": {
+          "value": "Subtitle"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 16
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [700, 44]
+        },
+        "Ui_Text": {
+          "text": "A template to make yours",
+          "size": 40,
+          "color": [0.75, 0.85, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        }
+      }
+    },
+    {
+      "id": 19,
+      "components": {
+        "Name": {
+          "value": "open Game"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 16
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 120]
+        },
+        "Ui_Image": {
+          "color": [1, 0.45, 0.42],
+          "gradient": true,
+          "color_end": [0.85, 0.2, 0.45],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Play",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "components": {
+        "Name": {
+          "value": "open Inventory"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 16
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 104]
+        },
+        "Ui_Image": {
+          "color": [1, 0.68, 0.16],
+          "gradient": true,
+          "color_end": [0.9, 0.38, 0.1],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Inventory",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "components": {
+        "Name": {
+          "value": "open Levels"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 16
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 104]
+        },
+        "Ui_Image": {
+          "color": [0.1, 0.72, 0.66],
+          "gradient": true,
+          "color_end": [0.04, 0.45, 0.62],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Levels",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "components": {
+        "Name": {
+          "value": "open Options"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 16
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 104]
+        },
+        "Ui_Image": {
+          "color": [0.6, 0.42, 1],
+          "gradient": true,
+          "color_end": [0.36, 0.22, 0.82],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Options",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "components": {
+        "Name": {
+          "value": "Quit"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 16
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 104]
+        },
+        "Ui_Image": {
+          "color": [0.36, 0.32, 0.55],
+          "gradient": true,
+          "color_end": [0.22, 0.2, 0.38],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Quit",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "action": "leave",
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "components": {
+        "Name": {
+          "value": "Screen Inventory"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 14
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [860, 1100],
+          "visible": false
+        },
+        "Ui_Image": {
+          "color": [0.22, 0.14, 0.45],
+          "gradient": true,
+          "color_end": [0.07, 0.05, 0.18],
+          "opacity": 0.93,
+          "rounding": 44,
+          "border": 3,
+          "border_color": [0.66, 0.5, 1]
+        },
+        "Ui_List": {
+          "vertical": true,
+          "stretch": true,
+          "fit": false,
+          "spacing": 24,
+          "padding": 52
+        }
+      }
+    },
+    {
+      "id": 25,
+      "components": {
+        "Name": {
+          "value": "Title"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 24
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [700, 102]
+        },
+        "Ui_Text": {
+          "text": "Inventory",
+          "size": 68,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        }
+      }
+    },
+    {
+      "id": 26,
+      "components": {
+        "Name": {
+          "value": "Grid"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 24
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [756, 640]
+        },
+        "Ui_Grid": {
+          "cell": [172, 172],
+          "spacing": [20, 20],
+          "padding": 8,
+          "columns": 4,
+          "fit": false
+        }
+      }
+    },
+    {
+      "id": 27,
+      "components": {
+        "Name": {
+          "value": "item Sword"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [1, 0.45, 0.42],
+          "gradient": true,
+          "color_end": [0.85, 0.2, 0.45],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Sword",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 28,
+      "components": {
+        "Name": {
+          "value": "item Shield"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [0.26, 0.6, 1],
+          "gradient": true,
+          "color_end": [0.16, 0.34, 0.85],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Shield",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 29,
+      "components": {
+        "Name": {
+          "value": "item Potion"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [1, 0.42, 0.72],
+          "gradient": true,
+          "color_end": [0.78, 0.18, 0.62],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Potion",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 30,
+      "components": {
+        "Name": {
+          "value": "item Map"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [1, 0.68, 0.16],
+          "gradient": true,
+          "color_end": [0.9, 0.38, 0.1],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Map",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 31,
+      "components": {
+        "Name": {
+          "value": "item Key"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [0.45, 0.78, 0.2],
+          "gradient": true,
+          "color_end": [0.14, 0.55, 0.3],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Key",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 32,
+      "components": {
+        "Name": {
+          "value": "item Gem"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [0.6, 0.42, 1],
+          "gradient": true,
+          "color_end": [0.36, 0.22, 0.82],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Gem",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 33,
+      "components": {
+        "Name": {
+          "value": "item Bow"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [0.1, 0.72, 0.66],
+          "gradient": true,
+          "color_end": [0.04, 0.45, 0.62],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Bow",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 34,
+      "components": {
+        "Name": {
+          "value": "item Lamp"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [1, 0.68, 0.16],
+          "gradient": true,
+          "color_end": [0.9, 0.38, 0.1],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Lamp",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 35,
+      "components": {
+        "Name": {
+          "value": "item Rope"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [1, 0.45, 0.42],
+          "gradient": true,
+          "color_end": [0.85, 0.2, 0.45],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Rope",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 36,
+      "components": {
+        "Name": {
+          "value": "item Book"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [0.6, 0.42, 1],
+          "gradient": true,
+          "color_end": [0.36, 0.22, 0.82],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Book",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 37,
+      "components": {
+        "Name": {
+          "value": "item Apple"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [0.45, 0.78, 0.2],
+          "gradient": true,
+          "color_end": [0.14, 0.55, 0.3],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Apple",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 38,
+      "components": {
+        "Name": {
+          "value": "item Coin"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 26
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [172, 172]
+        },
+        "Ui_Image": {
+          "color": [0.26, 0.6, 1],
+          "gradient": true,
+          "color_end": [0.16, 0.34, 0.85],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Coin",
+          "size": 42,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 39,
+      "components": {
+        "Name": {
+          "value": "Chosen"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 24
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [700, 56]
+        },
+        "Ui_Text": {
+          "text": "Pick something",
+          "size": 44,
+          "color": [1, 0.85, 0.35],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        }
+      }
+    },
+    {
+      "id": 40,
+      "components": {
+        "Name": {
+          "value": "Back"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 24
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.36, 0.32, 0.55],
+          "gradient": true,
+          "color_end": [0.22, 0.2, 0.38],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Back",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 41,
+      "components": {
+        "Name": {
+          "value": "Screen Levels"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 14
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [860, 1100],
+          "visible": false
+        },
+        "Ui_Image": {
+          "color": [0.22, 0.14, 0.45],
+          "gradient": true,
+          "color_end": [0.07, 0.05, 0.18],
+          "opacity": 0.93,
+          "rounding": 44,
+          "border": 3,
+          "border_color": [0.66, 0.5, 1]
+        },
+        "Ui_List": {
+          "vertical": true,
+          "stretch": true,
+          "fit": false,
+          "spacing": 24,
+          "padding": 52
+        }
+      }
+    },
+    {
+      "id": 42,
+      "components": {
+        "Name": {
+          "value": "Title"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 41
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [700, 102]
+        },
+        "Ui_Text": {
+          "text": "Levels",
+          "size": 68,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        }
+      }
+    },
+    {
+      "id": 43,
+      "components": {
+        "Name": {
+          "value": "List"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 41
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [756, 720]
+        },
+        "Ui_Image": {
+          "color": [0.05, 0.03, 0.14],
+          "opacity": 0.6,
+          "rounding": 26
+        },
+        "Ui_Scroll": {
+          "vertical": true,
+          "speed": 90,
+          "bar": true
+        },
+        "Ui_List": {
+          "vertical": true,
+          "stretch": true,
+          "fit": false,
+          "spacing": 16,
+          "padding": 22
+        }
+      }
+    },
+    {
+      "id": 44,
+      "components": {
+        "Name": {
+          "value": "level Green Hills"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.1, 0.72, 0.66],
+          "gradient": true,
+          "color_end": [0.04, 0.45, 0.62],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "1.  Green Hills",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 45,
+      "components": {
+        "Name": {
+          "value": "level Old Harbour"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.26, 0.6, 1],
+          "gradient": true,
+          "color_end": [0.16, 0.34, 0.85],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "2.  Old Harbour",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 46,
+      "components": {
+        "Name": {
+          "value": "level Crystal Cave"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.6, 0.42, 1],
+          "gradient": true,
+          "color_end": [0.36, 0.22, 0.82],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "3.  Crystal Cave",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 47,
+      "components": {
+        "Name": {
+          "value": "level Sky Bridge"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [1, 0.42, 0.72],
+          "gradient": true,
+          "color_end": [0.78, 0.18, 0.62],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "4.  Sky Bridge",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 48,
+      "components": {
+        "Name": {
+          "value": "level Sand Temple"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [1, 0.45, 0.42],
+          "gradient": true,
+          "color_end": [0.85, 0.2, 0.45],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "5.  Sand Temple",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 49,
+      "components": {
+        "Name": {
+          "value": "level Ice Lake"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.1, 0.72, 0.66],
+          "gradient": true,
+          "color_end": [0.04, 0.45, 0.62],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "6.  Ice Lake",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 50,
+      "components": {
+        "Name": {
+          "value": "level Night Market"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.26, 0.6, 1],
+          "gradient": true,
+          "color_end": [0.16, 0.34, 0.85],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "7.  Night Market",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 51,
+      "components": {
+        "Name": {
+          "value": "level Red Canyon"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.6, 0.42, 1],
+          "gradient": true,
+          "color_end": [0.36, 0.22, 0.82],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "8.  Red Canyon",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 52,
+      "components": {
+        "Name": {
+          "value": "level Deep Forest"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [1, 0.42, 0.72],
+          "gradient": true,
+          "color_end": [0.78, 0.18, 0.62],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "9.  Deep Forest",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 53,
+      "components": {
+        "Name": {
+          "value": "level Cloud City"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [1, 0.45, 0.42],
+          "gradient": true,
+          "color_end": [0.85, 0.2, 0.45],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "10.  Cloud City",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 54,
+      "components": {
+        "Name": {
+          "value": "level Lava Road"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.1, 0.72, 0.66],
+          "gradient": true,
+          "color_end": [0.04, 0.45, 0.62],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "11.  Lava Road",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 55,
+      "components": {
+        "Name": {
+          "value": "level Moon Base"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.26, 0.6, 1],
+          "gradient": true,
+          "color_end": [0.16, 0.34, 0.85],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "12.  Moon Base",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 56,
+      "components": {
+        "Name": {
+          "value": "level Coral Reef"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.6, 0.42, 1],
+          "gradient": true,
+          "color_end": [0.36, 0.22, 0.82],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "13.  Coral Reef",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 57,
+      "components": {
+        "Name": {
+          "value": "level Clock Tower"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [1, 0.42, 0.72],
+          "gradient": true,
+          "color_end": [0.78, 0.18, 0.62],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "14.  Clock Tower",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 58,
+      "components": {
+        "Name": {
+          "value": "level Last Door"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 43
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [1, 0.45, 0.42],
+          "gradient": true,
+          "color_end": [0.85, 0.2, 0.45],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "15.  Last Door",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 59,
+      "components": {
+        "Name": {
+          "value": "Back"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 41
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 100]
+        },
+        "Ui_Image": {
+          "color": [0.36, 0.32, 0.55],
+          "gradient": true,
+          "color_end": [0.22, 0.2, 0.38],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Back",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 60,
+      "components": {
+        "Name": {
+          "value": "Screen Options"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 14
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [860, 900],
+          "visible": false
+        },
+        "Ui_Image": {
+          "color": [0.22, 0.14, 0.45],
+          "gradient": true,
+          "color_end": [0.07, 0.05, 0.18],
+          "opacity": 0.93,
+          "rounding": 44,
+          "border": 3,
+          "border_color": [0.66, 0.5, 1]
+        },
+        "Ui_List": {
+          "vertical": true,
+          "stretch": true,
+          "fit": false,
+          "spacing": 24,
+          "padding": 52
+        }
+      }
+    },
+    {
+      "id": 61,
+      "components": {
+        "Name": {
+          "value": "Title"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 60
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [700, 102]
+        },
+        "Ui_Text": {
+          "text": "Options",
+          "size": 68,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        }
+      }
+    },
+    {
+      "id": 62,
+      "components": {
+        "Name": {
+          "value": "Volume text"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 60
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [700, 50]
+        },
+        "Ui_Text": {
+          "text": "Volume  70 %",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        }
+      }
+    },
+    {
+      "id": 63,
+      "components": {
+        "Name": {
+          "value": "Volume"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 60
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [700, 84]
+        },
+        "Ui_Image": {
+          "color": [0.05, 0.03, 0.14],
+          "opacity": 0.9,
+          "rounding": 28
+        },
+        "Ui_Bar": {
+          "value": 0.7,
+          "color": [0.3, 0.9, 1],
+          "color_end": [0.55, 0.4, 1],
+          "padding": 10,
+          "rounding": 18
+        },
+        "Ui_Button": {}
+      }
+    },
+    {
+      "id": 64,
+      "components": {
+        "Name": {
+          "value": "Music"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 60
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 104]
+        },
+        "Ui_Image": {
+          "color": [0.1, 0.72, 0.66],
+          "gradient": true,
+          "color_end": [0.04, 0.45, 0.62],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Music: on",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 65,
+      "components": {
+        "Name": {
+          "value": "Spin"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 60
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 104]
+        },
+        "Ui_Image": {
+          "color": [0.26, 0.6, 1],
+          "gradient": true,
+          "color_end": [0.16, 0.34, 0.85],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Turning shapes: on",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 66,
+      "components": {
+        "Name": {
+          "value": "Back"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 60
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 104]
+        },
+        "Ui_Image": {
+          "color": [0.36, 0.32, 0.55],
+          "gradient": true,
+          "color_end": [0.22, 0.2, 0.38],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Back",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 67,
+      "components": {
+        "Name": {
+          "value": "Screen Pause"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 14
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [860, 660],
+          "visible": false
+        },
+        "Ui_Image": {
+          "color": [0.22, 0.14, 0.45],
+          "gradient": true,
+          "color_end": [0.07, 0.05, 0.18],
+          "opacity": 0.93,
+          "rounding": 44,
+          "border": 3,
+          "border_color": [0.66, 0.5, 1]
+        },
+        "Ui_List": {
+          "vertical": true,
+          "stretch": true,
+          "fit": false,
+          "spacing": 24,
+          "padding": 52
+        }
+      }
+    },
+    {
+      "id": 68,
+      "components": {
+        "Name": {
+          "value": "Title"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 67
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [700, 114]
+        },
+        "Ui_Text": {
+          "text": "Paused",
+          "size": 80,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        }
+      }
+    },
+    {
+      "id": 69,
+      "components": {
+        "Name": {
+          "value": "open Game"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 67
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 120]
+        },
+        "Ui_Image": {
+          "color": [0.45, 0.78, 0.2],
+          "gradient": true,
+          "color_end": [0.14, 0.55, 0.3],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Go on",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 70,
+      "components": {
+        "Name": {
+          "value": "open Options"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 67
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 104]
+        },
+        "Ui_Image": {
+          "color": [0.6, 0.42, 1],
+          "gradient": true,
+          "color_end": [0.36, 0.22, 0.82],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Options",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 71,
+      "components": {
+        "Name": {
+          "value": "open Main"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 67
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [400, 104]
+        },
+        "Ui_Image": {
+          "color": [0.36, 0.32, 0.55],
+          "gradient": true,
+          "color_end": [0.22, 0.2, 0.38],
+          "rounding": 26
+        },
+        "Ui_Text": {
+          "text": "Main menu",
+          "size": 48,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 72,
+      "components": {
+        "Name": {
+          "value": "Game HUD"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1]
+        },
+        "Ui_Canvas": {
+          "reference": [1080, 1200],
+          "order": 0,
+          "menu": false,
+          "visible": false,
+          "scaling": "fit",
+          "safe_area": true
+        }
+      }
+    },
+    {
+      "id": 73,
+      "components": {
+        "Name": {
+          "value": "Stars"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 72
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5, 0],
+          "anchor_max": [0.5, 0],
+          "pivot": [0.5, 0],
+          "position": [0, 150],
+          "size": [620, 90]
+        },
+        "Ui_Text": {
+          "text": "Stars: 0",
+          "size": 72,
+          "color": [1, 0.85, 0.3],
+          "alignment": [0.5, 0.5],
+          "wrap": true,
+          "outline": 4,
+          "outline_color": [0.1, 0.05, 0.2]
+        }
+      }
+    },
+    {
+      "id": 74,
+      "components": {
+        "Name": {
+          "value": "open Pause"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 72
+        },
+        "Ui_Element": {
+          "anchor_min": [1, 0],
+          "anchor_max": [1, 0],
+          "pivot": [1, 0],
+          "position": [-32, 32],
+          "size": [260, 110]
+        },
+        "Ui_Image": {
+          "color": [0.6, 0.42, 1],
+          "gradient": true,
+          "color_end": [0.36, 0.22, 0.82],
+          "rounding": 30
+        },
+        "Ui_Text": {
+          "text": "Pause",
+          "size": 46,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/knock.wav"
+        }
+      }
+    },
+    {
+      "id": 75,
+      "components": {
+        "Name": {
+          "value": "Catch"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 72
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5, 1],
+          "anchor_max": [0.5, 1],
+          "pivot": [0.5, 1],
+          "position": [0, -90],
+          "size": [640, 170]
+        },
+        "Ui_Image": {
+          "color": [1, 0.45, 0.42],
+          "gradient": true,
+          "color_end": [0.85, 0.2, 0.45],
+          "rounding": 56
+        },
+        "Ui_Text": {
+          "text": "Catch a star",
+          "size": 54,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true
+        },
+        "Ui_Button": {
+          "sound": "sounds/orb.wav"
+        }
+      }
+    },
+    {
+      "id": 76,
+      "components": {
+        "Name": {
+          "value": "Hint"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 72
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5, 1],
+          "anchor_max": [0.5, 1],
+          "pivot": [0.5, 1],
+          "position": [0, -24],
+          "size": [1000, 50]
+        },
+        "Ui_Text": {
+          "text": "Click or touch the button, Space or A. Esc or Start: pause",
+          "size": 34,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5],
+          "wrap": true,
+          "outline": 3,
+          "outline_color": [0.1, 0.05, 0.2]
+        }
+      }
+    }
+  ]
+}

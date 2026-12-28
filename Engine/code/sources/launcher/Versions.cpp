@@ -213,7 +213,7 @@ namespace engine::launcher
 
                     if (progress) progress (Phase::downloading, zip.size (), release.size);
 
-                    return bool(out) && !stop.stop_requested ();
+                    return bool(out);    // Cancelling is not damage: each fetch looks at the stop token.
                 }, stop);
 
                 if (stop.stop_requested ()) throw Cancelled{};
@@ -325,7 +325,7 @@ namespace engine::launcher
 
     std::string Launcher_Settings::to_text () const
     {
-        Json json = { { "path", path }, { "default", default_engine }, { "previews", previews }, { "builds", Json::array () } };
+        Json json = { { "path", path }, { "default", default_engine }, { "previews", previews }, { "shortcut", shortcut_version }, { "builds", Json::array () } };
 
         for (const Build & build : builds) json["builds"].push_back ({ { "name", build.name }, { "folder", platform::to_utf8 (build.folder) } });
 
@@ -345,6 +345,7 @@ namespace engine::launcher
             settings.path           = json.value ("path",     "");
             settings.default_engine = json.value ("default",  "");
             settings.previews       = json.value ("previews", false);
+            settings.shortcut_version = json.value ("shortcut", "");
 
             if (const auto builds = json.find ("builds"); builds != json.end ())
             {

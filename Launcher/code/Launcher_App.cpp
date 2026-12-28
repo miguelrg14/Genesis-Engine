@@ -9,6 +9,7 @@
 #include <editor/Preferences.hpp>
 #include <launcher/Backup.hpp>
 #include <launcher/Download.hpp>
+#include <launcher/Start_Menu.hpp>
 
 #include <SDL.h>
 #include <glad/glad.h>
@@ -92,6 +93,14 @@ namespace launcher_app
         list     = Project_List::from_text (files.read ("projects.json").value_or (""));
 
         settings.path = platform::to_utf8 (platform::get_executable ());
+
+        in_start_menu = has_start_menu ();
+
+        // A newer launcher that is run takes the place of the copy of the Start menu.
+        const auto copied = engine::Version::from_text (settings.shortcut_version);
+
+        if (in_start_menu && (!copied || engine::get_engine_version () > *copied)) set_start_menu (true);
+
         save_settings ();
 
         new_where = platform::to_utf8 (platform::get_documents_folder () / "Genesis Projects");
@@ -111,6 +120,7 @@ namespace launcher_app
         fetch_worker  .request_stop ();
 
         // Before the members that they use go away.
+        check_worker = {};
         install_worker = {};
         fetch_worker   = {};
         scan_worker    = {};
@@ -367,6 +377,44 @@ namespace launcher_app
         scan_projects ();
     }
 
+    void Launcher_App::set_start_menu (bool on)
+    {
+        if (!engine::launcher::set_start_menu (on, platform::get_executable (), local)) say ("The entry of the Start menu could not be changed.", true);
+
+        in_start_menu             = has_start_menu ();
+        settings.shortcut_version = in_start_menu ? engine::get_engine_version ().to_text () : "";
+        save_settings ();
+    }
+
+    void Launcher_App::read_templates ()
+    {
+        if (templates_of == new_engine) return;
+
+        templates_of = new_engine;
+
+        const std::string chosen = chosen_template < int(templates.size ()) ? templates[std::size_t(chosen_template)].id : "empty";
+
+        for (const Picture & picture : template_pictures) if (picture.texture) glDeleteTextures (1, &picture.texture);
+
+        // Without an engine, the two that every version has.
+        fs::path home;
+
+        for (std::size_t i = 0; i < engines.size (); ++i) if (engines[i].name == new_engine) home = homes[i].folder;
+
+        templates       = engine::list_templates (home);
+        chosen_template = 0;
+        template_pictures.clear ();
+
+        for (std::size_t i = 0; i < templates.size (); ++i)
+        {
+            if (templates[i].id == chosen) chosen_template = int(i);
+
+            const fs::path & file = templates[i].picture;
+
+            template_pictures.push_back (file.empty () ? Picture{} : make_texture (decode_picture (read_bytes (file))));
+        }
+    }
+
     void Launcher_App::create_project ()
     {
         const std::string name = engine::to_file_name (new_name);
@@ -380,7 +428,7 @@ namespace launcher_app
         const std::string shown = platform::to_utf8 (folder);
 
         // The engine writes the project, with its own template.
-        if (!start_editor (new_engine, { "--project", shown, "--create", chosen_template == 0 ? "empty" : "orb-arena", "--name", new_name })) return;
+        if (!start_editor (new_engine, { "--project", shown, "--create", templates[std::size_t(chosen_template)].id, "--name", new_name })) return;
 
         Known_Project & known = list.find_or_add (folder);
 
@@ -472,6 +520,29 @@ namespace launcher_app
         refresh_engines ();
     }
 
+    void Launcher_App::check_files (const engine::Version & version)
+    {
+        if (is_checking) return;
+
+        is_checking = true;
+        say ("Checking the files of " + version.to_text () + "...");
+
+        check_worker = std::jthread ([this, version]
+        {
+            Checked result { .name = version.to_text (), .wrong = {} };
+
+            for (const Installed & installed : versions.list ())
+            {
+                if (installed.version != version) continue;
+
+                result.wrong = versions.check_files (installed);
+            }
+
+            { const std::lock_guard lock (guard); checked = std::move(result); }
+            wake ();
+        });
+    }
+
     // ---- Each frame
 
     void Launcher_App::take_results ()
@@ -479,14 +550,27 @@ namespace launcher_app
         std::optional< Fetched >                answer;
         std::optional< std::vector< Scanned > > found;
         std::optional< Install_State >          ended;
+        std::optional< Checked >                files_of;
 
         {
             const std::lock_guard lock (guard);
 
             answer.swap (fetched);
             found .swap (scanned);
+            files_of.swap (checked);
 
             if (install_state.running && install_state.finished) { ended = install_state; install_state.running = false; }
+        }
+
+        if (files_of)
+        {
+            is_checking = false;
+
+            const std::size_t wrong = files_of->wrong.size ();
+
+            if (wrong == 0) say (files_of->name + ": all its files are as they were installed.");
+            else say (files_of->name + (wrong == 1 ? " has a changed or missing file: " : " has " + std::to_string (wrong) + " changed or missing files, the first one ")
+                      + files_of->wrong.front () + ". Remove it and install it again.", true);
         }
 
         if (answer)

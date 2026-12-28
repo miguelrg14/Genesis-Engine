@@ -220,6 +220,8 @@ namespace engine
               "sound.play (\"sounds/win.wav\")" },
             { Group::sound, "sound.play_at", "file: string, position: vec3, volume?: number, pitch?: number", "", "A sound that comes from a place.",
               "sound.play_at (\"sounds/knock.wav\", self.transform.world_position)" },
+            { Group::sound, "sound.set_volume", "volume: number", "", "Of everything that sounds, from 0 to 1: the volume of the options.",
+              "sound.set_volume (0.5)" },
 
             // ---- Fields of the inspector
 

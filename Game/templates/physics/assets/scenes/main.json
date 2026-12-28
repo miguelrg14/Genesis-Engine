@@ -1,0 +1,1983 @@
+{
+  "entities": [
+    {
+      "id": 0,
+      "components": {
+        "Name": {
+          "value": "Environment"
+        },
+        "Environment": {
+          "physical_sky": true,
+          "sky_brightness": 1.6,
+          "ambient": 1,
+          "exposure": 1,
+          "bloom": 0.06,
+          "shadows": true,
+          "shadow_distance": 60,
+          "occlusion": true,
+          "fog": true,
+          "fog_start": 30,
+          "fog_end": 80,
+          "fog_color": [0.75, 0.8, 0.9]
+        }
+      }
+    },
+    {
+      "id": 1,
+      "components": {
+        "Name": {
+          "value": "Sun"
+        },
+        "Transform": {
+          "position": [0, 12, 0],
+          "rotation": [-0.40822, -0.23457, -0.10938, 0.87543],
+          "scale": [1, 1, 1]
+        },
+        "Directional_Light": {
+          "color": [1, 0.94, 0.84],
+          "intensity": 3.1
+        }
+      }
+    },
+    {
+      "id": 2,
+      "components": {
+        "Name": {
+          "value": "Ground"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [60, 1, 60]
+        },
+        "Mesh_Renderer": {
+          "mesh": "plane",
+          "material": "ground",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, -0.5, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 3,
+      "components": {
+        "Name": {
+          "value": "Plinth"
+        },
+        "Transform": {
+          "position": [-4.6, 0.2, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1.8399999999999999, 0.4, 1.1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "dark",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 4,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-5.015, 0.75, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 5,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-4.304999999999999, 0.75, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 6,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-4.8950000000000005, 1.451, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 7,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-4.185, 1.451, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 8,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-5.015, 2.152, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 9,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-4.304999999999999, 2.152, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 10,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-4.8950000000000005, 2.8529999999999998, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 11,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-4.185, 2.8529999999999998, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 12,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-5.015, 3.554, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sky",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 13,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-4.304999999999999, 3.554, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sky",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 14,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-4.8950000000000005, 4.255, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "pink",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 15,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-4.185, 4.255, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "pink",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 16,
+      "components": {
+        "Name": {
+          "value": "Plinth"
+        },
+        "Transform": {
+          "position": [0, 0.2, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [3.28, 0.4, 1.1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "dark",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 17,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-1.125, 0.75, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 18,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-0.415, 0.75, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 19,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [0.295, 0.75, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 20,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [1.005, 0.75, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 21,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-1.005, 1.451, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sky",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 22,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-0.295, 1.451, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sky",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 23,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [0.415, 1.451, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sky",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 24,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [1.125, 1.451, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sky",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 25,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-1.125, 2.152, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "pink",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 26,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-0.415, 2.152, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "pink",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 27,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [0.295, 2.152, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "pink",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 28,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [1.005, 2.152, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "pink",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 29,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-1.005, 2.8529999999999998, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "lime",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 30,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-0.295, 2.8529999999999998, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "lime",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 31,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [0.415, 2.8529999999999998, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "lime",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 32,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [1.125, 2.8529999999999998, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "lime",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 33,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-1.125, 3.554, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 34,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [-0.415, 3.554, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 35,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [0.295, 3.554, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 36,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [1.005, 3.554, -3.5],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 37,
+      "components": {
+        "Name": {
+          "value": "Plinth"
+        },
+        "Transform": {
+          "position": [4.6, 0.2, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1.8399999999999999, 0.4, 1.1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "dark",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 38,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [4.185, 0.75, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "pink",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 39,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [4.8950000000000005, 0.75, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "pink",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 40,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [4.304999999999999, 1.451, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "lime",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 41,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [5.015, 1.451, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "lime",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 42,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [4.185, 2.152, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 43,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [4.8950000000000005, 2.152, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "coral",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 44,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [4.304999999999999, 2.8529999999999998, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 45,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [5.015, 2.8529999999999998, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 46,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [4.185, 3.554, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 47,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [4.8950000000000005, 3.554, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "teal",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 48,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [4.304999999999999, 4.255, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 49,
+      "components": {
+        "Name": {
+          "value": "Box"
+        },
+        "Transform": {
+          "position": [5.015, 4.255, -1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.7, 0.7, 0.7]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "violet",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.7,
+          "damping": 0.05
+        }
+      }
+    },
+    {
+      "id": 50,
+      "components": {
+        "Name": {
+          "value": "Mill post"
+        },
+        "Transform": {
+          "position": [-8.5, 1.5, -3],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.4, 3, 0.4]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "dark",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 51,
+      "components": {
+        "Name": {
+          "value": "Mill blade"
+        },
+        "Transform": {
+          "position": [-8.5, 2.6, -2.55],
+          "rotation": [0, 0, 0, 1],
+          "scale": [3.6, 0.35, 0.3]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "sun",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": false
+        },
+        "Rigid_Body": {
+          "mass": 8,
+          "friction": 0.5
+        },
+        "Joint": {
+          "type": "hinge",
+          "anchor": [0, 0, 0],
+          "axis": [0, 0, 1],
+          "motor_speed": 90,
+          "motor_force": 900
+        }
+      }
+    },
+    {
+      "id": 52,
+      "components": {
+        "Name": {
+          "value": "Crane post"
+        },
+        "Transform": {
+          "position": [10, 3.2, -2],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.45, 6.4, 0.45]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "dark",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 53,
+      "components": {
+        "Name": {
+          "value": "Crane arm"
+        },
+        "Transform": {
+          "position": [9, 6.55, -2],
+          "rotation": [0, 0, 0, 1],
+          "scale": [2.6, 0.3, 0.45]
+        },
+        "Mesh_Renderer": {
+          "mesh": "cube",
+          "material": "dark",
+          "visible": true
+        },
+        "Box_Collider": {
+          "half_extents": [0.5, 0.5, 0.5],
+          "offset": [0, 0, 0],
+          "is_static": true
+        }
+      }
+    },
+    {
+      "id": 54,
+      "components": {
+        "Name": {
+          "value": "Hook"
+        },
+        "Transform": {
+          "position": [8.4, 6.2, -2],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.3, 0.3, 0.3]
+        },
+        "Mesh_Renderer": {
+          "mesh": "sphere",
+          "material": "metal",
+          "visible": true
+        },
+        "Shape_Collider": {
+          "shape": "sphere",
+          "radius": 0.5
+        }
+      }
+    },
+    {
+      "id": 55,
+      "components": {
+        "Name": {
+          "value": "Chain 1"
+        },
+        "Transform": {
+          "position": [8.4, 5.82717531637182, -1.4675511712121554],
+          "rotation": [-0.46175, 0, 0, 0.88701],
+          "scale": [0.14, 0.4, 0.14]
+        },
+        "Mesh_Renderer": {
+          "mesh": "capsule",
+          "material": "metal",
+          "visible": true
+        },
+        "Shape_Collider": {
+          "shape": "capsule",
+          "radius": 0.5,
+          "height": 2
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.6,
+          "damping": 0.02
+        },
+        "Joint": {
+          "type": "ball",
+          "other": 54,
+          "anchor": [0, 0.4, 0]
+        }
+      }
+    },
+    {
+      "id": 56,
+      "components": {
+        "Name": {
+          "value": "Chain 2"
+        },
+        "Transform": {
+          "position": [8.4, 5.3683141672909835, -0.8122295357809617],
+          "rotation": [-0.46175, 0, 0, 0.88701],
+          "scale": [0.14, 0.4, 0.14]
+        },
+        "Mesh_Renderer": {
+          "mesh": "capsule",
+          "material": "metal",
+          "visible": true
+        },
+        "Shape_Collider": {
+          "shape": "capsule",
+          "radius": 0.5,
+          "height": 2
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.6,
+          "damping": 0.02
+        },
+        "Joint": {
+          "type": "ball",
+          "other": 55,
+          "anchor": [0, 0.4, 0]
+        }
+      }
+    },
+    {
+      "id": 57,
+      "components": {
+        "Name": {
+          "value": "Chain 3"
+        },
+        "Transform": {
+          "position": [8.4, 4.909453018210146, -0.15690790034976843],
+          "rotation": [-0.46175, 0, 0, 0.88701],
+          "scale": [0.14, 0.4, 0.14]
+        },
+        "Mesh_Renderer": {
+          "mesh": "capsule",
+          "material": "metal",
+          "visible": true
+        },
+        "Shape_Collider": {
+          "shape": "capsule",
+          "radius": 0.5,
+          "height": 2
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.6,
+          "damping": 0.02
+        },
+        "Joint": {
+          "type": "ball",
+          "other": 56,
+          "anchor": [0, 0.4, 0]
+        }
+      }
+    },
+    {
+      "id": 58,
+      "components": {
+        "Name": {
+          "value": "Chain 4"
+        },
+        "Transform": {
+          "position": [8.4, 4.45059186912931, 0.4984137350814253],
+          "rotation": [-0.46175, 0, 0, 0.88701],
+          "scale": [0.14, 0.4, 0.14]
+        },
+        "Mesh_Renderer": {
+          "mesh": "capsule",
+          "material": "metal",
+          "visible": true
+        },
+        "Shape_Collider": {
+          "shape": "capsule",
+          "radius": 0.5,
+          "height": 2
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.6,
+          "damping": 0.02
+        },
+        "Joint": {
+          "type": "ball",
+          "other": 57,
+          "anchor": [0, 0.4, 0]
+        }
+      }
+    },
+    {
+      "id": 59,
+      "components": {
+        "Name": {
+          "value": "Chain 5"
+        },
+        "Transform": {
+          "position": [8.4, 3.991730720048473, 1.1537353705126185],
+          "rotation": [-0.46175, 0, 0, 0.88701],
+          "scale": [0.14, 0.4, 0.14]
+        },
+        "Mesh_Renderer": {
+          "mesh": "capsule",
+          "material": "metal",
+          "visible": true
+        },
+        "Shape_Collider": {
+          "shape": "capsule",
+          "radius": 0.5,
+          "height": 2
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.6,
+          "damping": 0.02
+        },
+        "Joint": {
+          "type": "ball",
+          "other": 58,
+          "anchor": [0, 0.4, 0]
+        }
+      }
+    },
+    {
+      "id": 60,
+      "components": {
+        "Name": {
+          "value": "Wrecking ball"
+        },
+        "Transform": {
+          "position": [8.4, 3.4468331055149792, 1.9319298125871605],
+          "rotation": [-0.46175, 0, 0, 0.88701],
+          "scale": [1.1, 1.1, 1.1]
+        },
+        "Mesh_Renderer": {
+          "mesh": "sphere",
+          "material": "violet",
+          "visible": true
+        },
+        "Shape_Collider": {
+          "shape": "sphere",
+          "radius": 0.5
+        },
+        "Rigid_Body": {
+          "mass": 12,
+          "friction": 0.5
+        },
+        "Joint": {
+          "type": "ball",
+          "other": 59,
+          "anchor": [0, 0.6, 0]
+        }
+      }
+    },
+    {
+      "id": 61,
+      "components": {
+        "Name": {
+          "value": "Lamp"
+        },
+        "Transform": {
+          "position": [-2.4, 4.6, 1],
+          "rotation": [0, 0, 0, 1],
+          "scale": [0.5, 0.5, 0.5]
+        },
+        "Mesh_Renderer": {
+          "mesh": "sphere",
+          "material": "glow",
+          "visible": true
+        },
+        "Shape_Collider": {
+          "shape": "sphere",
+          "radius": 0.5
+        },
+        "Light": {
+          "color": [1, 0.8, 0.45],
+          "intensity": 14,
+          "radius": 9
+        },
+        "Rigid_Body": {
+          "mass": 1,
+          "friction": 0.5,
+          "damping": 0.1
+        },
+        "Joint": {
+          "type": "spring",
+          "anchor": [0, 0, 0],
+          "stiffness": 30,
+          "damping": 0.6
+        }
+      }
+    },
+    {
+      "id": 62,
+      "components": {
+        "Name": {
+          "value": "Camera"
+        },
+        "Transform": {
+          "position": [0, 4.2, 10.5],
+          "rotation": [-0.1132, 0, 0, 0.99357],
+          "scale": [1, 1, 1]
+        },
+        "Camera": {
+          "fov_degrees": 60,
+          "near_plane": 0.1,
+          "far_plane": 200,
+          "active": true
+        },
+        "Scripts": [
+          {
+            "type": "scripts/thrower.lua"
+          }
+        ]
+      }
+    },
+    {
+      "id": 63,
+      "components": {
+        "Name": {
+          "value": "HUD"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1]
+        },
+        "Ui_Canvas": {
+          "reference": [1920, 1080],
+          "scaling": "mix",
+          "match": 0.5,
+          "safe_area": true
+        }
+      }
+    },
+    {
+      "id": 64,
+      "components": {
+        "Name": {
+          "value": "Score panel"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 63
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5, 0],
+          "anchor_max": [0.5, 0],
+          "pivot": [0.5, 0],
+          "position": [0, 28],
+          "size": [520, 128]
+        },
+        "Ui_Image": {
+          "color": [0.22, 0.14, 0.45],
+          "gradient": true,
+          "color_end": [0.08, 0.06, 0.2],
+          "opacity": 0.85,
+          "rounding": 28,
+          "border": 2.5,
+          "border_color": [0.62, 0.45, 1]
+        }
+      }
+    },
+    {
+      "id": 65,
+      "components": {
+        "Name": {
+          "value": "Fallen"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 64
+        },
+        "Ui_Element": {
+          "anchor_min": [0, 0],
+          "anchor_max": [1, 0],
+          "pivot": [0.5, 0],
+          "position": [0, 14],
+          "size": [-48, 46]
+        },
+        "Ui_Text": {
+          "text": "Boxes down: 0",
+          "size": 46,
+          "color": [1, 0.82, 0.3],
+          "alignment": [0.5, 0.5]
+        }
+      }
+    },
+    {
+      "id": 66,
+      "components": {
+        "Name": {
+          "value": "Thrown"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 64
+        },
+        "Ui_Element": {
+          "anchor_min": [0, 0],
+          "anchor_max": [1, 0],
+          "pivot": [0.5, 0],
+          "position": [0, 70],
+          "size": [-48, 46]
+        },
+        "Ui_Text": {
+          "text": "Balls thrown: 0",
+          "size": 32,
+          "color": [0.75, 0.88, 1],
+          "alignment": [0.5, 0.5]
+        }
+      }
+    },
+    {
+      "id": 67,
+      "components": {
+        "Name": {
+          "value": "Keys panel"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 63
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5, 1],
+          "anchor_max": [0.5, 1],
+          "pivot": [0.5, 1],
+          "position": [0, -28],
+          "size": [1240, 120]
+        },
+        "Ui_Image": {
+          "color": [0.22, 0.14, 0.45],
+          "gradient": true,
+          "color_end": [0.08, 0.06, 0.2],
+          "opacity": 0.85,
+          "rounding": 28,
+          "border": 2.5,
+          "border_color": [0.62, 0.45, 1]
+        }
+      }
+    },
+    {
+      "id": 68,
+      "components": {
+        "Name": {
+          "value": "Keys"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 67
+        },
+        "Ui_Element": {
+          "anchor_min": [0, 0],
+          "anchor_max": [1, 0],
+          "pivot": [0.5, 0],
+          "position": [0, 14],
+          "size": [-48, 46]
+        },
+        "Ui_Text": {
+          "text": "Space or click: throw    WASD: aim    right drag: aim    R: build again",
+          "size": 30,
+          "color": [1, 1, 1],
+          "alignment": [0.5, 0.5]
+        }
+      }
+    },
+    {
+      "id": 69,
+      "components": {
+        "Name": {
+          "value": "Pad"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 67
+        },
+        "Ui_Element": {
+          "anchor_min": [0, 0],
+          "anchor_max": [1, 0],
+          "pivot": [0.5, 0],
+          "position": [0, 62],
+          "size": [-48, 46]
+        },
+        "Ui_Text": {
+          "text": "Gamepad: stick aim, A or RT throw, Start build again",
+          "size": 27,
+          "color": [0.72, 0.85, 1],
+          "alignment": [0.5, 0.5]
+        }
+      }
+    },
+    {
+      "id": 70,
+      "components": {
+        "Name": {
+          "value": "Sight across"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 63
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [34, 5]
+        },
+        "Ui_Image": {
+          "color": [1, 1, 1],
+          "opacity": 0.9,
+          "rounding": 3
+        }
+      }
+    },
+    {
+      "id": 71,
+      "components": {
+        "Name": {
+          "value": "Sight down"
+        },
+        "Transform": {
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1, 1, 1],
+          "parent": 63
+        },
+        "Ui_Element": {
+          "position": [0, 0],
+          "size": [5, 34]
+        },
+        "Ui_Image": {
+          "color": [1, 1, 1],
+          "opacity": 0.9,
+          "rounding": 3
+        }
+      }
+    }
+  ]
+}
