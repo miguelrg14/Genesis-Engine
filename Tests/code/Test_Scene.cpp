@@ -5,11 +5,13 @@
 
 #include <components.hpp>
 #include <core/Input.hpp>
+#include <core/Platform.hpp>
 #include <scene/Scene.hpp>
 #include <scene/Type_Registry.hpp>
 #include <systems/Script_System.hpp>
 
 #include <cstdio>
+#include <filesystem>
 #include <stdexcept>
 #include <string>
 
@@ -96,6 +98,24 @@ TEST (scene_round_trip_keeps_components_and_text)
     CHECK (!copy.registry.has< Rigid_Body >(loaded));
     CHECK (copy.scene.to_text () == text);
     CHECK (text.find ("0.1,") != std::string::npos);        // not 0.10000000149
+}
+
+TEST (scene_files_can_have_any_letters)
+{
+    const std::string path = "test_\xC3\xB1_\xC3\xA1_\xE6\x97\xA5.json";          // n with tilde, a with accent and a kanji
+
+    Scene_World source;
+    source.named ("Robot");
+    source.scene.save (path);
+
+    CHECK (std::filesystem::is_regular_file (platform::from_utf8 (path)));
+
+    Scene_World copy;
+    copy.scene.load (path);
+
+    CHECK (copy.registry.valid (copy.scene.find ("Robot")));
+
+    std::filesystem::remove (platform::from_utf8 (path));
 }
 
 TEST (scene_entity_references_survive_loading)

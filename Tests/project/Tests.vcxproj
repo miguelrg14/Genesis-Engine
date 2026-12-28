@@ -53,6 +53,9 @@
       <AdditionalLibraryDirectories>$(EngineRoot)libraries\sdl\lib\windows\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>SDL2.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <Manifest>
+      <AdditionalManifestFiles>$(EngineRoot)Game\project\Genesis_Engine.manifest</AdditionalManifestFiles>
+    </Manifest>
     <PostBuildEvent>
       <Message>Running the unit tests</Message>
       <Command>if not exist "$(OutDir)SDL2.dll" copy /y "$(EngineRoot)libraries\sdl\lib\windows\x64\SDL2.dll" "$(OutDir)" &gt; nul
@@ -73,6 +76,9 @@
       <AdditionalLibraryDirectories>$(EngineRoot)libraries\sdl\lib\windows\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>SDL2.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <Manifest>
+      <AdditionalManifestFiles>$(EngineRoot)Game\project\Genesis_Engine.manifest</AdditionalManifestFiles>
+    </Manifest>
     <PostBuildEvent>
       <Message>Running the unit tests</Message>
       <Command>if not exist "$(OutDir)SDL2.dll" copy /y "$(EngineRoot)libraries\sdl\lib\windows\x64\SDL2.dll" "$(OutDir)" &gt; nul
