@@ -6,6 +6,8 @@
 #include "editor/Workspace.hpp"
 #include "renderer/Render_Target.hpp"
 
+#include <filesystem>
+
 namespace engine
 {
 
@@ -35,6 +37,9 @@ namespace engine
 
         /// After everything is on the screen: changing the size empties the image.
         void apply_size ();
+
+        /// Writes the last image as the picture of the project, in a BMP.
+        void save_picture (const std::filesystem::path & file) const;
 
         /// The next frame goes to the image, with the size it had.
         void prepare ();

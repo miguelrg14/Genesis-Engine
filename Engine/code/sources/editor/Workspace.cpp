@@ -21,6 +21,7 @@
 #include "scripting/Script_Help.hpp"
 #include "Project_View.hpp"
 #include "Scene_View.hpp"
+#include "systems/Render_System.hpp"
 #include "systems/Ui_System.hpp"
 #include "Stats_View.hpp"
 #include "Theme_Library.hpp"
@@ -28,6 +29,7 @@
 #include "Thumbnails.hpp"
 #include "Widgets.hpp"
 #include "World_View.hpp"
+#include "core/Version.hpp"
 #include "core/Console.hpp"
 #include "core/Kernel.hpp"
 #include "core/Input.hpp"
@@ -412,7 +414,25 @@ namespace engine
 
     void Workspace::draw_last_image () { scene_view->draw_over_screen (); }
     void Workspace::prepare_scene   () { scene_view->prepare (); }
-    void Workspace::end_frame       () { scene_view->apply_size (); }
+    void Workspace::end_frame ()
+    {
+        if (std::exchange (takes_picture, false))
+        {
+            scene_view->save_picture (".genesis/picture.bmp");
+            services.render_system.set_clean (false);
+
+            if (const auto then = std::exchange (after_picture, nullptr)) then ();
+        }
+
+        // This image already had the handles: the next one is drawn without them.
+        if (services.editor.take_picture_request ())
+        {
+            takes_picture = true;
+            services.render_system.set_clean (true);
+        }
+
+        scene_view->apply_size ();
+    }
 
     void Workspace::draw_quick_console ()
     {
@@ -994,7 +1014,7 @@ namespace engine
         services.editor.save ();
         notify_saved ();
 
-        if (then && !services.editor.has_unsaved_changes ()) then ();
+        if (!services.editor.has_unsaved_changes ()) after_picture = std::move(then);
     }
 
     // ------------------------------------------------------------------------
@@ -1785,8 +1805,8 @@ namespace engine
                 services.editor.save_as (path);
                 notify_saved ();
 
-                const auto then = std::exchange (after_saving, nullptr);
-                if (then && !services.editor.has_unsaved_changes ()) then ();
+                auto then = std::exchange (after_saving, nullptr);
+                if (!services.editor.has_unsaved_changes ()) after_picture = std::move(then);
             }
 
             ImGui::EndDisabled ();
@@ -1835,7 +1855,7 @@ namespace engine
 
                     try
                     {
-                        create_project (folder, new_name, services.resources.get_root ());
+                        create_project (folder, new_name, get_engine_assets ());
                         change_project (platform::to_utf8 (folder));
                     }
                     catch (const std::exception & exception) { problem = exception.what (); }
@@ -1906,6 +1926,7 @@ namespace engine
             ImGui::SetCursorScreenPos (corner);
             ImGui::Dummy         ({ width, height });
             ImGui::TextUnformatted ("A 3D engine written from scratch in C++20 and OpenGL 3.3.");
+            ImGui::Text          ("Version %s", get_engine_version ().to_text ().c_str ());
             ImGui::TextDisabled  ("With SDL2, GLAD, GLM, Dear ImGui %s and Bullet. MIT license.", IMGUI_VERSION);
         }
 

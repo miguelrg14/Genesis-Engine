@@ -14,6 +14,7 @@
 #include "core/Kernel.hpp"
 #include "core/Log.hpp"
 #include "core/Platform.hpp"
+#include "core/Version.hpp"
 #include "core/Profiler.hpp"
 #include "core/Window.hpp"
 #include "editor/Asset_List.hpp"
@@ -170,7 +171,7 @@ namespace engine
         selection_material->shader = std::make_shared< Shader >(flat_vertex_shader, flat_fragment_shader, "selection");
         selection_material->color  = { 1.f, 0.6f, 0.1f };
 
-        render_system.add_pass ([this] { draw_selection (); });
+        render_system.add_pass ([this] { if (!render_system.is_clean ()) draw_selection (); });
     }
 
     // ------------------------------------------------------------------------
@@ -464,7 +465,15 @@ namespace engine
             resources.save_materials ("materials.json");
             resources.save_animations ();
 
-            saved = current;
+            // The project says which version wrote its files.
+            if (project)
+            {
+                stamp_engine_version (".");
+                project->engine = get_engine_version ().to_text ();
+            }
+
+            saved         = current;
+            wants_picture = true;
         }
         catch (const std::exception & exception)
         {

@@ -24,6 +24,24 @@ namespace
         return std::filesystem::exists (here / engine::Project::file_name) ? here : engine::platform::get_executable ().parent_path ();
     }
 
+    bool opens_anyway (const std::string & made_with)
+    {
+        const std::string text = "This project was made with Genesis Engine " + made_with + " and this is " + engine::get_engine_version ().to_text () + ".\n\n"
+                                 "What the newer version added may be lost when saving. Make a copy of the project first.";
+
+        const SDL_MessageBoxButtonData buttons[]
+        {
+            { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT | SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, "Cancel"      },
+            { 0,                                                                                 1, "Open"        },
+        };
+
+        const SDL_MessageBoxData box { SDL_MESSAGEBOX_WARNING, nullptr, "Genesis Engine", text.c_str (), 2, buttons, nullptr };
+
+        int chosen = 0;
+
+        return SDL_ShowMessageBox (&box, &chosen) == 0 && chosen == 1;
+    }
+
 }
 
 int main (int argument_count, char * arguments[])
@@ -34,6 +52,8 @@ int main (int argument_count, char * arguments[])
         bool        animates = false;           // --benchmark-animation: the same with animated foxes
         bool        plays    = false;           // --play: the game in the whole window, without the editor
         std::string folder;                     // --project <folder>
+        std::string created;                    // --create <template>: the project of the folder is made first
+        std::string name;                       // --name <name> of that project; without it, the one of the folder
 
         for (int i = 1; i < argument_count; ++i)
         {
@@ -43,11 +63,27 @@ int main (int argument_count, char * arguments[])
             else if (option == "--benchmark-animation") measures = animates = true;
             else if (option == "--play")      plays    = true;
             else if (option == "--project" && i + 1 < argument_count) folder = arguments[++i];
+            else if (option == "--create"  && i + 1 < argument_count) created = arguments[++i];
+            else if (option == "--name"    && i + 1 < argument_count) name    = arguments[++i];
+        }
+
+        if (!created.empty ())
+        {
+            if (folder.empty ()) throw std::runtime_error ("--create needs --project <folder>");
+
+            const std::filesystem::path place = std::filesystem::absolute (engine::platform::from_utf8 (folder)).lexically_normal ();
+
+            if (name.empty ()) name = engine::platform::to_utf8 (place.has_filename () ? place.filename () : place.parent_path ().filename ());
+
+            engine::create_project (place, name, engine::get_engine_assets (), created);
         }
 
         std::filesystem::current_path (find_project (folder));
 
         const engine::Project project = engine::Project::load (".");
+
+        // Saving with this version would lose what the newer one added: it asks before opening.
+        if (!project.is_exported && !measures && engine::is_newer_than_engine (project.engine) && !opens_anyway (project.engine)) return 0;
 
         engine::Window::Settings settings { .title = project.name, .width = 1600, .height = 900, .maximized = true };
 

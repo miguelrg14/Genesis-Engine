@@ -70,7 +70,7 @@ namespace engine
 
         explicit Resource_Manager (std::string assets_folder = "assets/");
 
-        /// "lit" loads shaders/lit.vert and shaders/lit.frag.
+        /// "lit" loads shaders/lit.vert and shaders/lit.frag, of the project or else of the engine.
         std::shared_ptr< Shader  > shader  (const std::string & name);
 
         /// From now on textures are read by the workers: texture () returns a neutral one at once,
@@ -197,7 +197,7 @@ namespace engine
         void finish (Load & load);
 
         /// `reader` tells apart two assets made from the same file.
-        bool has_changed (const std::string & path, std::size_t reader = 0);
+        bool has_changed (const std::filesystem::path & file, const std::string & as);
     };
 
 }

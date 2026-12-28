@@ -3,6 +3,7 @@
 
 #include "scene/Scene.hpp"
 
+#include "Kept_Components.hpp"
 #include "Scene_File.hpp"
 #include "components/Name.hpp"
 #include "components/Scene_Folder.hpp"
@@ -415,7 +416,9 @@ namespace engine
         const std::optional< Transform > before = entity == origin.instance && type == "Transform" ? std::optional(registry.get< Transform >(entity)) : std::nullopt;
 
         if (component && component->has (registry, entity))                  component->remove (registry, entity);
-        if (!component && registry.has< Script_Component >(entity))         registry.remove< Script_Component >(entity);
+        if (type == "Scripts" && registry.has< Script_Component >(entity))  registry.remove< Script_Component >(entity);
+
+        if (Kept_Components * kept = registry.try_get< Kept_Components >(entity)) kept->components.erase (type);
 
         if (origin.part->components.contains (type))
         {

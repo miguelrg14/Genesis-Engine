@@ -25,8 +25,12 @@ namespace engine
         bool        vsync       = true;
         bool        captures_mouse = false;             // the game has the mouse from its start
         bool        is_exported = false;                // a finished game: it starts without the editor
+        std::string engine;                             // version that wrote it; empty: before 3.0.0
         Input_Map   input;
         Collision_Layers layers;
+
+        /// The keys that this version does not know, as JSON: they are written back.
+        std::string unknown;
 
         std::string to_text   () const;
 
@@ -39,9 +43,20 @@ namespace engine
         void save (const std::filesystem::path & folder) const;
     };
 
-    /// Creates the folder of a new game with an empty scene, the basic materials and the
-    /// shaders of `engine_assets`. Throws if the folder already has something inside.
-    void create_project (const std::filesystem::path & folder, const std::string & name, const std::filesystem::path & engine_assets);
+    /// The assets that come with the engine, beside the program.
+    std::filesystem::path get_engine_assets ();
+
+    /// A file of `shaders/`: the one of the project if it has it, or else the one of the engine.
+    std::filesystem::path find_shader_file (const std::filesystem::path & project_assets, const std::filesystem::path & engine_assets, const std::string & file);
+
+    /// Writes this version of the engine in the project.json of a folder, if it has one with another.
+    void stamp_engine_version (const std::filesystem::path & folder);
+
+    /// Creates the folder of a new game. The template "empty" is an empty scene with the basic
+    /// materials; "orb-arena", a copy of the demo that is in `engine_assets` and beside it.
+    /// Throws if the folder already has something inside, or if there is no such template.
+    void create_project (const std::filesystem::path & folder, const std::string & name, const std::filesystem::path & engine_assets,
+                         const std::string & template_id = "empty");
 
     /// Writes a finished game in `destination`: the executable with the name of the game, the
     /// libraries next to it, and the assets. Throws if the folder has something that is not a

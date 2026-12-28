@@ -7,6 +7,7 @@
 
 #include "components.hpp"
 #include "audio/Audio.hpp"
+#include "core/Version.hpp"
 #include "core/Application.hpp"
 #include "core/Console.hpp"
 #include "core/Input.hpp"

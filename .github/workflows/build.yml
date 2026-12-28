@@ -1,7 +1,7 @@
 # Builds the solution on Windows with Visual Studio 2026 on every push and pull
 # request. The Tests project runs the unit tests as a post-build step, so a
-# failing test fails the build. Pushing a tag like v1.0.0 also publishes a
-# GitHub release with the packaged game.
+# failing test fails the build. Pushing a tag like v3.0.0 also leaves a draft of
+# the GitHub release with the packaged game, which is published by hand.
 
 name: Build
 
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write          # needed to publish releases
+  contents: read
 
 jobs:
   build:
@@ -29,22 +29,26 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
+      # Outside a tag the version is the one of props/Version.props.
+      - name: Check the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $number = '(0|[1-9]\d{0,8})'
+          if ($env:GITHUB_REF_NAME -cnotmatch "^v$number\.$number\.$number(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$") { throw "$env:GITHUB_REF_NAME is not a version" }
+          "GenesisVersion=$($env:GITHUB_REF_NAME.Substring(1))" >> $env:GITHUB_ENV
+
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      # MSBuild reads GenesisVersion from the environment.
       - name: Build and run tests
         run: msbuild Genesis_Engine.sln /m /nologo /verbosity:minimal /p:Configuration=${{ matrix.configuration }} /p:Platform=x64
 
       - name: Package
         if: matrix.configuration == 'Release'
         shell: pwsh
-        run: |
-          $name = "Genesis_Engine-windows-x64"
-          New-Item -ItemType Directory -Path $name | Out-Null
-          Copy-Item binaries/Release/Genesis_Engine.exe, binaries/Release/SDL2.dll, binaries/Release/project.json -Destination $name
-          Copy-Item binaries/Release/assets, binaries/Release/licenses -Destination $name -Recurse
-          Copy-Item README.md, LICENSE -Destination $name
-          Compress-Archive -Path $name -DestinationPath "$name.zip"
+        run: tools/package.ps1 -Out . -Commit $env:GITHUB_SHA.Substring(0, 7)
 
       - name: Upload build
         if: matrix.configuration == 'Release'
@@ -53,9 +57,26 @@ jobs:
           name: Genesis_Engine-windows-x64
           path: Genesis_Engine-windows-x64.zip
 
-      - name: Publish release
-        if: matrix.configuration == 'Release' && startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+  # The only job that can write in the repository, and only for a tag.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v4
         with:
-          files: Genesis_Engine-windows-x64.zip
-          generate_release_notes: true
+          name: Genesis_Engine-windows-x64
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          preview=""
+          case "$GITHUB_REF_NAME" in *-*) preview="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" Genesis_Engine-windows-x64.zip --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes $preview
+          { echo "SHA-256 of the files"; echo '```'; sha256sum Genesis_Engine-windows-x64.zip; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

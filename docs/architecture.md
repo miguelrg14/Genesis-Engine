@@ -255,7 +255,7 @@ ImGui needs the window's events. `Input_System` accepts an event filter that see
 
 ### Continuous integration and releases
 
-`.github/workflows/build.yml` runs on GitHub's Windows runners with Visual Studio 2026 on every push and pull request: it builds Debug and Release, and the `Tests` project runs the unit tests as part of the build, so a failing test fails the workflow. Pushing a tag such as `v1.0.0` also packages `Genesis_Engine.exe`, `SDL2.dll`, the assets and the third-party licenses into a zip and publishes it as a GitHub release.
+`.github/workflows/build.yml` runs on GitHub's Windows runners with Visual Studio 2026 on every push and pull request: it builds Debug and Release, and the `Tests` project runs the unit tests as part of the build, so a failing test fails the workflow. Pushing a tag such as `v3.0.0` also leaves a draft of a GitHub release with the package (see [building.md](building.md#publishing-a-release)).
 
 ## Physics (phase 9)
 
@@ -494,6 +494,22 @@ Until here the engine opened one game, its demo. Now a game is a folder with `as
 **Build game.** `export_project` copies the program with the name of the game, its libraries and their licenses, and the assets, and marks the copy as `exported`. The program then starts with the first scene and `Debug_UI_System` locked: no editor, no console, no `editor.ini`. It only writes in an empty folder or over a game that it exported before, never over anything else.
 
 Limits: the code of the editor is still inside the program, although it cannot be opened. All the assets are copied, also the ones that no scene uses. A new project has the C++ scripts that were compiled into the program, which are those of the demo; its own logic is written in Lua (phase 24). The folder dialogs are the ones of Windows.
+
+## Versions and the package (phase 27)
+
+**The package runs on its own.** Every project of the solution links the C++ runtime statically, so the zip and the games made with *Build game* start on a PC without Visual Studio or its redistributable.
+
+**Version.** `core/Version` reads and orders `major.minor.patch[-preview]` as semver does. The one of the build comes from `props/Version.props`.
+
+**Projects know their version.** `project.json` has `"engine": "3.0.0"`, written when the project is created and when the editor saves a scene. Without it, the project is from before 3.0.0. Opening changes nothing. A project of a newer version asks before it opens.
+
+**What a newer version added is kept.** Components that this version does not know stay with their entity as JSON and are written back, also in copies of prefabs, as unknown scripts already did. Unknown keys of `project.json` are kept too. Limits: a new field inside a known component is still dropped, so are new keys inside `actions` and `layers`, and a reference to another entity inside an unknown component is not renumbered.
+
+**Shaders.** A shader is read from `assets/shaders` of the project if it is there, and else from `assets/shaders` beside the program, file by file, also when reloading. New projects have that folder empty, so they get the shaders of the engine that runs them. Older projects have copies and go on using them. *Build game* adds to the game the ones that the project does not have.
+
+**New projects.** `Genesis_Engine.exe --project <folder> --create <template> [--name <name>]` creates one and opens it. `empty` is what *New project* of the editor makes; `orb-arena` is a copy of the demo.
+
+**Picture.** Saving a scene writes `.genesis/picture.bmp`, 640x360, from the next image of the scene, drawn without the outlines of the selection and the colliders.
 
 ## Game interface (phase 20)
 

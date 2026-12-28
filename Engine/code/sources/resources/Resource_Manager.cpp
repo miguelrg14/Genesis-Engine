@@ -7,6 +7,7 @@
 #include "core/Log.hpp"
 #include "editor/Asset_List.hpp"
 #include "core/Platform.hpp"
+#include "core/Project.hpp"
 #include "renderer/Model_Loader.hpp"
 #include "ui/Font.hpp"
 
@@ -25,10 +26,8 @@ namespace engine
     namespace
     {
 
-        std::string read_text_file (const std::string & path)
+        std::string read_stream (std::ifstream file, const std::string & path)
         {
-            std::ifstream file (path, std::ios::binary);
-
             if (!file)
             {
                 throw std::runtime_error ("Resources: cannot open '" + path + "'");
@@ -37,6 +36,16 @@ namespace engine
             std::ostringstream content;
             content << file.rdbuf ();
             return content.str ();
+        }
+
+        std::string read_text_file (const std::string & path) { return read_stream (std::ifstream (path, std::ios::binary), path); }
+
+        /// One file of a shader. As a path: the folder of the engine can have accents.
+        std::string read_shader_file (const std::string & root, const std::string & file)
+        {
+            const std::filesystem::path path = find_shader_file (root, get_engine_assets (), file);
+
+            return read_stream (std::ifstream (path, std::ios::binary), platform::to_utf8 (path));
         }
 
         std::string describe_problem (const std::string & path, const std::exception & exception)
@@ -103,9 +112,7 @@ namespace engine
     {
         if (auto found = shaders.find (name); found != shaders.end ()) return found->second;
 
-        const std::string base = root + "shaders/" + name;
-
-        auto loaded = std::make_shared< Shader >(read_text_file (base + ".vert"), read_text_file (base + ".frag"), name);
+        auto loaded = std::make_shared< Shader >(read_shader_file (root, name + ".vert"), read_shader_file (root, name + ".frag"), name);
 
         log_info ("Resources: shader %s", name.c_str ());
 
@@ -532,14 +539,14 @@ namespace engine
         return to_pretty_text (library);
     }
 
-    bool Resource_Manager::has_changed (const std::string & path, std::size_t reader)
+    bool Resource_Manager::has_changed (const std::filesystem::path & file, const std::string & as)
     {
         std::error_code error;
-        const auto time = std::filesystem::last_write_time (path, error);
+        const auto time = std::filesystem::last_write_time (file, error);
 
         if (error) return false;                    // being replaced by an editor: next time
 
-        const auto [entry, is_new] = file_times.try_emplace (std::to_string (reader) + path, time);
+        const auto [entry, is_new] = file_times.try_emplace (as, time);
 
         return !is_new && std::exchange (entry->second, time) != time;
     }
@@ -548,16 +555,15 @@ namespace engine
     {
         for (auto & [name, shader] : shaders)
         {
-            const std::string base = root + "shaders/" + name;
-
-            const bool vertex   = has_changed (base + ".vert");
-            const bool fragment = has_changed (base + ".frag");
+            // Kept by name: a file of the project that takes the place of the one of the engine is a change too.
+            const bool vertex   = has_changed (find_shader_file (root, get_engine_assets (), name + ".vert"), "shader " + name + ".vert");
+            const bool fragment = has_changed (find_shader_file (root, get_engine_assets (), name + ".frag"), "shader " + name + ".frag");
 
             if (!vertex && !fragment) continue;
 
             try
             {
-                Shader fresh (read_text_file (base + ".vert"), read_text_file (base + ".frag"), name);
+                Shader fresh (read_shader_file (root, name + ".vert"), read_shader_file (root, name + ".frag"), name);
                 shader->take (fresh);
                 log_info ("Resources: shader %s reloaded", name.c_str ());
             }
@@ -571,7 +577,7 @@ namespace engine
         {
             for (auto & [path, texture] : textures[use])
             {
-                if (is_gltf (path) || !has_changed (root + path, use)) continue;
+                if (is_gltf (path) || !has_changed (root + path, std::to_string (use) + path)) continue;
 
                 try
                 {

@@ -29,14 +29,24 @@
 
 Every push to `main` runs [`.github/workflows/build.yml`](../.github/workflows/build.yml) on a GitHub Windows runner with Visual Studio 2026: Debug and Release builds plus the unit tests. The badge at the top of the README shows the result of the last run.
 
+## Version
+
+The version of the engine is in one place, [`props/Version.props`](../props/Version.props). It goes in the properties of the `.exe`, in *About* and in the first line of the log. A build for another version gives it on the command line: `/p:GenesisVersion=3.1.0`.
+
 ## Publishing a release
 
 ```text
-git tag v1.0.0
-git push origin v1.0.0
+git tag v3.0.0
+git push origin v3.0.0
 ```
 
-The workflow builds Release, packages `Genesis_Engine.exe`, `SDL2.dll`, `assets/`, the README, the license and the third-party licenses into `Genesis_Engine-windows-x64.zip`, and publishes it as a GitHub release for that tag.
+The tag has to be a version (`v3.0.0`, `v3.0.0-rc.1`), and that is the version of the build. The workflow builds Release and [`tools/package.ps1`](../tools/package.ps1) packs `Genesis_Engine.exe`, `SDL2.dll`, `project.json`, `assets/`, the README, the license, the third-party licenses and `version.json` into `Genesis_Engine-windows-x64.zip`. A second job, the only one that can write in the repository, leaves a **draft** release with it (a preview if the tag has a `-`). Read it, write the notes and publish it by hand on GitHub.
+
+To get the same files from a local Release build, without publishing anything:
+
+```text
+powershell -ExecutionPolicy Bypass -File tools/make_test_release.ps1 -Out <folder>
+```
 
 ## Where things go
 
@@ -61,12 +71,13 @@ Asset paths are relative to the working directory (`assets/...`). When you press
 
 ## Shared settings
 
-Compiler settings live in [`props/Common.props`](../props/Common.props) and are imported by every project: C++20, `/W4`, `/permissive-`, `/utf-8`, multi-processor compilation and the include paths for `Engine` and `libraries/`. Headers included with `<...>` are treated as external, so SDL and GLM do not add warnings.
+Compiler settings live in [`props/Common.props`](../props/Common.props) and are imported by every project: C++20, `/W4`, `/permissive-`, `/utf-8`, the static C++ runtime (`/MT`, `/MTd` in Debug), so the programs need no redistributable, multi-processor compilation and the include paths for `Engine` and `libraries/`. Headers included with `<...>` are treated as external, so SDL and GLM do not add warnings.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
 | `The build tools for v145 cannot be found` | Install the C++ workload of Visual Studio 2026, or right-click the solution → **Retarget solution** to an installed toolset. |
+| `LNK2016` when linking in Release, after an update of the compiler settings | The incremental link kept files of before: **Build → Rebuild Solution**. |
 | `SDL2.dll was not found` | Build again: the post-build step copies it next to the executable. |
 | Message box: `OpenGL 3.3 is not available` | Update the GPU driver. Remote desktop sessions and some VMs only expose OpenGL 1.1. |

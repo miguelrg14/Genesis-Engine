@@ -3,6 +3,7 @@
 
 #include "Scene_File.hpp"
 
+#include "Kept_Components.hpp"
 #include "components/Scene_Tags.hpp"
 #include "components/Transform.hpp"
 #include "core/Log.hpp"
@@ -210,6 +211,8 @@ namespace engine
 
         if (Script_Component * component = context.registry.try_get< Script_Component >(entity)) components[scripts_key] = scripts_to_json (context, *component, id_of);
 
+        if (const Kept_Components * kept = context.registry.try_get< Kept_Components >(entity)) components.update (kept->components);
+
         return components;
     }
 
@@ -271,6 +274,26 @@ namespace engine
             type.visit (registry, entity, writer);
 
             difference.components[type.name] = before ? take_fields (values, names) : std::move(values);
+        }
+
+        // The ones that nobody knows: compared as they are.
+
+        const Kept_Components * kept = registry.try_get< Kept_Components >(entity);
+
+        for (const auto & [name, object] : part.components.items ())
+        {
+            if (name != scripts_key && !context.types.find_component (name) && !(kept && kept->components.contains (name))) difference.removed.push_back (name);
+        }
+
+        if (kept)
+        {
+            for (const auto & [name, object] : kept->components.items ())
+            {
+                const auto before = part.components.find (name);
+
+                if (before == part.components.end ()) difference.components[name] = object;
+                else if (*before != object)           difference.components[name] = object.is_object () && before->is_object () ? take_fields (object, changed_fields (object, *before)) : object;
+            }
         }
 
         const auto         known_scripts = part.components.find (scripts_key);
@@ -597,7 +620,20 @@ namespace engine
 
             const Type_Registry::Component_Type * type = context.types.find_component (name);
 
-            if (!type) { log_warning ("Scene: unknown component '%s'", name.c_str ()); continue; }
+            if (!type)
+            {
+                log_warning ("Scene: unknown component '%s': it is kept", name.c_str ());
+
+                if (!context.registry.has< Kept_Components >(entity)) context.registry.add< Kept_Components >(entity);
+
+                Json & kept = context.registry.get< Kept_Components >(entity).components[name];
+
+                // In a copy of a prefab only the fields that are different arrive.
+                if (kept.is_object () && object.is_object ()) kept.update (object);
+                else                                          kept = object;
+
+                continue;
+            }
 
             Json_Reader reader (object, context.resources, entity_of);
             type->add   (context.registry, entity);
@@ -619,6 +655,8 @@ namespace engine
                 const Type_Registry::Component_Type * type = context.types.find_component (name.get< std::string >());
 
                 if (type && type->has (context.registry, entity)) type->remove (context.registry, entity);
+
+                if (Kept_Components * kept = context.registry.try_get< Kept_Components >(entity)) kept->components.erase (name.get< std::string >());
             }
         }
 

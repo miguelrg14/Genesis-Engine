@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only place with the version of the engine. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <PropertyGroup>
+    <GenesisVersion Condition="'$(GenesisVersion)'==''">3.0.0-dev</GenesisVersion>
+  </PropertyGroup>
+
+</Project>

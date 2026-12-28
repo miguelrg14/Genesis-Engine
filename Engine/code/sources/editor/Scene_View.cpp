@@ -3,6 +3,14 @@
 
 #include "Scene_View.hpp"
 
+#include "core/Log.hpp"
+#include "editor/Project_Picture.hpp"
+
+#include <glad/glad.h>
+
+#include <fstream>
+#include <vector>
+
 #include "Inspector_View.hpp"
 
 #include "Asset_Drag.hpp"
@@ -239,6 +247,27 @@ namespace engine
         const ImGuiViewport & screen = *ImGui::GetMainViewport ();
 
         ImGui::GetBackgroundDrawList ()->AddImage (ImTextureRef(ImTextureID(target.get_texture ())), screen.Pos, { screen.Pos.x + screen.Size.x, screen.Pos.y + screen.Size.y }, { 0.f, 1.f }, { 1.f, 0.f });
+    }
+
+    void Scene_View::save_picture (const std::filesystem::path & file) const
+    {
+        if (!target.get_texture ()) return;
+
+        std::vector< std::uint8_t > rgba (std::size_t(target.get_width ()) * std::size_t(target.get_height ()) * 4);
+
+        glBindFramebuffer (GL_READ_FRAMEBUFFER, target.get_buffer ());
+        glReadPixels      (0, 0, target.get_width (), target.get_height (), GL_RGBA, GL_UNSIGNED_BYTE, rgba.data ());
+        glBindFramebuffer (GL_READ_FRAMEBUFFER, 0);
+
+        const std::vector< std::uint8_t > picture = make_picture (rgba, target.get_width (), target.get_height ());
+
+        std::error_code error;
+        std::filesystem::create_directories (file.parent_path (), error);
+
+        std::ofstream output (file, std::ios::binary);
+        output.write (reinterpret_cast< const char * >(picture.data ()), std::streamsize(picture.size ()));
+
+        if (!output.flush ()) log_warning ("Editor: the picture of the project could not be written");
     }
 
     void Scene_View::apply_size ()

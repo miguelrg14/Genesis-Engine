@@ -4,6 +4,8 @@
 #include "core/Application.hpp"
 
 #include "core/Engine_Commands.hpp"
+#include "core/Log.hpp"
+#include "core/Version.hpp"
 #include "scripting/Lua_Script.hpp"
 
 #include <stdexcept>
@@ -51,6 +53,8 @@ namespace engine
                            physics_system, collision_system, ui_system, debug_ui_system, editor, console, log, project, input, actions }),
         present_system  (window)
     {
+        log_info ("Genesis Engine %s", get_engine_version ().to_text ().c_str ());
+
         resources.set_jobs (jobs);
         kernel   .set_jobs (jobs);
 

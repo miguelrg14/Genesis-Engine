@@ -269,3 +269,53 @@ TEST (scene_keeps_its_environment)
 
     CHECK (count == 1);
 }
+
+TEST (unknown_components_are_saved_again)
+{
+    Scene_World world;
+
+    world.scene.from_text (R"({ "entities": [ { "id": 0, "components": { "Name": { "value": "Box" }, "Wind": { "force": 3, "gusts": [1, 2] } } } ] })");
+
+    const std::string text = world.scene.to_text ();
+
+    CHECK (text.find ("\"Wind\"") != std::string::npos && text.find ("\"gusts\"") != std::string::npos);
+
+    Scene_World copy;
+    copy.scene.from_text (text);
+    CHECK (copy.scene.to_text () == text);
+
+    copy.scene.duplicate (copy.scene.find ("Box"));
+
+    const std::string twice = copy.scene.to_text ();
+    CHECK (twice.find ("\"Wind\"") != twice.rfind ("\"Wind\""));
+}
+
+TEST (unknown_components_of_a_prefab_and_of_its_copy_are_saved_again)
+{
+    const char * const path = "test_prefab_unknown.json";
+
+    Scene_World source;
+    source.scene.from_text (R"({ "entities": [ { "id": 0, "components": { "Name": { "value": "Kite" }, "Transform": {}, "Wind": { "force": 3, "side": 1 } } } ] })");
+    source.scene.save_prefab (source.scene.find ("Kite"), path);
+
+    // A copy changes one field, as a newer version writes it, and has another component of its own.
+    Scene_World world;
+    world.scene.from_text (R"({ "entities": [ { "id": 0, "prefab": "test_prefab_unknown.json", "components": { "Wind": { "force": 8 }, "Rain": { "drops": 5 } } } ] })");
+
+    const std::string text = world.scene.to_text ();
+
+    Scene_World copy;
+    copy.scene.from_text (text);
+
+    const std::string again    = copy.scene.to_text ();
+    const Entity      instance = copy.scene.find ("Kite");
+
+    copy.scene.revert_component (instance, "Wind");
+    const std::string reverted = copy.scene.to_text ();
+
+    std::remove (path);
+
+    CHECK (again == text);
+    CHECK (text.find ("\"force\"") != std::string::npos && text.find ("\"side\"") == std::string::npos && text.find ("\"Rain\"") != std::string::npos);
+    CHECK (reverted.find ("\"Wind\"") == std::string::npos && reverted.find ("\"Rain\"") != std::string::npos);
+}

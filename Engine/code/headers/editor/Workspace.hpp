@@ -193,6 +193,8 @@ namespace engine
         std::function< void () > waiting;                       // for an answer about the changes that are not saved
         std::string              waiting_for;
         std::function< void () > after_saving;
+        std::function< void () > after_picture;                 // what follows a save waits one frame for it
+        bool                     takes_picture = false;         // of the project, in the next image
         bool                     asks_name = false;
         bool                     asks_project = false;             // for the name of a new one
         std::string              problem;                          // that a dialog shows

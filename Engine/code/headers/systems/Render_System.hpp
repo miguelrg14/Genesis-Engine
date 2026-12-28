@@ -49,6 +49,7 @@ namespace engine
 
         bool       warned_no_camera = false;
         bool       wireframe        = false;
+        bool       clean            = false;
 
         Entity     current_camera = null_entity;
 
@@ -67,6 +68,10 @@ namespace engine
 
         bool        is_wireframe    () const { return wireframe; }
         void        set_wireframe   (bool enabled) { wireframe = enabled; }
+
+        /// The passes that draw helpers of the editor leave the image alone while it is clean.
+        bool        is_clean        () const { return clean; }
+        void        set_clean       (bool enabled) { clean = enabled; }
 
         /// Called every frame after the objects are drawn and before tone mapping.
         void add_pass (std::function< void () > pass) { passes.push_back (std::move(pass)); }

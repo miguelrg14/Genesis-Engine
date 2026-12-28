@@ -93,13 +93,14 @@ namespace engine
         Lua_Runtime      * scripts = nullptr;
         Audio         * audio   = nullptr;
         Input         * input   = nullptr;
-        const Project * project = nullptr;
+        Project * project = nullptr;
 
         Mode        mode = Mode::playing;
         Snapshot    before_playing;             // empty when the program started playing
         std::string edited_path;                // the scene that Stop goes back to: a script can load another
         Free_Camera camera;
         bool        stops_soon      = false;
+        bool        wants_picture   = false;    // after a save
         std::size_t folders_made    = 0;
         bool        has_edit_camera = false;    // false until the first time in edit mode
         Free_Camera edit_camera;
@@ -161,7 +162,7 @@ namespace engine
 
         /// Who has the mouse while playing, and if the game of the project takes it from its start.
         void set_audio (Audio & given_audio) { audio = &given_audio; }
-        void set_game (Input & given_input, const Project & given_project) { input = &given_input; project = &given_project; }
+        void set_game (Input & given_input, Project & given_project) { input = &given_input; project = &given_project; }
 
         void free_mouse ();                             // Escape: to use the windows without stopping
         void give_mouse ();                             // a click on the scene
@@ -204,6 +205,9 @@ namespace engine
         void redo  ();
         void save  ();
         void save_as (const std::string & path);
+
+        /// Whether it has saved since the last call: the picture of the project has to be taken again.
+        bool take_picture_request () { return std::exchange (wants_picture, false); }
 
         /// Loads another scene in the next frame. What is not saved is lost.
         void open  (const std::string & path);

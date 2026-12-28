@@ -130,6 +130,12 @@ exit 0</Command>
     <ClCompile Include="..\code\Game_Types.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The version in the properties of the .exe. -->
+    <ResourceCompile Include="Genesis_Engine.rc">
+      <PreprocessorDefinitions>GENESIS_VERSION_TEXT=\"$(GenesisVersion)\";GENESIS_VERSION_NUMBERS=$(GenesisVersion.Split('-')[0].Replace('.', ',')),0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
     <None Include="..\assets\shaders\lit.frag" />
     <None Include="..\assets\shaders\lit.vert" />
     <None Include="..\project.json" />

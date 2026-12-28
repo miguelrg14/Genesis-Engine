@@ -271,7 +271,7 @@ namespace engine
         rigid_box_material   = make ({ 0.35f, 0.65f, 1.00f });
         joint_material       = make ({ 1.00f, 0.45f, 0.90f });
 
-        render_system.add_pass ([this] { if (show_colliders) draw_colliders (); });
+        render_system.add_pass ([this] { if (show_colliders && !render_system.is_clean ()) draw_colliders (); });
 
         if (editor) editor->initialize ();
 

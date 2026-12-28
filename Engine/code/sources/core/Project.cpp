@@ -5,6 +5,7 @@
 
 #include "core/Log.hpp"
 #include "core/Platform.hpp"
+#include "core/Version.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -12,6 +13,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
@@ -110,6 +112,7 @@ namespace engine
         json["first_scene"] = first_scene;
         json["window"]      = { { "width", width }, { "height", height }, { "maximized", maximized }, { "vsync", vsync }, { "captures_mouse", captures_mouse } };
 
+        if (!engine.empty ()) json["engine"] = engine;
         if (is_exported) json["exported"] = true;
 
         Json & actions = json["actions"] = Json::object ();
@@ -137,6 +140,17 @@ namespace engine
             list.push_back (std::move(layer));
         }
 
+        if (!unknown.empty ())
+        {
+            const Json kept = Json::parse (unknown);         // items () does not keep a temporary alive
+
+            for (const auto & [key, value] : kept.items ())
+            {
+                if (key == "window") json[key].update (value);
+                else                 json[key] = value;
+            }
+        }
+
         return json.dump (2) + "\n";
     }
 
@@ -150,6 +164,20 @@ namespace engine
         project.name        = json.value ("name",        project.name);
         project.first_scene = json.value ("first_scene", project.first_scene);
         project.is_exported = json.value ("exported",    false);
+        project.engine      = json.value ("engine",      project.engine);
+
+        // shortcut: unknown keys inside "actions" and "layers" are not kept; keep them if a later version adds some.
+        Json unknown = json;
+
+        for (const char * const known : { "name", "first_scene", "exported", "engine", "actions", "layers" }) unknown.erase (known);
+
+        if (const auto window = unknown.find ("window"); window != unknown.end () && window->is_object ())
+        {
+            for (const char * const known : { "width", "height", "maximized", "vsync", "captures_mouse" }) window->erase (known);
+            if (window->empty ()) unknown.erase ("window");
+        }
+
+        if (!unknown.empty ()) project.unknown = unknown.dump ();
 
         if (const auto window = json.find ("window"); window != json.end ())
         {
@@ -224,41 +252,86 @@ namespace engine
         return result.empty () ? "Game" : result;
     }
 
-    void create_project (const fs::path & folder, const std::string & name, const fs::path & engine_assets)
+    std::filesystem::path get_engine_assets () { return platform::get_executable ().parent_path () / "assets"; }
+
+    fs::path find_shader_file (const fs::path & project_assets, const fs::path & engine_assets, const std::string & file)
     {
+        const fs::path own = project_assets / "shaders" / platform::from_utf8 (file);
+        std::error_code error;
+
+        return fs::exists (own, error) ? own : engine_assets / "shaders" / platform::from_utf8 (file);
+    }
+
+    void stamp_engine_version (const fs::path & folder)
+    {
+        if (!fs::exists (folder / Project::file_name)) return;
+
+        Project project = Project::load (folder);
+
+        if (const std::string version = get_engine_version ().to_text (); project.engine != version)
+        {
+            project.engine = version;
+            project.save (folder);
+        }
+    }
+
+    void create_project (const fs::path & folder, const std::string & name, const fs::path & engine_assets, const std::string & template_id)
+    {
+        const bool is_demo = template_id == "orb-arena";
+
+        if (!is_demo && template_id != "empty") throw std::runtime_error ("Project: there is no template " + template_id);
         if (fs::exists (folder) && !fs::is_empty (folder)) throw std::runtime_error ("Project: the folder " + platform::to_utf8 (folder) + " is not empty");
+
+        // The demo is read before anything is written.
+        std::optional< Project > demo;
+
+        if (is_demo) demo = Project::from_text (read_file (engine_assets.parent_path () / Project::file_name));
 
         const fs::path assets = folder / "assets";
 
-        for (const char * inside : { "animations", "models", "prefabs", "scenes", "scripts", "sounds", "textures" }) fs::create_directories (assets / inside);
-
-        fs::copy (engine_assets / "shaders", assets / "shaders", fs::copy_options::recursive);
-
-        write_file (assets / "materials.json",   "{\n  \"plain\": { \"shader\": \"lit\", \"color\": [0.82, 0.82, 0.82], \"roughness\": 0.6 }\n}\n");
-        write_file (assets / "scenes/main.json", get_default_scene ());
+        // "shaders" is for the own ones: without them, the ones of the engine are used.
+        for (const char * inside : { "animations", "models", "prefabs", "scenes", "scripts", "shaders", "sounds", "textures" }) fs::create_directories (assets / inside);
 
         Project project;
 
-        project.name        = name;
-        project.first_scene = "scenes/main.json";
-
-        // What almost every game has.
-
-        const auto bind = [] (std::vector< Binding > & list, std::initializer_list< const char * > texts)
+        if (demo)
         {
-            for (const char * text : texts) list.push_back (Binding::from_text (text).value ());
-        };
+            for (const fs::directory_entry & entry : fs::directory_iterator (engine_assets))
+            {
+                if (entry.path ().filename () != "shaders") fs::copy (entry.path (), assets / entry.path ().filename (), fs::copy_options::recursive);
+            }
 
-        Input_Action & move = project.input.add ("move", true);
-        bind (move.up,     { "key:W", "key:Up"    });
-        bind (move.down,   { "key:S", "key:Down"  });
-        bind (move.left,   { "key:A", "key:Left"  });
-        bind (move.right,  { "key:D", "key:Right" });
-        bind (move.sticks, { "stick:left" });
+            project             = std::move(*demo);
+            project.is_exported = false;
+        }
+        else
+        {
+            write_file (assets / "materials.json",   "{\n  \"plain\": { \"shader\": \"lit\", \"color\": [0.82, 0.82, 0.82], \"roughness\": 0.6 }\n}\n");
+            write_file (assets / "scenes/main.json", get_default_scene ());
 
-        bind (project.input.add ("jump").press, { "key:Space",      "pad:a" });
-        bind (project.input.add ("run") .press, { "key:Left Shift", "trigger:right" });
-        bind (project.input.add ("leave").press, { "key:Escape" });
+            project.first_scene = "scenes/main.json";
+
+            // What almost every game has.
+
+            const auto bind = [] (std::vector< Binding > & list, std::initializer_list< const char * > texts)
+            {
+                for (const char * text : texts) list.push_back (Binding::from_text (text).value ());
+            };
+
+            Input_Action & move = project.input.add ("move", true);
+            bind (move.up,     { "key:W", "key:Up"    });
+            bind (move.down,   { "key:S", "key:Down"  });
+            bind (move.left,   { "key:A", "key:Left"  });
+            bind (move.right,  { "key:D", "key:Right" });
+            bind (move.sticks, { "stick:left" });
+
+            bind (project.input.add ("jump").press, { "key:Space",      "pad:a" });
+            bind (project.input.add ("run") .press, { "key:Left Shift", "trigger:right" });
+            bind (project.input.add ("leave").press, { "key:Escape" });
+        }
+
+        project.name   = name;
+        project.engine = get_engine_version ().to_text ();
 
         project.save (folder);
     }
@@ -289,6 +362,12 @@ namespace engine
         constexpr auto replace = fs::copy_options::overwrite_existing | fs::copy_options::recursive;
 
         fs::copy (folder / "assets", destination / "assets", replace);
+
+        // The shaders that the project does not have come from the engine: the game takes them with it.
+        if (const fs::path shaders = executable.parent_path () / "assets/shaders"; fs::exists (shaders))
+        {
+            fs::copy (shaders, destination / "assets/shaders", fs::copy_options::skip_existing | fs::copy_options::recursive);
+        }
         fs::copy (executable, destination / platform::from_utf8 (to_file_name (project.name) + ".exe"), replace);
 
         for (const fs::directory_entry & entry : fs::directory_iterator (executable.parent_path ()))
