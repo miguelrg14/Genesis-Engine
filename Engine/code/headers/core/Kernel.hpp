@@ -66,6 +66,9 @@ namespace engine
         void run  ();
         void stop () { stop_requested = true; }
 
+        /// One more frame from inside a task that is waiting, which runs alone: the tasks after it.
+        void run_inner_frame ();
+
         /// While it is false, the tasks marked with set_simulation are skipped.
         void set_simulation_running (bool value) { simulation_running = value; }
 
@@ -88,7 +91,7 @@ namespace engine
 
     private:
 
-        void run_tasks      (bool simulate);
+        void run_tasks      (bool simulate, std::size_t first = 0);
         void run_group      ();
         void insert_sorted  (Task & task);
         bool contains       (const Task & task) const;

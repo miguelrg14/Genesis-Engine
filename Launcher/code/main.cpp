@@ -5,6 +5,7 @@
 
 #include <core/Platform.hpp>
 #include <core/Window.hpp>
+#include <core/Window_Drag.hpp>
 
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
@@ -110,6 +111,29 @@ namespace
             SDL_VERSION (&info.version);
             if (SDL_GetWindowWMInfo (window.get_handle (), &info)) SetPropW (info.info.win.window, mark.c_str (), reinterpret_cast< HANDLE >(1));
 
+            const auto draw = [&]
+            {
+                int width = 0, height = 0;
+                SDL_GL_GetDrawableSize (window.get_handle (), &width, &height);
+
+                ImGui_ImplOpenGL3_NewFrame ();
+                ImGui_ImplSDL2_NewFrame    ();
+                ImGui::NewFrame            ();
+
+                app.draw (window.get_screen_scale ());
+
+                ImGui::Render ();
+
+                glViewport   (0, 0, width, height);
+                glClearColor (0.f, 0.f, 0.f, 1.f);
+                glClear      (GL_COLOR_BUFFER_BIT);
+
+                ImGui_ImplOpenGL3_RenderDrawData (ImGui::GetDrawData ());
+                window.swap_buffers ();
+            };
+
+            engine::Window_Drag drag (window.get_handle (), draw);
+
             bool running = true, had_focus = true;
             int  frames  = 4;                               // ImGui needs some after what happens
 
@@ -141,6 +165,8 @@ namespace
                     if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) window.on_resize (unsigned(event.window.data1), unsigned(event.window.data2));
                 }
 
+                drag.finish ();
+
                 // Coming back: the editor may have changed the projects.
                 const bool has_focus = (SDL_GetWindowFlags (window.get_handle ()) & SDL_WINDOW_INPUT_FOCUS) != 0;
 
@@ -157,23 +183,7 @@ namespace
                     continue;
                 }
 
-                int width = 0, height = 0;
-                SDL_GL_GetDrawableSize (window.get_handle (), &width, &height);
-
-                ImGui_ImplOpenGL3_NewFrame ();
-                ImGui_ImplSDL2_NewFrame    ();
-                ImGui::NewFrame            ();
-
-                app.draw (window.get_screen_scale ());
-
-                ImGui::Render ();
-
-                glViewport   (0, 0, width, height);
-                glClearColor (0.f, 0.f, 0.f, 1.f);
-                glClear      (GL_COLOR_BUFFER_BIT);
-
-                ImGui_ImplOpenGL3_RenderDrawData (ImGui::GetDrawData ());
-                window.swap_buffers ();
+                draw ();
 
                 // Vsync may be off in the driver: never more often than it is needed.
                 SDL_Delay (10);

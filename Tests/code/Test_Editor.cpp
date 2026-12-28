@@ -144,6 +144,39 @@ TEST (kernel_pauses_only_the_simulation)
     CHECK (game.times == 4);
 }
 
+TEST (kernel_runs_a_frame_from_inside_a_task_that_waits)
+{
+    // Like the events, while a border of the window is dragged.
+    struct Waiting final : Task
+    {
+        Kernel & kernel;
+        int      times = 0;
+
+        explicit Waiting (Kernel & given_kernel) : Task ("Waiting", 10), kernel(given_kernel) {}
+
+        void execute (float ) override
+        {
+            ++times;
+            kernel.run_inner_frame ();
+            kernel.run_inner_frame ();
+            kernel.stop ();
+            kernel.run_inner_frame ();              // nothing: it is ending
+        }
+    };
+
+    Kernel  kernel;
+    Counter before (5), after (20), last (30);
+    Waiting waiting (kernel);
+
+    for (Task * task : std::initializer_list< Task * >{ &before, &waiting, &after, &last }) kernel.add (*task);
+
+    kernel.run ();
+
+    CHECK (before.times == 1 && waiting.times == 1);
+    CHECK (after.times == 3 && last.times == 3);    // two inside and the one that was going on
+    CHECK (kernel.get_frame_count () == 3);
+}
+
 TEST (duplicate_copies_the_branch_and_keeps_outside_references)
 {
     Registry      registry;
