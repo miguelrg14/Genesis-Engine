@@ -4,6 +4,7 @@
 #pragma once
 
 #include "core/Task.hpp"
+#include "core/Window_Drag.hpp"
 
 #include <SDL.h>
 #include <functional>
@@ -32,6 +33,7 @@ namespace engine
         Window       & window;
         Kernel       & kernel;
         Event_Filter   filter;
+        Window_Drag    drag;
 
         SDL_GameController * gamepad    = nullptr;
         bool                 took_mouse = false;
@@ -47,6 +49,7 @@ namespace engine
 
     private:
 
+        void draw_dragged       ();
         void connect_gamepad    (int device);
         void disconnect_gamepad (SDL_JoystickID id);
     };

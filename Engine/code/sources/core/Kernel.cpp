@@ -84,14 +84,27 @@ namespace engine
         log_info ("Kernel: stopped after %llu frames", static_cast< unsigned long long >(frame_count));
     }
 
-    void Kernel::run_tasks (bool simulate)
+    void Kernel::run_inner_frame ()
+    {
+        if (!running || stop_requested || group.size () != 1) return;
+
+        const std::vector< std::size_t > waiting = std::exchange (group, {});
+
+        update_timing ();
+        run_tasks     (simulation_running || std::exchange (simulation_step, false), waiting.front () + 1);
+
+        ++frame_count;
+        group = waiting;
+    }
+
+    void Kernel::run_tasks (bool simulate, std::size_t first)
     {
         // Priorities still decide the order: a group only takes tasks that follow one another,
         // and ends at the first one that cannot run with those it already has.
 
         group.clear ();
 
-        for (std::size_t i = 0; i < tasks.size (); ++i)
+        for (std::size_t i = first; i < tasks.size (); ++i)
         {
             if (!simulate && tasks[i]->is_simulation ()) continue;
 

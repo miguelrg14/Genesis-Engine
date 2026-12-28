@@ -16,13 +16,25 @@ namespace engine
         Task  ("Input_System", Priority::input),
         input (given_input ),
         window(given_window),
-        kernel(given_kernel)
+        kernel(given_kernel),
+        drag  (given_window.get_handle (), [this] { draw_dragged (); })
     {
     }
 
     Input_System::~Input_System ()
     {
         if (gamepad) SDL_GameControllerClose (gamepad);
+    }
+
+    void Input_System::draw_dragged ()
+    {
+        // The event of the new size waits until the mouse is let go.
+        int width, height;
+        SDL_GL_GetDrawableSize (window.get_handle (), &width, &height);
+        window.on_resize (unsigned(width), unsigned(height));
+
+        kernel.run_inner_frame ();
+        input .begin_frame     ();                              // what was just pressed is seen once
     }
 
     void Input_System::connect_gamepad (int device)
@@ -196,6 +208,8 @@ namespace engine
                 }
             }
         }
+
+        drag.finish ();
 
         // The pointer jumps when it is taken or let go: that is not the player turning.
         if (changed) input.mouse_delta = { 0, 0 };
