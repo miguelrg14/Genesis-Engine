@@ -10,7 +10,11 @@ A small game engine written from scratch in **C++20 and OpenGL 3.3 (Core Profile
 
 It revisits the final assignment of the *Graphics Engines and Plugins* course (Game Design & Development degree): a task kernel, an entity/component subsystem and a messaging subsystem, split into an `Engine` static library and a `Game` executable. This version replaces the object-oriented entity model of the original assignment with a real ECS, and draws with my own renderer from [VS_3D-Renderer](https://github.com/miguelrg14/VS_3D-Renderer).
 
-**[Download the latest build](https://github.com/miguelrg14/Genesis-Engine/releases/latest)** (Windows x64, unzip and run the program; Visual Studio is not needed).
+**Start with the launcher:** download `Genesis_Launcher.exe` from the [latest release](https://github.com/miguelrg14/Genesis-Engine/releases/latest) (Windows x64, one file, Visual Studio is not needed). It installs versions of the engine, without administrator rights, and keeps your projects in one place. It needs version 3.0.0 or newer of the engine, **which is not published yet**: until then, [build it from the code](#building).
+
+Windows may say that it does not know this program, because it is not signed. *More info > Run anyway*. Its SHA-256 is on the release page, and it is built by GitHub Actions from this code.
+
+Without the launcher, unzip `Genesis_Engine-windows-x64.zip` of the same page and run `Genesis_Engine.exe`.
 
 ---
 
@@ -31,6 +35,7 @@ It revisits the final assignment of the *Graphics Engines and Plugins* course (G
 | **Game interface** | Text, images, buttons and bars as components, with anchors for any screen size, moved with the mouse in the scene. Vertical, horizontal and grid layouts, lists with scroll, elements that fit their content, and a preview on phones, tablets and monitors with their safe areas. Menus work with mouse, keyboard and gamepad; a button can do the same as any input action. |
 | **Sound and particles** | Own mixer with volume, pitch and position over SDL audio; instanced particles with emitters in the scene, whose size and colour over their life are a curve and a gradient. |
 | **Projects** | A game is a folder with its assets and a `project.json`. *Build game* writes a folder with the finished game, which starts without the editor. |
+| **Launcher** | One `.exe` that installs versions of the engine from the releases of this repository, checking the SHA-256 of each download, opens each project with the version that made it, keeps a copy before a newer one touches it, and makes new projects. |
 | **Input** | Keyboard, mouse and gamepad, as actions with a name (`jump`, `move`) whose keys are changed in the editor. |
 | **Scripts** | Gameplay logic as C++ classes or as [Lua files of the project](docs/scripting.md) attached to entities (`on_create`, `on_update`, `on_destroy`), several per entity, deferred destruction. Lua scripts are made and added from the editor, show their fields in the inspector and are reloaded while the game runs. |
 | **Events** | Typed publish/subscribe: any struct is an event, delivered once per frame; subscribing and unsubscribing from inside a handler is safe. |
@@ -41,7 +46,7 @@ It revisits the final assignment of the *Graphics Engines and Plugins* course (G
 | **Profiler** | What each thread and the graphics card did in each of the last 300 frames, with a pause at the first slow one. Traces open in Perfetto. |
 | **Console** | Log and commands with completion: open scenes, spawn prefabs, read and change any field of an entity. The game adds its own. |
 | **Asset browser** | Thumbnails of models, materials and textures, dragged to the scene or to a field; a material is edited with a double click and deleted after choosing what takes its place. Materials, which live in one file, are shown in their own folder. Folders with a menu on the right button to create, add, copy, move and delete, favourites, sorting, back and forward, and files dropped from Windows. What is moved or renamed is changed in everything that uses it; what is deleted goes to the recycle bin. |
-| **Tests and CI** | 523 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
+| **Tests and CI** | 554 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The editor: a bar of liquid paint in many colours, the hierarchy at the left, the arena in the middle with the handles of the selected object, the inspector at the right with a coloured card for each component, and the materials as spheres at the bottom" width="900">
@@ -244,8 +249,9 @@ Full write-up of each part in **[docs/architecture.md](docs/architecture.md)**.
 Genesis_Engine/
 ├── Genesis_Engine.sln
 ├── props/Common.props        # settings shared by every project (C++20, /W4, paths)
-├── Engine/                   # static library: core/, ecs/, components/, systems/, scripting/, events/, scene/, renderer/, animation/, audio/, editor/, resources/
+├── Engine/                   # static library: core/, ecs/, components/, systems/, scripting/, events/, scene/, renderer/, animation/, audio/, editor/, resources/, launcher/
 ├── Game/                     # the demo: scene, gameplay scripts, assets and shaders
+├── Launcher/                 # installs versions and opens projects; its logic is in Engine/launcher
 ├── Tests/                    # unit tests, run after every build
 ├── tools/                    # packaging, and the scripts that generate the sounds and the relief of the textures
 ├── libraries/                # third-party code, each with its license

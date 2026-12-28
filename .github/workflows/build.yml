@@ -48,14 +48,16 @@ jobs:
       - name: Package
         if: matrix.configuration == 'Release'
         shell: pwsh
-        run: tools/package.ps1 -Out . -Commit $env:GITHUB_SHA.Substring(0, 7)
+        run: |
+          tools/package.ps1 -Out publish -Commit $env:GITHUB_SHA.Substring(0, 7)
+          Copy-Item binaries/Release/Genesis_Launcher.exe publish
 
       - name: Upload build
         if: matrix.configuration == 'Release'
         uses: actions/upload-artifact@v4
         with:
           name: Genesis_Engine-windows-x64
-          path: Genesis_Engine-windows-x64.zip
+          path: publish
 
   # The only job that can write in the repository, and only for a tag.
   release:
@@ -78,5 +80,5 @@ jobs:
         run: |
           preview=""
           case "$GITHUB_REF_NAME" in *-*) preview="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" Genesis_Engine-windows-x64.zip --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes $preview
-          { echo "SHA-256 of the files"; echo '```'; sha256sum Genesis_Engine-windows-x64.zip; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          gh release create "$GITHUB_REF_NAME" Genesis_Engine-windows-x64.zip Genesis_Launcher.exe --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes $preview
+          { echo "SHA-256 of the files"; echo '```'; sha256sum Genesis_Engine-windows-x64.zip Genesis_Launcher.exe; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -11,7 +11,7 @@
 1. Clone the repository.
 2. Open `Genesis_Engine.sln`.
 3. Pick the `x64` platform and `Debug` or `Release`.
-4. Press **F5**. `Game` is the startup project; it references `Engine`, which references `Bullet`, so the libraries build first. The first build compiles Bullet (about 150 files); later ones reuse it.
+4. Press **F5**. To run the launcher, start the `Launcher` project, or `binaries/<Configuration>/Genesis_Launcher.exe`. `Game` is the startup project; it references `Engine`, which references `Bullet`, so the libraries build first. The first build compiles Bullet (about 150 files); later ones reuse it.
 
 ## Manifest
 
@@ -40,13 +40,15 @@ git tag v3.0.0
 git push origin v3.0.0
 ```
 
-The tag has to be a version (`v3.0.0`, `v3.0.0-rc.1`), and that is the version of the build. The workflow builds Release and [`tools/package.ps1`](../tools/package.ps1) packs `Genesis_Engine.exe`, `SDL2.dll`, `project.json`, `assets/`, the README, the license, the third-party licenses and `version.json` into `Genesis_Engine-windows-x64.zip`. A second job, the only one that can write in the repository, leaves a **draft** release with it (a preview if the tag has a `-`). Read it, write the notes and publish it by hand on GitHub.
+The tag has to be a version (`v3.0.0`, `v3.0.0-rc.1`), and that is the version of the build. The workflow builds Release and [`tools/package.ps1`](../tools/package.ps1) packs `Genesis_Engine.exe`, `SDL2.dll`, `project.json`, `assets/`, the README, the license, the third-party licenses and `version.json` into `Genesis_Engine-windows-x64.zip`. A second job, the only one that can write in the repository, leaves a **draft** release with it and with `Genesis_Launcher.exe` (a preview if the tag has a `-`). The launcher only installs a release whose zip has that exact name. Read it, write the notes and publish it by hand on GitHub.
 
 To get the same files from a local Release build, without publishing anything:
 
 ```text
 powershell -ExecutionPolicy Bypass -File tools/make_test_release.ps1 -Out <folder>
 ```
+
+The launcher installs from that folder, without the network and without a release, with `Genesis_Launcher.exe --releases <folder>`; a yellow strip says so. To try it without touching your own projects and versions, set the environment variable `GENESIS_USER` to an empty folder first: everything that the launcher and the engine write goes inside it.
 
 ## Where things go
 
@@ -55,7 +57,7 @@ powershell -ExecutionPolicy Bypass -File tools/make_test_release.ps1 -Out <folde
 | `build/lib/<Configuration>/Engine.lib` | The engine static library |
 | `build/lib/<Configuration>/Bullet.lib` | Bullet, built by `libraries/bullet/project/Bullet.vcxproj` |
 | `build/<Project>/<Configuration>/` | Intermediate files (`.obj`, logs) |
-| `binaries/<Configuration>/` | `Genesis_Engine.exe`, `Genesis_Engine_Tests.exe`, `SDL2.dll` and a copy of `Game/assets/` |
+| `binaries/<Configuration>/` | `Genesis_Engine.exe`, `Genesis_Launcher.exe`, `Genesis_Engine_Tests.exe`, `SDL2.dll` and a copy of `Game/assets/` |
 
 Both `build/` and `binaries/` are ignored by Git.
 

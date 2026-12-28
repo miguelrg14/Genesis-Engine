@@ -17,6 +17,18 @@ namespace engine::platform
     /// The folder of what belongs to the user: GENESIS_USER, or %APPDATA%/Genesis Engine.
     std::filesystem::path get_user_folder ();
 
+    /// What the launcher installs and keeps: %LOCALAPPDATA%/Genesis Engine, or "Local" in GENESIS_USER.
+    std::filesystem::path get_local_folder ();
+
+    /// The documents of the user, or "Documents" in GENESIS_USER.
+    std::filesystem::path get_documents_folder ();
+
+    /// Whether that program is running.
+    bool is_in_use (const std::filesystem::path & program);
+
+    /// Opens a page in the browser, only if it is of https://github.com/.
+    void open_page (const std::string & address);
+
     /// Starts another program and does not wait for it. False if it could not start.
     bool launch (const std::filesystem::path & executable, const std::vector< std::string > & arguments, const std::filesystem::path & working_folder);
 

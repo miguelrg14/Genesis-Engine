@@ -757,6 +757,22 @@ A script of the project is a `.lua` file of its assets ([how to write one](scrip
 
 Limits: the bones of a frame go in one texture buffer, and OpenGL 3.3 only promises room for 682 foxes; past what the card holds, characters are drawn without moving. There is no root motion, no two-dimensional blend and no additive layers. The ray of a foot reaches 0.4 units up or down, and does not see what moves.
 
+### The launcher
+
+`Genesis_Launcher.exe` is one file with nothing beside it. `SDL2.dll` travels inside it as a resource: at the start it is written to `%LOCALAPPDATA%/Genesis Engine/Launcher/SDL2-<version>/`, loaded by its full path (`/DELAYLOAD`), and the DLL search is limited to System32. The window uses the widgets, paint and themes of the editor without `Application` or the renderer. All that decides something is in `Engine/launcher`, without SDL or ImGui, so the tests reach it.
+
+**What it installs.** Only releases of this repository, asked by its number so that a rename does not break it. A release can be installed if it has `Genesis_Engine-windows-x64.zip`, served from `github.com` over HTTPS, at most 500 MB, with the SHA-256 that the API gives. The order is: clear `Versions/.partial`; check the free space; download; check size and SHA-256; check every name before writing the first file; unpack checking the CRC of each one; write `installed.json`; rename to `Versions/<version>`. The rename is the only moment in which the version exists, so a cancel or a power cut leaves only `.partial`, which is deleted at the next start. Nothing is executed while installing. Only a folder that the launcher installed can be removed, never while its program runs, and it goes to the recycle bin.
+
+**The zip reader** is its own, over the inflate of stb that the engine already has. It refuses names that leave the folder, drives, reserved names of Windows, trailing dots and spaces, repeated names, links, more than 10,000 files, more than 1 GB in one or 2 GB in all.
+
+**Projects.** The list joins `projects.json` with the recent ones of the editor. `choose` decides which installed version opens one: the one that made it if it is there; a newer or older one only after asking, and then a copy of what the engine rewrites goes to `%LOCALAPPDATA%/Genesis Engine/Backups/`, the last five of each project.
+
+**Threads.** Each long task (asking GitHub, installing) is one `jthread` with a stop token; the window takes the results between frames. The paint moves only with focus, and without focus or a task the launcher waits for events.
+
+**One at a time.** A named mutex per user folder; a second launcher brings the first to the front and ends.
+
+Limits: it does not update itself, is not in the Start menu and cannot check the files of a version from the window yet. It is not signed. The copy of a project is made while the window waits.
+
 ## Modules so far
 
 | Module | Files | Responsibility |
@@ -792,6 +808,7 @@ Limits: the bones of a frame go in one texture buffer, and OpenGL 3.3 only promi
 | `core/Task` | `Task.hpp` | Base class of every per-frame task: name, priority, access, `initialize` / `execute(dt)` / `complete` / `finalize`. Priority constants. |
 | `core/Project`, `Input_Map` | | Description of a game, new projects, finished games, and the actions of the player. |
 | `core/Platform` | `Platform.hpp/.cpp` | What depends on Windows: other programs, file and folder dialogs, the recycle bin. |
+| `launcher/*` | `Releases`, `Zip`, `Download`, `Versions`, `Open_Choice`, `Project_List`, `Backup` | The logic of the launcher: releases, safe unpacking and download, installed versions, projects. |
 | `core/Kernel` | `Kernel.hpp/.cpp` | Main loop, priority-sorted task list, deferred add/remove, delta time, FPS. |
 | `core/Timer` | `Timer.hpp` | Elapsed seconds over `std::chrono::steady_clock`. |
 | `core/Input` | `Input.hpp` | Keyboard, mouse and gamepad state for the current frame. |

@@ -7,11 +7,14 @@
 param
 (
     [Parameter(Mandatory)] [string] $Out,
-    [string] $Binaries = "$PSScriptRoot/../binaries/Release",
+    [string] $Binaries,
     [string] $Commit   = ''
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Windows PowerShell 5.1 has no $PSScriptRoot yet in the defaults of the parameters.
+if (-not $Binaries) { $Binaries = "$PSScriptRoot/../binaries/Release" }
 
 $name  = 'Genesis_Engine-windows-x64'
 $root  = Resolve-Path "$PSScriptRoot/.."

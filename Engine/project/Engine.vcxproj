@@ -222,6 +222,13 @@
     <ClInclude Include="..\code\sources\scripting\Kept_Script.hpp" />
     <ClInclude Include="..\code\sources\scripting\Lua_State.hpp" />
     <ClInclude Include="..\code\sources\animation\Graph_Binding.hpp" />
+    <ClInclude Include="..\code\headers\launcher\Backup.hpp" />
+    <ClInclude Include="..\code\headers\launcher\Download.hpp" />
+    <ClInclude Include="..\code\headers\launcher\Open_Choice.hpp" />
+    <ClInclude Include="..\code\headers\launcher\Project_List.hpp" />
+    <ClInclude Include="..\code\headers\launcher\Releases.hpp" />
+    <ClInclude Include="..\code\headers\launcher\Versions.hpp" />
+    <ClInclude Include="..\code\headers\launcher\Zip.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\code\sources\components\Transform.cpp" />
@@ -386,6 +393,13 @@
     <ClCompile Include="..\code\sources\ui\Font.cpp" />
     <ClCompile Include="..\code\sources\ui\Ui_Layout.cpp" />
     <ClCompile Include="..\code\sources\ui\Ui_Renderer.cpp" />
+    <ClCompile Include="..\code\sources\launcher\Backup.cpp" />
+    <ClCompile Include="..\code\sources\launcher\Download.cpp" />
+    <ClCompile Include="..\code\sources\launcher\Open_Choice.cpp" />
+    <ClCompile Include="..\code\sources\launcher\Project_List.cpp" />
+    <ClCompile Include="..\code\sources\launcher\Releases.cpp" />
+    <ClCompile Include="..\code\sources\launcher\Versions.cpp" />
+    <ClCompile Include="..\code\sources\launcher\Zip.cpp" />
     <ClCompile Include="..\..\libraries\imgui\source\imgui.cpp">
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <SDLCheck>false</SDLCheck>

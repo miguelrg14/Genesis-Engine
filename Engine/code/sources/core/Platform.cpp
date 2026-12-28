@@ -128,6 +128,43 @@ namespace engine::platform
         return std::filesystem::path(read_variable (L"APPDATA")) / "Genesis Engine";
     }
 
+    std::filesystem::path get_local_folder ()
+    {
+        if (const std::wstring folder = read_variable (L"GENESIS_USER"); !folder.empty ()) return std::filesystem::path(folder) / "Local";
+
+        return std::filesystem::path(read_variable (L"LOCALAPPDATA")) / "Genesis Engine";
+    }
+
+    std::filesystem::path get_documents_folder ()
+    {
+        if (const std::wstring folder = read_variable (L"GENESIS_USER"); !folder.empty ()) return std::filesystem::path(folder) / "Documents";
+
+        PWSTR                 path = nullptr;
+        std::filesystem::path documents;
+
+        if (SUCCEEDED (SHGetKnownFolderPath (FOLDERID_Documents, 0, nullptr, &path))) documents = path;
+
+        CoTaskMemFree (path);
+
+        return documents;
+    }
+
+    bool is_in_use (const std::filesystem::path & program)
+    {
+        // Windows lets the folder of a running program be renamed, but not its file be written.
+        const HANDLE file = CreateFileW (program.c_str (), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+
+        if (file == INVALID_HANDLE_VALUE) return GetLastError () == ERROR_SHARING_VIOLATION || GetLastError () == ERROR_USER_MAPPED_FILE;
+
+        CloseHandle (file);
+        return false;
+    }
+
+    void open_page (const std::string & address)
+    {
+        if (address.starts_with ("https://github.com/")) ShellExecuteW (nullptr, L"open", from_utf8 (address).c_str (), nullptr, nullptr, SW_SHOWNORMAL);
+    }
+
     bool recycle (const std::filesystem::path & path)
     {
         // The list of files ends with two zeros.

@@ -8,10 +8,13 @@
 param
 (
     [Parameter(Mandatory)] [string] $Out,
-    [string] $Binaries = "$PSScriptRoot/../binaries/Release"
+    [string] $Binaries
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Windows PowerShell 5.1 has no $PSScriptRoot yet in the defaults of the parameters.
+if (-not $Binaries) { $Binaries = "$PSScriptRoot/../binaries/Release" }
 
 $zip     = Get-Item -LiteralPath (& "$PSScriptRoot/package.ps1" -Out $Out -Binaries $Binaries -Commit 'local')
 $version = (Get-Item -LiteralPath (Join-Path $Binaries 'Genesis_Engine.exe')).VersionInfo.ProductVersion
