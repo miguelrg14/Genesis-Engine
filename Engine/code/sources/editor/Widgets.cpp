@@ -84,7 +84,8 @@ namespace engine::ui
                 needed += ImGui::TabItemCalcSize (text.c_str (), true).x + ImGui::GetStyle ().ItemInnerSpacing.x;
             }
 
-            return needed > node->Size.x;
+            // Measured with the letters of this screen: the other one may have another scale.
+            return needed * window->Viewport->DpiScale / ImGui::GetWindowDpiScale () > node->Size.x;
         }
 
         /// A docked panel whose tab is not the one in front.
@@ -1496,6 +1497,8 @@ namespace engine::ui
 
         draw_row_icon (list, icon, picture_at, picture, tint, open);
 
+        list.PushClipRect (corner, { corner.x + width - dots, corner.y + height }, true);     // a narrow card: not over the dots
+
         ImGui::PushFont (bold_font, 0.f);
         list.AddText    ({ corner.x + em () * 3.05f, corner.y + (height - ImGui::GetTextLineHeight ()) * 0.5f }, color (theme ().text), label, ImGui::FindRenderedTextEnd (label));
         ImGui::PopFont  ();
@@ -1506,6 +1509,8 @@ namespace engine::ui
             list.AddCircleFilled ({ x, corner.y + height * 0.5f }, em () * 0.2f, color (Tint::teal));
             if (hovered) ImGui::SetTooltip ("It is not like the prefab");
         }
+
+        list.PopClipRect ();
 
         ImGui::SetCursorPos ({ em () * 0.6f, height + (open ? em () * 0.45f : 0.f) });
 
@@ -1560,11 +1565,26 @@ namespace engine::ui
 
         if (behind) ImGui::PushStyleColor (ImGuiCol_Text, color (theme ().dim));
 
+        // Outside the main window a panel is in a window of Windows, with its frame and its place in the task
+        // bar, and tabs that dock with the others.
+        if (!(flags & ImGuiWindowFlags_NoDocking))
+        {
+            ImGuiWindowClass real_window;
+
+            real_window.ViewportFlagsOverrideClear = ImGuiViewportFlags_NoDecoration | ImGuiViewportFlags_NoTaskBarIcon;
+            real_window.DockingAlwaysTabBar        = true;
+
+            ImGui::SetNextWindowClass (&real_window);
+        }
+
         const bool visible = ImGui::Begin (title.c_str (), compact ? nullptr : open, flags | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoFocusOnAppearing);
 
         ImGui::PopStyleColor (behind ? 6 : 5);
 
         ImGuiWindow & window = *ImGui::GetCurrentWindow ();
+
+        // Closing the window of Windows closes all its panels, also the ones whose tab has no button.
+        if (open && window.Viewport != ImGui::GetMainViewport () && window.Viewport->PlatformRequestClose) *open = false;
 
         const float size = em ();
 

@@ -154,11 +154,23 @@ namespace engine
         io.ConfigFlags                      |= ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_DockingEnable | ImGuiConfigFlags_ViewportsEnable;
         io.ConfigWindowsMoveFromTitleBarOnly = true;                    // dragging in the scene does not move it
         io.ConfigDragClickToInputText        = false;
+        io.ConfigDpiScaleFonts               = true;    // a window on another screen has the letters of its scale
 
         if (workspace) workspace->initialize ();
 
         ImGui_ImplSDL2_InitForOpenGL (window.get_handle (), window.get_context ());
         ImGui_ImplOpenGL3_Init       ("#version 330 core");
+
+        // The titles of the windows outside the main one start with the spaces where their tab has its icon.
+        static void (* set_title) (ImGuiViewport * , const char * );
+
+        set_title = ImGui::GetPlatformIO ().Platform_SetWindowTitle;
+
+        ImGui::GetPlatformIO ().Platform_SetWindowTitle = [] (ImGuiViewport * viewport, const char * title)
+        {
+            while (*title == ' ') ++title;
+            set_title (viewport, title);
+        };
 
         // ImGui sees every event first; what is for the tools (typing in a field, clicking
         // a button) does not reach the game.

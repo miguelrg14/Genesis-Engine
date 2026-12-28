@@ -151,6 +151,19 @@ TEST (a_layout_of_the_editor_is_valid)
     CHECK (find_layout_problem (text).empty ());
 }
 
+TEST (a_layout_with_floating_windows_is_valid)
+{
+    const char * const text =
+        "[Docking][Data]\n"
+        "DockSpace   ID=0x00000001 Pos=0,116 Size=1920,878\n"
+        "DockNode    ID=0x00000009 Pos=1920,23 Size=1920,1017 Split=Y\n"
+        "  DockNode  ID=0x0000000A Parent=0x00000009 SizeRef=1920,600\n"
+        "  DockNode  ID=0x0000000B Parent=0x00000009 SizeRef=1920,400\n\n"
+        "[Editor][Window]\nMaximized=Assets,2112,125,1536,813\n";
+
+    CHECK (find_layout_problem (text).empty ());
+}
+
 TEST (a_broken_layout_is_not_loaded)
 {
     const std::string start = "[Docking][Data]\nDockSpace ID=0x00000001 Split=X\n";

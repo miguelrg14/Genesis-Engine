@@ -124,6 +124,19 @@ namespace engine
                 case SDL_MOUSEMOTION:
                 {
                     input.mouse_position  = { event.motion.x,    event.motion.y    };
+
+                    // It is told from the corner of its window, and the game's interface is placed from the
+                    // corner of the main one: a panel of the editor can be in another.
+                    if (SDL_Window * const other = SDL_GetWindowFromID (event.motion.windowID); other && other != window.get_handle ())
+                    {
+                        glm::ivec2 there { 0 }, here { 0 };
+
+                        SDL_GetWindowPosition (other,                &there.x, &there.y);
+                        SDL_GetWindowPosition (window.get_handle (), &here.x,  &here.y);
+
+                        input.mouse_position += there - here;
+                    }
+
                     input.mouse_delta    += glm::ivec2{ event.motion.xrel, event.motion.yrel };
                     break;
                 }
@@ -151,6 +164,13 @@ namespace engine
 
                 case SDL_WINDOWEVENT:
                 {
+                    // Leaving for another program from a window of the tools.
+                    if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST && !SDL_GetKeyboardFocus ())
+                    {
+                        input.keys_current.fill (false);
+                        input.mouse_current = 0;
+                    }
+
                     // The tools can have windows of their own.
                     if (event.window.windowID != SDL_GetWindowID (window.get_handle ())) break;
 

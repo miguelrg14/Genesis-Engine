@@ -9,6 +9,7 @@
 #include "Hierarchy_View.hpp"
 #include "Inspector_View.hpp"
 #include "First_Steps_View.hpp"
+#include "Floating_Windows.hpp"
 #include "Material_View.hpp"
 #include "Animation_View.hpp"
 #include "Layout_Text.hpp"
@@ -52,6 +53,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <utility>
 
 namespace engine
@@ -91,6 +94,7 @@ namespace engine
             { "Artist",   "The assets in a tall column"                      },
             { "Engineer", "Profiler, console and stats at hand"              },
             { "Stage",    "Only the scene"                                   },
+            { "Two screens", "The tools in a window of their own, maximised on the other screen" },
         };
 
         constexpr ImGuiWindowFlags bar_flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar
@@ -162,6 +166,20 @@ namespace engine
             return pixels;
         }
 
+        /// A screen where the main window is not; nullptr with one screen.
+        const ImGuiPlatformMonitor * find_other_monitor ()
+        {
+            const ImGuiViewport        & main     = *ImGui::GetMainViewport ();
+            const ImGuiPlatformMonitor * const found = ImGui::GetViewportPlatformMonitor (const_cast< ImGuiViewport * >(&main));
+
+            for (const ImGuiPlatformMonitor & monitor : ImGui::GetPlatformIO ().Monitors)
+            {
+                if (monitor.MainPos.x != found->MainPos.x || monitor.MainPos.y != found->MainPos.y) return &monitor;
+            }
+
+            return nullptr;
+        }
+
         void open_dialog (const char * name)
         {
             ImGui::OpenPopup        (name);
@@ -219,6 +237,8 @@ namespace engine
         first_steps_view = std::make_unique< First_Steps_View >(services, *this);
         script_help_view = std::make_unique< Script_Help_View >();
 
+        floating = std::make_unique< Floating_Windows >();
+
         add_settings ();
 
         // An exported game has no editor to ask anything to.
@@ -238,7 +258,12 @@ namespace engine
 
         // Now, and not in the first frame, which would have the colours of another theme.
         // A file without Screen= was saved at 100 %.
-        if (const char * file = ImGui::GetIO ().IniFilename) ImGui::LoadIniSettingsFromDisk (file);
+        if (const char * file = ImGui::GetIO ().IniFilename)
+        {
+            std::ifstream stream (file, std::ios::binary);
+
+            if (stream) floating->load (std::string(std::istreambuf_iterator< char >(stream), {}));
+        }
 
         reads_old_look = false;
 
@@ -306,7 +331,8 @@ namespace engine
 
         console_seen = false;
 
-        if (next_layout >= 0) build_layout (dock, Layout(std::exchange (next_layout, -1)));
+        if (next_layout >= 0) build_layout   (dock, Layout(std::exchange (next_layout, -1)));
+        if (next_detach >= 0) build_detached (Panel(std::exchange (next_detach, -1)));
 
         // Around the scene everything is calm: the lines between the windows are as what is behind them.
         ImGui::PushStyleColor        (ImGuiCol_Separator, ui::color (ui::theme ().deep));
@@ -358,6 +384,9 @@ namespace engine
                 case Panel::count: break;
             }
         }
+
+        draw_tab_menu ();
+        floating->update ();
 
         if (!is_open (Panel::scene)) services.debug_ui.set_area ({});
 
@@ -596,7 +625,8 @@ namespace engine
             layout_checked  = true;
             style_changed   = true;
 
-            ImGui::LoadIniSettingsFromMemory (text.data (), text.size ());
+            floating->clear ();
+            floating->load  (text);
             ImGui::MarkIniSettingsDirty ();
         }
     }
@@ -1074,6 +1104,10 @@ namespace engine
             const std::string back = services.actions.get_keys ("view.full");
 
             item ("game.play_full", nullptr, back.empty () ? nullptr : back.c_str ());
+
+            const std::string move = std::string("Move ") + panels[last_panel].name + " to a new window";
+
+            item ("window.detach", move.c_str ());
             ImGui::EndMenu ();
         }
 
@@ -1509,6 +1543,13 @@ namespace engine
 
         ImGuiID middle = dock;
 
+        floating->clear ();
+
+        // With one screen there is nowhere else to put them.
+        const ImGuiPlatformMonitor * const other = find_other_monitor ();
+
+        if (layout == Layout::two_screens && !other) layout = Layout::classic;
+
         open.fill (true);
         open[std::size_t(Panel::material)]  = false;
         open[std::size_t(Panel::animation)] = false;
@@ -1559,6 +1600,34 @@ namespace engine
                 break;
             }
 
+            case Layout::two_screens:
+            {
+                const ImGuiID right = split (middle, ImGuiDir_Right, 0.23f);
+                const ImGuiID left  = split (middle, ImGuiDir_Left,  0.23f);
+
+                put (Panel::hierarchy, left);
+                put (Panel::inspector, right); put (Panel::world, right); put (Panel::project, right); put (Panel::stats, right);
+
+                // A window over all the other screen, which is maximised when it is there.
+                const ImVec2 corner (other->WorkPos.x, other->WorkPos.y + ui::px (32.f));
+                const ImVec2 size   (other->WorkSize.x, other->WorkSize.y - ui::px (32.f));
+
+                ImGuiID above = ImGui::DockBuilderAddNode (0, ImGuiDockNodeFlags_None);
+
+                ImGui::DockBuilderSetNodePos  (above, corner);
+                ImGui::DockBuilderSetNodeSize (above, size);
+
+                const ImGuiID below = split (above, ImGuiDir_Down, 0.34f);
+
+                put (Panel::assets,  above); put (Panel::animation, above); put (Panel::material, above);
+                put (Panel::console, below); put (Panel::profiler,  below);
+
+                ImGui::DockBuilderFinish (above);
+
+                floating->maximize (Panel::assets, { { corner.x + size.x * 0.1f, corner.y + size.y * 0.1f }, { size.x * 0.8f, size.y * 0.8f } });
+                break;
+            }
+
             default:
             {
                 const ImGuiID right = split (middle, ImGuiDir_Right, 0.23f);
@@ -1596,6 +1665,56 @@ namespace engine
         }
 
         ImGui::MarkIniSettingsDirty ();
+    }
+
+    void Workspace::build_detached (Panel panel)
+    {
+        const ImGuiViewport        & main  = *ImGui::GetMainViewport ();
+        const ImGuiPlatformMonitor * other = find_other_monitor ();
+
+        // With one screen it floats over the main window, and is a window of its own when taken out of it.
+        const ImVec2 from = other ? other->WorkPos  : main.WorkPos;
+        const ImVec2 room = other ? other->WorkSize : main.WorkSize;
+        const float  part = other ? 0.6f : 0.5f;
+
+        const ImGuiID node = ImGui::DockBuilderAddNode (0, ImGuiDockNodeFlags_None);
+
+        ImGui::DockBuilderSetNodePos  (node, { from.x + room.x * (1.f - part) * 0.5f, from.y + room.y * (1.f - part) * 0.5f });
+        ImGui::DockBuilderSetNodeSize (node, { room.x * part, room.y * part });
+        ImGui::DockBuilderDockWindow  ((std::string("###") + to_text (panel)).c_str (), node);
+        ImGui::DockBuilderFinish      (node);
+
+        focus (panel);
+        ImGui::MarkIniSettingsDirty ();
+    }
+
+    void Workspace::draw_tab_menu ()
+    {
+        const ImGuiContext & context = *ImGui::GetCurrentContext ();
+
+        for (std::size_t i = 0; i < panel_count; ++i)
+        {
+            const ImGuiWindow * const window = open[i] ? ImGui::FindWindowByName ((std::string("###") + panels[i].name).c_str ()) : nullptr;
+
+            if (!window) continue;
+
+            if (context.NavWindow && context.NavWindow->RootWindow == window) last_panel = int(i);
+
+            if (!window->DockIsActive || !window->DockNode || context.HoveredWindow != window->DockNode->HostWindow) continue;
+
+            if (ImGui::IsMouseReleased (ImGuiMouseButton_Right) && window->DC.DockTabItemRect.Contains (ImGui::GetMousePos ()))
+            {
+                menu_panel = int(i);
+                ImGui::OpenPopup ("tab menu");
+            }
+        }
+
+        if (!ImGui::BeginPopup ("tab menu")) return;
+
+        if (ui::menu_item (Icon::layout, Tint::violet, "Move to a new window")) detach (Panel(menu_panel));
+        if (ui::menu_item (panels[menu_panel].icon, panels[menu_panel].tint, "Close")) set_open (Panel(menu_panel), false);
+
+        ImGui::EndPopup ();
     }
 
     // ------------------------------------------------------------------------
@@ -1825,6 +1944,8 @@ namespace engine
                 workspace.change_preferences ();
             }
 
+            workspace.floating->read (name, value);
+
             if (name == "Screen") workspace.screen_scale = std::clamp (float(std::atof (value)), 1.f, 4.f);
 
             for (std::size_t i = 0; i < panel_count; ++i) if (name == panels[i].name) workspace.open[i] = std::atoi (value) != 0;
@@ -1838,6 +1959,8 @@ namespace engine
             text->appendf ("Screen=%.2f\n", double(workspace.screen_scale));
 
             for (std::size_t i = 0; i < panel_count; ++i) text->appendf ("%s=%d\n", panels[i].name, workspace.open[i] ? 1 : 0);
+
+            workspace.floating->write (*text);
 
             text->append ("\n");
         };

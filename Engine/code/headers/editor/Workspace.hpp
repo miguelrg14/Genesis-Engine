@@ -31,6 +31,7 @@ namespace engine
     class Console_View;
     class Debug_UI_System;
     class Editor;
+    class Floating_Windows;
     class Hierarchy_View;
     class Input;
     class Inspector_View;
@@ -117,6 +118,7 @@ namespace engine
             artist,                             // the assets in a tall column
             engineer,                           // profiler and console at hand
             stage,                              // only the scene
+            two_screens,                        // the tools in a window of their own, on the other screen
             count
         };
 
@@ -126,6 +128,7 @@ namespace engine
 
         std::unique_ptr< Thumbnails     > thumbnails;           // created the first time they are needed
         std::unique_ptr< Paints         > paints;               // the pictures of the gradient of the theme
+        std::unique_ptr< Floating_Windows > floating;           // what is outside the main window
         std::unique_ptr< Scene_View     > scene_view;
         std::unique_ptr< Hierarchy_View > hierarchy_view;
         std::unique_ptr< Inspector_View > inspector_view;
@@ -172,6 +175,9 @@ namespace engine
         int  next_layout    = -1;                               // to apply in this frame
         bool layout_checked = false;
         int  panel_to_focus = -1;
+        int  next_detach    = -1;                               // to take out in this frame
+        int  last_panel     = 0;                                // the last one with the focus
+        int  menu_panel     = 0;                                // of the menu of its tab
 
         bool quick_console = false;                             // over the game, with the tools hidden
         bool just_opened   = false;
@@ -244,6 +250,9 @@ namespace engine
         void focus    (Panel panel);
 
         void set_layout (Layout layout) { next_layout = int(layout); }
+
+        /// Takes a panel out to a window of its own, on another screen if there is one.
+        void detach (Panel panel) { next_detach = int(panel); }
 
         /// Layouts of the user: the places of the windows with a name. They are saved and loaded before the next frame.
         void save_layout   (const std::string & name);
@@ -349,6 +358,8 @@ namespace engine
 
         Key_Moment read_moment () const;
         void build_layout    (unsigned dock, Layout layout);
+        void build_detached  (Panel panel);
+        void draw_tab_menu   ();
 
         /// Now, or after the user has decided what to do with the changes.
         void protect_changes (const std::string & action, std::function< void () > then);

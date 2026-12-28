@@ -620,6 +620,13 @@ One window (`Preferences_View`, `Ctrl+,`) with five pages: appearance, your them
 ### Layouts of the user
 A layout with a name is the text that Dear ImGui writes for its windows and docks, in `layouts/`. `find_layout_problem` checks it before it is loaded, and a broken one changes nothing and says why. It keeps `Screen=`, so it is resized on a screen with another scale.
 
+### Windows outside the main one
+A panel taken out of the main window is a window of Windows, with its title bar, its place in the task bar, maximise and snap: `ui::begin_panel` clears `NoDecoration` and `NoTaskBarIcon` with the window class of the panel. It has tabs even when it is alone, and others dock in it by their tabs; dragging the Windows title only moves it. Closing it closes its panels. *Move to a new window* (menu of a tab, and *Window*) uses another monitor if there is one, and the *Two screens* layout leaves the tools maximised on it.
+
+`editor.ini`, and the layouts of the user, keep their places. `Floating_Windows` adds which one was maximised, by its first panel, because Dear ImGui forgets the number of a place with one window. Before a layout is loaded, `fit_layout_in_screens` brings back the windows whose title cannot be reached, for example of a monitor that is off, and nothing is written until something is moved, so they return with it.
+
+The game's interface takes the mouse from the main window, so `Input_System` adds the difference when the Scene is in another one.
+
 ### Notices
 `Notices` shows up to four small messages in a corner: what was done (saved, files added or recycled, the game built) and the warnings and errors written while the console is not on the screen. The same message again only counts. `Log_History` gives each entry the version in which it was written, so each one is announced once.
 
@@ -629,7 +636,7 @@ A layout with a name is the text that Dear ImGui writes for its windows and dock
 The program now applies the scale of Windows by itself:
 
 - The size asked for a window is for a screen at 100 %. `choose_window_size` makes it larger, or as large as fits. `--benchmark` asks for an exact size, so its numbers do not depend on the screen.
-- The interface is scaled by the size that the user chose and by the scale of the monitor of the main window, checked between frames. Floating windows use the same one. Sizes that do not come from `em ()` go through `ui::px`; the handles over the scene use `View_Area::scale`.
+- The interface is scaled by the size that the user chose and by the scale of the monitor of the main window, checked between frames. A window on another monitor has the letters of that monitor (`ConfigDpiScaleFonts`); paddings keep the scale of the main one. Sizes that do not come from `em ()` go through `ui::px`; the handles over the scene use `View_Area::scale`.
 - Docked windows keep their size in pixels, so `editor.ini` stores `Screen=` and they are resized when it differs. A file without it was saved at 100 %.
 - Letters start on whole pixels, icons and the image of the scene are drawn on whole pixels, and thumbnails have mipmaps.
 

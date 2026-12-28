@@ -173,6 +173,7 @@
     <ClInclude Include="..\code\headers\editor\Preview_Choice.hpp" />
     <ClInclude Include="..\code\headers\editor\Hierarchy_Tree.hpp" />
     <ClInclude Include="..\code\headers\editor\Camera_Moves.hpp" />
+    <ClInclude Include="..\code\headers\editor\Screen_Fit.hpp" />
     <ClInclude Include="..\code\headers\animation\Model.hpp" />
     <ClInclude Include="..\code\headers\animation\Skeleton.hpp" />
     <ClInclude Include="..\code\headers\animation\Animation_Graph.hpp" />
@@ -208,6 +209,7 @@
     <ClInclude Include="..\code\sources\editor\Script_Help_View.hpp" />
     <ClInclude Include="..\code\sources\editor\Animation_Preview.hpp" />
     <ClInclude Include="..\code\sources\editor\Animation_View.hpp" />
+    <ClInclude Include="..\code\sources\editor\Floating_Windows.hpp" />
     <ClInclude Include="..\code\headers\ui\Font.hpp" />
     <ClInclude Include="..\code\headers\ui\Ui_Layout.hpp" />
     <ClInclude Include="..\code\headers\ui\Ui_Renderer.hpp" />
@@ -362,6 +364,8 @@
     <ClCompile Include="..\code\sources\editor\Preview_Choice.cpp" />
     <ClCompile Include="..\code\sources\editor\Hierarchy_Tree.cpp" />
     <ClCompile Include="..\code\sources\editor\Camera_Moves.cpp" />
+    <ClCompile Include="..\code\sources\editor\Floating_Windows.cpp" />
+    <ClCompile Include="..\code\sources\editor\Screen_Fit.cpp" />
     <ClCompile Include="..\code\sources\animation\Gltf_Loader.cpp" />
     <ClCompile Include="..\code\sources\animation\Skeleton.cpp" />
     <ClCompile Include="..\code\sources\animation\Animation_Graph.cpp" />

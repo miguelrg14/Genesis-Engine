@@ -288,6 +288,8 @@ namespace engine
                  [this, panel] { toggle_panel (panel); }, {}, [this, panel] { return is_open (panel); });
         }
 
+        add ("window.detach", "Panels", "Move panel to a new window", Icon::layout, Tint::violet, "", [this] { detach (Panel(last_panel)); });
+
         for (std::size_t i = 0; i < std::size_t(Layout::count); ++i)
         {
             const Layout      layout = Layout(i);
@@ -479,7 +481,7 @@ namespace engine
             group ("Camera", { { "Right button", "Look around" }, { "+ W A S D", "Fly" }, { "+ E, Q", "Up, down" }, { "+ Shift", "Faster" }, { "+ Wheel", "Speed of flight" }, { "Alt+drag", "Turn around it" }, { "Middle drag", "Move the view" }, { "Shift+middle drag", "Turn around it" }, { "Wheel, Alt+right drag", "Closer, further" }, { "F", "Frame the selection" }, { "Compass", "Look from one side" } });
             group ("Objects", { { "Click", "Select" }, { "Drag, or Ctrl+click", "Select several" }, { "Ctrl while dragging", "In steps, or without them" } });
             group ("Hierarchy", { { "Arrows", "Move, fold and unfold" }, { "Enter", "Rename" }, { "Double click", "Look at it" }, { "Shift+click", "Select from one to another" }, { "Drag", "Put inside another one" } });
-            group ("Windows", { { "Drag a tab", "Move it, dock it or take it out" }, { "Key left of 1", "Console" }, { "Double click a value", "Write it" } });
+            group ("Windows", { { "Drag a tab", "Move it, dock it or take it out" }, { "Right click a tab", "Move to a new window" }, { "Outside", "A window of Windows: maximise it, snap it" }, { "Dock there", "Drag by the tabs, not by the Windows title" }, { "Key left of 1", "Console" }, { "Double click a value", "Write it" } });
         }
 
         ui::end_panel ();

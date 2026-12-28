@@ -181,6 +181,7 @@ namespace engine
                 { { 0.f, 0.f, 0.27f, 1.f, P::assets }, { 0.27f, 0.f, 0.69f, 1.f, P::scene }, { 0.69f, 0.f, 1.f, 0.7f, P::world }, { 0.69f, 0.7f, 1.f, 1.f, P::hierarchy } },
                 { { 0.f, 0.f, 0.19f, 0.58f, P::hierarchy }, { 0.19f, 0.f, 0.74f, 0.58f, P::scene }, { 0.74f, 0.f, 1.f, 0.58f, P::stats }, { 0.f, 0.58f, 0.6f, 1.f, P::profiler }, { 0.6f, 0.58f, 1.f, 1.f, P::console } },
                 { { 0.f, 0.f, 1.f, 1.f, P::scene } },
+                { { 0.f, 0.f, 0.1f, 1.f, P::hierarchy }, { 0.1f, 0.f, 0.38f, 1.f, P::scene }, { 0.38f, 0.f, 0.48f, 1.f, P::inspector }, { 0.52f, 0.f, 1.f, 0.66f, P::assets }, { 0.52f, 0.66f, 1.f, 1.f, P::console } },
             };
 
             const float width = to.x - from.x, height = to.y - from.y, gap = ui::px (1.5f);

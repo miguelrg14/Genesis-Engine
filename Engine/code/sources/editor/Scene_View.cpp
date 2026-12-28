@@ -61,7 +61,7 @@ namespace engine
 
         area.hovered = ImGui::IsItemHovered () || ImGui::IsItemActive ();
         area.focused = ImGui::IsWindowFocused ();
-        area.scale   = services.window.get_screen_scale ();
+        area.scale   = ImGui::GetWindowDpiScale ();             // of the screen where it is
 
         // With the buttons of the camera too, so that the keys that move it are for the scene.
         if (ImGui::IsItemHovered () && (ImGui::IsMouseClicked (ImGuiMouseButton_Right) || ImGui::IsMouseClicked (ImGuiMouseButton_Middle))) ImGui::SetWindowFocus ();

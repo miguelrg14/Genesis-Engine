@@ -447,6 +447,9 @@
     <ClInclude Include="..\code\headers\editor\Camera_Moves.hpp">
       <Filter>code\headers\editor</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\headers\editor\Screen_Fit.hpp">
+      <Filter>code\headers\editor</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\headers\animation\Model.hpp">
       <Filter>code\headers\animation</Filter>
     </ClInclude>
@@ -550,6 +553,9 @@
       <Filter>code\sources\editor</Filter>
     </ClInclude>
     <ClInclude Include="..\code\sources\editor\Animation_View.hpp">
+      <Filter>code\sources\editor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\code\sources\editor\Floating_Windows.hpp">
       <Filter>code\sources\editor</Filter>
     </ClInclude>
     <ClInclude Include="..\code\headers\ui\Font.hpp">
@@ -921,6 +927,12 @@
       <Filter>code\sources\editor</Filter>
     </ClCompile>
     <ClCompile Include="..\code\sources\editor\Camera_Moves.cpp">
+      <Filter>code\sources\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\editor\Floating_Windows.cpp">
+      <Filter>code\sources\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\editor\Screen_Fit.cpp">
       <Filter>code\sources\editor</Filter>
     </ClCompile>
     <ClCompile Include="..\code\sources\animation\Gltf_Loader.cpp">
