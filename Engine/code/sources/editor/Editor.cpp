@@ -556,7 +556,7 @@ namespace engine
 
                 if (!item) continue;
 
-                const glm::vec2 from = area.position + item->rect.position, to = from + item->rect.size;
+                const glm::vec2 from = area.to_view (item->rect.position), to = area.to_view (item->rect.end ());
                 ImGui::GetWindowDrawList ()->AddRect ({ from.x, from.y }, { to.x, to.y }, ui::color (Tint::pink, 0.7f), 0.f, ui::px (1.5f));
             }
 
@@ -696,9 +696,7 @@ namespace engine
         {
             for (const Ui_Item & item : ui_system.get_screen ().items)
             {
-                const glm::vec2 corner = area.position + item.rect.position;
-
-                if (registry.has< Ui_Element >(item.entity) && can_touch (item.entity) && is_inside (corner) && is_inside (corner + item.rect.size)) chosen.push_back (item.entity);
+                if (registry.has< Ui_Element >(item.entity) && can_touch (item.entity) && is_inside (area.to_view (item.rect.position)) && is_inside (area.to_view (item.rect.end ()))) chosen.push_back (item.entity);
             }
 
             if (!chosen.empty ()) debug_ui.set_selection (chosen);              // or the next box would be of the world
@@ -1497,9 +1495,12 @@ namespace engine
                 {
                     // Its center where it was dropped. The scale is the one of its canvas.
                     const Ui_Canvas & canvas = registry.get< Ui_Canvas >(registry.get< Transform >(placed).parent);
-                    const glm::vec2   ratio  = area.size / glm::max (canvas.reference, glm::vec2(1.f));
+                    const Ui_Screen & shown  = ui_system.get_screen ();
+                    const glm::vec2   screen = shown.size.x > 0.f ? shown.size : area.size * area.pixels;
+                    const Ui_Margins  safe   = canvas.safe_area ? ui_system.get_safe_area () : Ui_Margins{};
+                    const glm::vec2   middle = (screen + glm::vec2(safe.left - safe.right, safe.top - safe.bottom)) * 0.5f;
 
-                    registry.get< Ui_Element >(placed).position = glm::round ((area.to_unit ({ mouse.x, mouse.y }) - 0.5f) * area.size / std::min (ratio.x, ratio.y));
+                    registry.get< Ui_Element >(placed).position = glm::round ((area.from_view ({ mouse.x, mouse.y }) - middle) / canvas_scale (canvas, screen));
                 }
             }
 
@@ -1680,7 +1681,7 @@ namespace engine
 
         const auto can_hold = [this] (Entity entity)
         {
-            return registry.has< Ui_Canvas >(entity) || registry.has< Ui_List >(entity)
+            return registry.has< Ui_Canvas >(entity) || registry.has< Ui_List >(entity) || registry.has< Ui_Grid >(entity) || registry.has< Ui_Scroll >(entity)
                 || (registry.has< Ui_Image >(entity) && !registry.has< Ui_Button >(entity) && !registry.has< Ui_Bar >(entity));
         };
 
@@ -1696,7 +1697,7 @@ namespace engine
 
         if (parent == null_entity) { parent = make ("Interface", null_entity); registry.add< Ui_Canvas >(parent); }
 
-        static constexpr const char * names[] = { "Panel", "Image", "Text", "Button", "Bar", "List" };
+        static constexpr const char * names[] = { "Panel", "Image", "Text", "Button", "Bar", "List", "Grid", "List with scroll" };
 
         const Entity entity = make (names[std::size_t(object) - std::size_t(Object::panel)], parent);
 
@@ -1743,6 +1744,25 @@ namespace engine
                 add_background ({ 0.16f, 0.12f, 0.32f }, { 0.08f, 0.06f, 0.18f }, 0.85f, 28.f);
                 registry.add< Ui_List >(entity);
                 break;
+
+            case Object::grid:
+                element.size = { 460.f, 240.f };
+                add_background ({ 0.16f, 0.12f, 0.32f }, { 0.08f, 0.06f, 0.18f }, 0.85f, 28.f);
+                registry.add< Ui_Grid >(entity, Ui_Grid{ .padding = 20.f });
+                break;
+
+            case Object::scroll:
+            {
+                element.size = { 460.f, 420.f };
+                add_background ({ 0.16f, 0.12f, 0.32f }, { 0.08f, 0.06f, 0.18f }, 0.85f, 28.f);
+                registry.add< Ui_Scroll >(entity);
+
+                // The list that moves inside: as wide as the frame, from its top, and as long as what it has.
+                const Entity content = make ("Content", entity);
+                registry.add< Ui_Element >(content, Ui_Element{ .anchor_min = { 0.f, 0.f }, .anchor_max = { 1.f, 0.f }, .pivot = { 0.5f, 0.f }, .size = { 0.f, 100.f } });
+                registry.add< Ui_List    >(content);
+                return finish (content);                    // what is created next goes into it
+            }
 
             default: break;
         }
@@ -1858,7 +1878,7 @@ namespace engine
     Entity Editor::find_ui_under_mouse () const
     {
         const ImVec2    mouse = ImGui::GetIO ().MousePos;
-        const glm::vec2 point = glm::vec2(mouse.x, mouse.y) - area.position;
+        const glm::vec2 point = area.from_view ({ mouse.x, mouse.y });
 
         const auto & items = ui_system.get_screen ().items;
 
@@ -1866,7 +1886,7 @@ namespace engine
 
         const auto found = std::find_if (items.rbegin (), items.rend (), [&] (const Ui_Item & item)
         {
-            return item.rect.contains (point) && registry.valid (item.entity) && can_touch (item.entity)
+            return item.is_under (point) && registry.valid (item.entity) && can_touch (item.entity)
                 && (registry.has< Ui_Image >(item.entity) || registry.has< Ui_Text >(item.entity) || registry.has< Ui_Bar >(item.entity) || registry.has< Ui_Button >(item.entity));
         });
 

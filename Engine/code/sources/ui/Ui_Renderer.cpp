@@ -164,8 +164,27 @@ namespace engine
             glTexImage2D    (GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixel.data ());
         }
 
-        for (const Ui_Item & item : screen.items)
+        // The frames with scroll whose content is being drawn: their bar goes over it.
+        std::vector< const Ui_Item * > frames;
+
+        const auto end_frames = [&] (std::size_t index)
         {
+            while (!frames.empty () && frames.back ()->end <= index)
+            {
+                add_scroll_bar (*frames.back ());
+                frames.pop_back ();
+            }
+        };
+
+        for (std::size_t i = 0; i < screen.items.size (); ++i)
+        {
+            const Ui_Item & item = screen.items[i];
+
+            end_frames (i);
+            clip = item.clip;
+
+            if (const Ui_Scroll * scroll = registry.try_get< Ui_Scroll >(item.entity); scroll && scroll->bar) frames.push_back (&item);
+
             const Ui_Button * button = registry.try_get< Ui_Button >(item.entity);
             const Ui_Image  * image  = registry.try_get< Ui_Image  >(item.entity);
 
@@ -175,12 +194,63 @@ namespace engine
             if (button && button->focused)                                 add_focus (item, image ? image->rounding : 8.f);
         }
 
+        end_frames (std::size_t(-1));
         send (framebuffer, width, height);
+    }
+
+    glm::vec2 Ui_Renderer::measure_text (const Ui_Text & text, float width)
+    {
+        Font * const font = font_of (text);
+
+        if (!font || text.size <= 0.f) return glm::vec2(-1.f);
+
+        // Whole units, so that rounding does not wrap the last word when it is drawn.
+        return glm::ceil (lay_out_text (*font, text.text, text.size, width).size);
+    }
+
+    Font * Ui_Renderer::font_of (const Ui_Text & text)
+    {
+        if (!text.font && !font_tried) { default_font = Font::from_system (); font_tried = true; }
+
+        return text.font ? text.font.get () : default_font.get ();
+    }
+
+    void Ui_Renderer::add_scroll_bar (const Ui_Item & item)
+    {
+        clip = item.clip;
+
+        const float thick = 8.f * item.scale, gap = 3.f * item.scale;
+
+        for (int axis = 0; axis < 2; ++axis)
+        {
+            if (item.scroll_max[axis] <= 0.f) continue;
+
+            const float room   = item.rect.size[axis] - gap * 2.f;
+            const float length = std::max (room * item.rect.size[axis] / (item.rect.size[axis] + item.scroll_max[axis] * item.scale), std::min (thick * 3.f, room));
+
+            glm::vec2 position, size;
+
+            position[axis]     = item.rect.position[axis] + gap + (room - length) * item.scroll[axis] / item.scroll_max[axis];
+            position[1 - axis] = item.rect.end ()[1 - axis] - thick - gap;
+            size[axis]         = length;
+            size[1 - axis]     = thick;
+
+            Instance instance;
+            instance.rect         = { position, size };
+            instance.place        = whole;
+            instance.color        = instance.color_end = { 1.f, 1.f, 1.f, 0.55f * item.opacity };
+            instance.border_color = glm::vec4(0.f);
+            instance.shape        = { thick * 0.5f, 0.f, 0.f, 0.f };
+            add (white, instance);
+        }
     }
 
     void Ui_Renderer::add (std::uint32_t texture, const Instance & instance)
     {
-        if (batches.empty () || batches.back ().texture != texture) batches.push_back ({ texture, instances.size () });
+        if (batches.empty () || batches.back ().texture != texture || batches.back ().clip.position != clip.position || batches.back ().clip.size != clip.size)
+        {
+            batches.push_back ({ texture, instances.size (), clip });
+        }
 
         instances.push_back (instance);
     }
@@ -282,9 +352,7 @@ namespace engine
 
     void Ui_Renderer::add_text (const Ui_Item & item, const Ui_Text & text)
     {
-        if (!text.font && !font_tried) { default_font = Font::from_system (); font_tried = true; }
-
-        Font * const font = text.font ? text.font.get () : default_font.get ();
+        Font * const font = font_of (text);
 
         if (!font || text.text.empty () || text.size <= 0.f) return;
 
@@ -359,6 +427,9 @@ namespace engine
         glActiveTexture (GL_TEXTURE0);
 
         glBindVertexArray (vao);
+        glEnable          (GL_SCISSOR_TEST);
+
+        const glm::vec2 screen (width, height);
 
         for (std::size_t i = 0; i < batches.size (); ++i)
         {
@@ -371,11 +442,17 @@ namespace engine
                                        reinterpret_cast< const void * >(batches[i].first * sizeof(Instance) + std::size_t(location) * sizeof(glm::vec4)));
             }
 
+            // The scissor is measured from below.
+            const glm::vec2 from = glm::round (glm::clamp (batches[i].clip.position, glm::vec2(0.f), screen));
+            const glm::vec2 to   = glm::round (glm::clamp (batches[i].clip.end (),   glm::vec2(0.f), screen));
+
+            glScissor             (GLint(from.x), GLint(screen.y - to.y), GLsizei(std::max (to.x - from.x, 0.f)), GLsizei(std::max (to.y - from.y, 0.f)));
             glBindTexture         (GL_TEXTURE_2D, batches[i].texture);
             glDrawArraysInstanced (GL_TRIANGLE_STRIP, 0, 4, GLsizei(end - batches[i].first));
         }
 
         glBindVertexArray (0);
+        glDisable         (GL_SCISSOR_TEST);
         glDisable         (GL_BLEND);
         glEnable          (GL_DEPTH_TEST);
         glEnable          (GL_CULL_FACE);

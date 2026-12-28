@@ -21,6 +21,7 @@
 #include "scripting/Script_Help.hpp"
 #include "Project_View.hpp"
 #include "Scene_View.hpp"
+#include "systems/Ui_System.hpp"
 #include "Stats_View.hpp"
 #include "Theme_Library.hpp"
 #include "Paints.hpp"
@@ -388,7 +389,11 @@ namespace engine
         draw_tab_menu ();
         floating->update ();
 
-        if (!is_open (Panel::scene)) services.debug_ui.set_area ({});
+        if (!is_open (Panel::scene))
+        {
+            services.debug_ui .set_area      ({});
+            services.ui_system.set_safe_area ({});
+        }
 
         draw_dialogs ();
         draw_project_dialogs ();
@@ -1946,6 +1951,10 @@ namespace engine
 
             workspace.floating->read (name, value);
 
+            if (name == "Device")       workspace.device.choose (value);
+            if (name == "DeviceTurned") workspace.device.turned = std::atoi (value) != 0;
+            if (name == "DeviceOwn")    sscanf_s (value, "%d,%d", &workspace.device.own.x, &workspace.device.own.y);
+
             if (name == "Screen") workspace.screen_scale = std::clamp (float(std::atof (value)), 1.f, 4.f);
 
             for (std::size_t i = 0; i < panel_count; ++i) if (name == panels[i].name) workspace.open[i] = std::atoi (value) != 0;
@@ -1957,6 +1966,7 @@ namespace engine
 
             text->appendf ("[%s][Window]\n", self->TypeName);
             text->appendf ("Screen=%.2f\n", double(workspace.screen_scale));
+            text->appendf ("Device=%s\nDeviceTurned=%d\nDeviceOwn=%d,%d\n", devices[workspace.device.device].name, workspace.device.turned ? 1 : 0, workspace.device.own.x, workspace.device.own.y);
 
             for (std::size_t i = 0; i < panel_count; ++i) text->appendf ("%s=%d\n", panels[i].name, workspace.open[i] ? 1 : 0);
 

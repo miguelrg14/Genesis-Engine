@@ -40,6 +40,10 @@ namespace engine
             { "Ui_Bar",            { Icon::bar,       Tint::teal   } },
             { "Ui_Button",         { Icon::button,    Tint::pink   } },
             { "Ui_List",           { Icon::list,      Tint::blue   } },
+            { "Ui_Grid",           { Icon::layout,    Tint::blue   } },
+            { "Ui_Scroll",         { Icon::list,      Tint::teal   } },
+            { "Ui_Size",           { Icon::expand,    Tint::blue   } },
+            { "Ui_Fit",            { Icon::scale,     Tint::blue   } },
             { "Ui_Follow",         { Icon::target,    Tint::red    } },
         };
 
@@ -83,6 +87,8 @@ namespace engine
         if (registry.has< Ui_Canvas             >(entity)) return look_of_component ("Ui_Canvas");
         if (registry.has< Ui_Button             >(entity)) return look_of_component ("Ui_Button");
         if (registry.has< Ui_Bar                >(entity)) return look_of_component ("Ui_Bar");
+        if (registry.has< Ui_Scroll             >(entity)) return look_of_component ("Ui_Scroll");
+        if (registry.has< Ui_Grid               >(entity)) return look_of_component ("Ui_Grid");
         if (registry.has< Ui_List               >(entity)) return look_of_component ("Ui_List");
         if (registry.has< Ui_Text               >(entity)) return look_of_component ("Ui_Text");
         if (registry.has< Ui_Image              >(entity)) return look_of_component ("Ui_Image");

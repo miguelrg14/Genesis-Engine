@@ -42,6 +42,13 @@ namespace engine
         glm::vec2 direction   { 0.f };              // of the keys that are down
         float     repeat_time = 0.f;
         glm::vec2 last_mouse  { 0.f };
+        Ui_Margins safe;
+
+        // A list that is being dragged.
+        Entity    scrolled    = null_entity;
+        bool      scrolling   = false;              // the mouse has moved: it is not a click
+        glm::vec2 drag_mouse  { 0.f };
+        glm::vec2 drag_offset { 0.f };
 
     public:
 
@@ -58,7 +65,11 @@ namespace engine
         void set_area (std::function< Ui_Rect () > new_area) { area = std::move(new_area); }
 
         /// Places every element, without drawing.
-        void lay_out  (const glm::vec2 & size, const glm::mat4 * view_projection = nullptr) { screen = lay_out_ui (registry, size, view_projection, revealed); }
+        void lay_out  (const glm::vec2 & size, const glm::mat4 * view_projection = nullptr);
+
+        /// What a phone covers, for the canvases with a safe area: the editor previews it.
+        void set_safe_area (const Ui_Margins & margins) { safe = margins; }
+        const Ui_Margins & get_safe_area () const { return safe; }
 
         /// Of the last frame.
         const Ui_Screen   & get_screen  () const { return screen;  }
@@ -75,7 +86,10 @@ namespace engine
         glm::vec2 read_direction  () const;
         Entity    find_under      (const glm::vec2 & point, bool & on_ui) const;
         bool      is_option       (const Ui_Item & item) const;
+        const Ui_Item * find_scroll_under (const glm::vec2 & point) const;
 
+        void scroll          (const glm::vec2 & mouse);
+        void scroll_into_view (Entity entity);
         void move_focus (float delta_time);
         void click      (Entity button);
         void set_value  (Entity bar, float value);

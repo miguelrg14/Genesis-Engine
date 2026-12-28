@@ -18,6 +18,8 @@ namespace engine
             input.mouse_current  = down ? Uint32(SDL_BUTTON_LMASK) : 0;
         }
 
+        static void wheel (Input & input, float steps) { input.mouse_wheel = steps; }
+
         static void next_key (Input & input, Key key)
         {
             input.begin_frame ();

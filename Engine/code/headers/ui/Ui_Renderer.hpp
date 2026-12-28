@@ -41,6 +41,7 @@ namespace engine
         {
             std::uint32_t texture;
             std::size_t   first;
+            Ui_Rect       clip;
         };
 
         std::unique_ptr< Shader > shader;
@@ -54,6 +55,7 @@ namespace engine
 
         std::vector< Instance > instances;
         std::vector< Batch    > batches;
+        Ui_Rect                 clip;               // of what is being added
 
     public:
 
@@ -68,6 +70,9 @@ namespace engine
 
         void draw (Registry & registry, const Ui_Screen & screen, std::uint32_t framebuffer, int width, int height);
 
+        /// For lay_out_ui: the size in units of a text, wrapped at `width` if it is not 0.
+        glm::vec2 measure_text (const Ui_Text & text, float width);
+
         std::size_t get_instance_count () const { return instances.size (); }
         std::size_t get_draw_calls     () const { return batches  .size (); }
 
@@ -78,6 +83,8 @@ namespace engine
         void add_bar   (const Ui_Item & item, const Ui_Bar   & bar,   const Ui_Button * button);
         void add_text  (const Ui_Item & item, const Ui_Text  & text);
         void add_focus (const Ui_Item & item, float rounding);
+        void add_scroll_bar (const Ui_Item & item);
+        Font * font_of (const Ui_Text & text);
         void send      (std::uint32_t framebuffer, int width, int height);
     };
 

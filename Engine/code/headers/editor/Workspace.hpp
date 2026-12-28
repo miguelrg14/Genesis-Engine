@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include "editor/Devices.hpp"
+
 #include "editor/Asset_List.hpp"
 #include "editor/Icons.hpp"
 #include "editor/Preferences.hpp"
@@ -161,6 +163,7 @@ namespace engine
         std::string                layout_to_save;              // with this name, before the next frame
 
         Preferences preferences;
+        Device_Choice device;                                   // that the scene is previewed on, kept in editor.ini
         float       save_timer          = 0.f;                  // until what changed is written
         bool        preferences_changed = false;
         bool        keys_changed        = false;
@@ -266,6 +269,7 @@ namespace engine
         void preview_theme (std::optional< Theme > theme);
 
         Preferences & get_preferences () { return preferences; }
+        Device_Choice & get_device ()    { return device; }
 
         /// The disk is looked at only with `again`, or when the list is another one.
         const std::vector< Recent_Project > & read_recent (bool again);

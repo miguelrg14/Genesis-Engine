@@ -1663,3 +1663,21 @@ TEST (a_wrong_parameter_says_the_ones_there_are)
 
     CHECK (!world.log.errors.empty () && contains (world.log.errors.front (), "the animation of Fox has no parameter 'sped'. It has: speed, look, ready"));
 }
+
+TEST (lua_reaches_the_layouts_of_the_interface)
+{
+    World world;
+
+    world.run (R"(
+    local list = self.entity:add ("Ui_Scroll")
+    list.offset = vec2 (0, 100)
+    local canvas = self.entity:add ("Ui_Canvas")
+    canvas.scaling = "width"
+    )");
+
+    const Entity entity = world.scene.find ("test");
+
+    CHECK (world.log.errors.empty ());
+    CHECK (world.registry.get< Ui_Scroll >(entity).offset.y == 100.f);
+    CHECK (world.registry.get< Ui_Canvas >(entity).scaling == Ui_Scaling::width);
+}

@@ -42,6 +42,7 @@ namespace engine
     private:
 
         void draw_options ();
+        void draw_devices ();
     };
 
 }

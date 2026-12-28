@@ -11,9 +11,15 @@
 #include "editor/Editor.hpp"
 #include "systems/Debug_UI_System.hpp"
 #include "systems/Render_System.hpp"
+#include "systems/Ui_System.hpp"
+
+#include <imgui_internal.h>
 
 #include <algorithm>
 #include <cmath>
+#include <string>
+
+#include <glm/common.hpp>
 
 namespace engine
 {
@@ -30,7 +36,8 @@ namespace engine
 
         if (!visible)
         {
-            services.debug_ui.set_area ({});
+            services.debug_ui .set_area      ({});
+            services.ui_system.set_safe_area ({});
             ui::end_panel ();
             return;
         }
@@ -43,21 +50,43 @@ namespace engine
         const ImVec2 size   (std::floor (std::max (room.x, 16.f)), std::floor (std::max (room.y, 16.f)));
         const ImVec2 end    (corner.x + size.x, corner.y + size.y);
 
-        wanted_width  = int(size.x);
-        wanted_height = int(size.y);
+        // On a device the scene is drawn at its size, and shown as large as it fits, with bands around.
+
+        const Device_Choice & choice = workspace.get_device ();
+        const glm::ivec2      device = choice.size ();
+        const bool            framed = device.x > 0;
+        const Ui_Margins      safe   = choice.safe ();
+
+        View_Area area { { corner.x, corner.y }, { size.x, size.y } };
+
+        if (framed) area = fit_device (area.position, area.size, glm::vec2(device));
+
+        services.ui_system.set_safe_area (safe);
+
+        wanted_width  = framed ? device.x : int(size.x);
+        wanted_height = framed ? device.y : int(size.y);
 
         ImDrawList & list = *ImGui::GetWindowDrawList ();
 
+        const ImVec2 from (area.position.x, area.position.y);
+        const ImVec2 to   (from.x + area.size.x, from.y + area.size.y);
+
+        if (framed) list.AddRectFilled (corner, end, IM_COL32(12, 10, 20, 255));
+
         // The first row of an OpenGL texture is the one at the bottom.
-        if (target.get_texture ()) list.AddImage (ImTextureRef(ImTextureID(target.get_texture ())), corner, end, { 0.f, 1.f }, { 1.f, 0.f });
+        if (target.get_texture ()) list.AddImage (ImTextureRef(ImTextureID(target.get_texture ())), from, to, { 0.f, 1.f }, { 1.f, 0.f });
+
+        if (safe.left + safe.top + safe.right + safe.bottom > 0.f)
+        {
+            list.AddRect ({ from.x + safe.left  / area.pixels, from.y + safe.top    / area.pixels },
+                          { to.x   - safe.right / area.pixels, to.y   - safe.bottom / area.pixels }, ui::color (Tint::yellow, 0.8f), 0.f, ui::px (1.5f));
+        }
 
         ImGui::SetNextItemAllowOverlap ();
         ImGui::InvisibleButton ("canvas", size, ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight | ImGuiButtonFlags_MouseButtonMiddle);
 
         // Alt turns the camera around with a drag: letting go of it does not go to the menus.
         ImGui::SetItemKeyOwner (ImGuiMod_Alt);
-
-        View_Area area { { corner.x, corner.y }, { size.x, size.y } };
 
         area.hovered = ImGui::IsItemHovered () || ImGui::IsItemActive ();
         area.focused = ImGui::IsWindowFocused ();
@@ -127,6 +156,9 @@ namespace engine
 
         if (ui::icon_button ("options", Icon::eye, Tint::yellow, "What is shown")) ImGui::OpenPopup ("options");
 
+        ImGui::SameLine ();
+        draw_devices ();
+
         ImGui::SetNextWindowSize ({ ui::em () * 17.f, 0.f });
 
         if (!ImGui::BeginPopup ("options")) return;
@@ -158,6 +190,48 @@ namespace engine
         ImGui::EndPopup ();
     }
 
+    void Scene_View::draw_devices ()
+    {
+        Device_Choice & choice = workspace.get_device ();
+
+        bool changed = false;
+
+        ImGui::SetNextItemWidth (ui::em () * 10.f);
+
+        if (ImGui::BeginCombo ("##device", devices[choice.device].name, ImGuiComboFlags_HeightLarge))
+        {
+            for (int i = 0; i < int(std::size(devices)); ++i)
+            {
+                const Device &    device = devices[i];
+                const std::string label  = device.width > 0 ? std::string(device.name) + "  " + std::to_string (device.width) + " x " + std::to_string (device.height) : device.name;
+
+                if (ImGui::Selectable (label.c_str (), i == choice.device)) { choice.device = i; changed = true; }
+            }
+            ImGui::EndCombo ();
+        }
+
+        ImGui::SetItemTooltip ("Screen that the interface of the game is previewed on");
+
+        if (choice.size ().x > 0)
+        {
+            ImGui::SameLine ();
+
+            if (ui::icon_button ("turn", Icon::rotate, Tint::teal, "Turn the device", choice.turned)) { choice.turned = !choice.turned; changed = true; }
+        }
+
+        if (choice.is_own ())
+        {
+            ImGui::SameLine ();
+            ImGui::SetNextItemWidth (ui::em () * 9.f);
+
+            if (ImGui::InputInt2 ("##own", &choice.own.x, ImGuiInputTextFlags_EnterReturnsTrue)) changed = true;
+
+            choice.own = glm::clamp (choice.own, glm::ivec2(64), glm::ivec2(4096));
+        }
+
+        if (changed) ImGui::MarkIniSettingsDirty ();
+    }
+
     void Scene_View::draw_over_screen () const
     {
         if (!target.get_texture ()) return;
@@ -179,7 +253,10 @@ namespace engine
 
     void Scene_View::prepare ()
     {
-        if (!target.get_texture ()) target.resize (int(services.window.get_width ()), int(services.window.get_height ()));
+        services.ui_system.set_safe_area ({});
+
+        // Without the window of the scene the picture is the whole screen, not a device.
+        if (!target.get_texture () || workspace.get_device ().size ().x > 0) target.resize (int(services.window.get_width ()), int(services.window.get_height ()));
 
         services.render_system.set_output (Render_System::Output{ target.get_buffer (), target.get_width (), target.get_height () });
     }

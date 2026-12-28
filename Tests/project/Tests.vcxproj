@@ -122,6 +122,7 @@
     <ClCompile Include="..\code\Test_Input_Mouse.cpp" />
     <ClCompile Include="..\code\Test_Camera_Moves.cpp" />
     <ClCompile Include="..\code\Test_Screen_Fit.cpp" />
+    <ClCompile Include="..\code\Test_Ui_Layout_Groups.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Engine\project\Engine.vcxproj">

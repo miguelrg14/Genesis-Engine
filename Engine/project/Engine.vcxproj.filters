@@ -450,6 +450,9 @@
     <ClInclude Include="..\code\headers\editor\Screen_Fit.hpp">
       <Filter>code\headers\editor</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\headers\editor\Devices.hpp">
+      <Filter>code\headers\editor</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\headers\animation\Model.hpp">
       <Filter>code\headers\animation</Filter>
     </ClInclude>

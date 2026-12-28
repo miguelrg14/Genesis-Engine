@@ -107,6 +107,8 @@ namespace engine
                 of (Object::button, "button", "Button", "Ui_Button"),
                 of (Object::bar,    "bar",    "Bar",    "Ui_Bar"),
                 of (Object::list,   "list",   "List",   "Ui_List"),
+                of (Object::grid,   "grid",   "Grid",   "Ui_Grid"),
+                of (Object::scroll, "scroll", "List with scroll", "Ui_Scroll"),
             };
         } ();
 

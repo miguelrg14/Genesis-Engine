@@ -28,7 +28,7 @@ It revisits the final assignment of the *Graphics Engines and Plugins* course (G
 | **Animation** | glTF models with skeleton and clips, skinning on the GPU, and a state machine with blends, layers by body part and events, made in [its own window](docs/scripting.md#animation). Inverse kinematics puts the feet on steps and ramps, turns the head and reaches with the hands; characters that are far or hidden are posed less often. |
 | **Scenes** | Levels, prefabs and materials are JSON files. A copy of a prefab keeps only what is different in it, in any of its parts, and receives the rest from the file. One `reflect` function per type is enough to save it, load it and edit it. |
 | **Editor** | Windows that dock, resize, stack as tabs or leave the main window, on a second monitor as windows of their own that maximise and hold other panels; six layouts and your own, nine colour themes and your own, made from one colour and always readable, with gradients of two to eight colours that flow like liquid paint, keys that can be changed, a command palette, and any size, sharp at any scale of Windows. Create, select several objects, change them together, group and undo; folders with a colour and an icon that hide or lock what is inside, filters by kind (lights, cameras, physics, interface, sounds, scripts, particles, animation) and by name that keep the tree; play inside the editor or in the whole window, pause, step one frame and stop to get the scene back; inspector for any component or script, with visual editors for curves and gradients; a window for materials with a live preview; first steps for who opens it the first time; a toolbar that fits any width and size; hot reload of shaders and textures. |
-| **Game interface** | Text, images, buttons, bars and lists as components, with anchors for any screen size, moved with the mouse in the scene. Menus work with mouse, keyboard and gamepad; a button can do the same as any input action. |
+| **Game interface** | Text, images, buttons and bars as components, with anchors for any screen size, moved with the mouse in the scene. Vertical, horizontal and grid layouts, lists with scroll, elements that fit their content, and a preview on phones, tablets and monitors with their safe areas. Menus work with mouse, keyboard and gamepad; a button can do the same as any input action. |
 | **Sound and particles** | Own mixer with volume, pitch and position over SDL audio; instanced particles with emitters in the scene, whose size and colour over their life are a curve and a gradient. |
 | **Projects** | A game is a folder with its assets and a `project.json`. *Build game* writes a folder with the finished game, which starts without the editor. |
 | **Input** | Keyboard, mouse and gamepad, as actions with a name (`jump`, `move`) whose keys are changed in the editor. |
@@ -41,7 +41,7 @@ It revisits the final assignment of the *Graphics Engines and Plugins* course (G
 | **Profiler** | What each thread and the graphics card did in each of the last 300 frames, with a pause at the first slow one. Traces open in Perfetto. |
 | **Console** | Log and commands with completion: open scenes, spawn prefabs, read and change any field of an entity. The game adds its own. |
 | **Asset browser** | Thumbnails of models, materials and textures, dragged to the scene or to a field; a material is edited with a double click and deleted after choosing what takes its place. Materials, which live in one file, are shown in their own folder. Folders with a menu on the right button to create, add, copy, move and delete, favourites, sorting, back and forward, and files dropped from Windows. What is moved or renamed is changed in everything that uses it; what is deleted goes to the recycle bin. |
-| **Tests and CI** | 496 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
+| **Tests and CI** | 512 unit tests run after every build; GitHub Actions builds Debug and Release with Visual Studio 2026 on every push. |
 
 <p align="center">
   <img src="docs/images/editor.png" alt="The editor: a bar of liquid paint in many colours, the hierarchy at the left, the arena in the middle with the handles of the selected object, the inspector at the right with a coloured card for each component, and the materials as spheres at the bottom" width="900">
@@ -299,8 +299,9 @@ Genesis_Engine/
 | 23 · Interface of the editor | Themes and layouts of the user, keys that can be changed, a palette of commands, visual editors, first steps | ✅ |
 | 24 · Scripting language | Scripts in Lua, reloaded while the game runs | ✅ |
 | 25 · Animation | State machine with blending, events in the clips, inverse kinematics | ✅ |
+| 26 · Two monitors and every screen | Editor windows on a second monitor; layouts, lists with scroll and device preview for the interface of games | ✅ |
 
-Later come two monitors, a launcher, C# with debugging, ragdolls and cloth, effects, baked light, navigation, other platforms, and a graphics layer with Vulkan, DirectX 12, ray tracing and path tracing. The whole plan is in **[docs/roadmap.md](docs/roadmap.md)**.
+Later come a launcher, C# with debugging, ragdolls and cloth, effects, baked light, navigation, other platforms, and a graphics layer with Vulkan, DirectX 12, ray tracing and path tracing. The whole plan is in **[docs/roadmap.md](docs/roadmap.md)**.
 
 ---
 

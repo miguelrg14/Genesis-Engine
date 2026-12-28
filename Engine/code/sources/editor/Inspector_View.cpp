@@ -749,6 +749,21 @@ namespace engine
             ui::drag   ("Order",   canvas.order);
             ui::edit   ("Units",   canvas.reference, 1.f);
             ui::hint   ("The size of the screen that everything is measured with. It grows or shrinks to fill any other.");
+
+            static constexpr const char * scalings[] { "Fit all of it", "Follow the width", "Follow the height", "Between both", "Pixels" };
+
+            ui::property ("Scale");
+
+            if (ImGui::BeginCombo ("##scaling", scalings[int(canvas.scaling)]))
+            {
+                for (int i = 0; i < int(std::size(scalings)); ++i) if (ImGui::Selectable (scalings[i], i == int(canvas.scaling))) canvas.scaling = Ui_Scaling(i);
+                ImGui::EndCombo ();
+            }
+
+            if (canvas.scaling == Ui_Scaling::mix) ui::slider ("Match", canvas.match, 0.f, 1.f, canvas.match == 0.f ? "width" : canvas.match == 1.f ? "height" : "%.2f");
+
+            ui::toggle ("Safe area", canvas.safe_area);
+            if (canvas.safe_area) ui::hint ("Anchored inside what a phone does not cover. Choose a device in the Scene window to see it.");
             return true;
         }
 
@@ -761,14 +776,27 @@ namespace engine
 
             const Transform & transform = registry.get< Transform >(entity);
 
-            if (registry.has< Ui_List >(transform.parent)) ui::hint ("Its place is given by the list where it is.");
+            const Ui_List * list = registry.try_get< Ui_List >(transform.parent);
+            const bool      grid = !list && registry.has< Ui_Grid >(transform.parent);
+
+            if      (list) ui::hint (list->stretch ? list->vertical ? "Its place and its width are given by the list where it is." : "Its place and its height are given by the list where it is."
+                                                   : "Its place is given by the list where it is.");
+            else if (grid) ui::hint ("Its place and its size are given by the grid where it is.");
             else
             {
                 draw_anchors (element, item);
                 ui::edit ("Position", element.position, 1.f);
             }
 
-            ui::edit   ("Size",    element.size, 1.f);
+            // Only what the parent does not decide.
+            if (list && list->stretch) ui::drag (list->vertical ? "Height" : "Width", element.size[list->vertical ? 1 : 0], 1.f, 0.f, 0.f, "%.0f");
+            else
+            {
+                ImGui::BeginDisabled (grid);
+                ui::edit ("Size", element.size, 1.f);
+                ImGui::EndDisabled ();
+            }
+
             ui::slider ("Opacity", element.opacity, 0.f, 1.f);
             ui::drag   ("Order",   element.order);
 

@@ -27,6 +27,7 @@ namespace engine
         constexpr float next_repeat  = 0.12f;
         constexpr float menu_wait    = 0.25f;       // the last press of the game is not for the menu that has just appeared
         constexpr float bar_step     = 0.05f;
+        constexpr float drag_start   = 10.f;        // units that the mouse moves before a list is dragged
 
     }
 
@@ -38,6 +39,11 @@ namespace engine
         audio  (given_audio )
     {
         set_simulation (true);
+    }
+
+    void Ui_System::lay_out (const glm::vec2 & size, const glm::mat4 * view_projection)
+    {
+        screen = lay_out_ui (registry, size, view_projection, revealed, safe, [this] (const Ui_Text & text, float width) { return drawing.measure_text (text, width); });
     }
 
     void Ui_System::attach (Render_System & render_system, Renderer & renderer)
@@ -70,8 +76,12 @@ namespace engine
 
         // The mouse.
 
-        const Ui_Rect   where = area ? area () : Ui_Rect{};
-        const glm::vec2 mouse = glm::vec2(input.get_mouse_position ()) - where.position;
+        const Ui_Rect where = area ? area () : Ui_Rect{};
+        glm::vec2     mouse = glm::vec2(input.get_mouse_position ()) - where.position;
+
+        // The picture can be shown smaller or larger than it is: a device in the editor.
+        if (where.size.x > 0.f && where.size.y > 0.f && screen.size.x > 0.f) mouse *= screen.size / where.size;
+
         const bool      moved = mouse != last_mouse;
 
         last_mouse = mouse;
@@ -85,6 +95,8 @@ namespace engine
         if (input.was_mouse_pressed (Mouse_Button::left)) pressed = hovered;
 
         if (!registry.has< Ui_Button >(pressed)) pressed = null_entity;
+
+        scroll (mouse);
 
         if (const Ui_Item * item = screen.find (pressed); item && registry.has< Ui_Bar >(pressed))
         {
@@ -149,7 +161,7 @@ namespace engine
 
             const bool solid = registry.has< Ui_Button >(item.entity) || registry.has< Ui_Image >(item.entity) || registry.has< Ui_Bar >(item.entity);
 
-            if (!solid || !item.rect.contains (point)) continue;
+            if (!solid || !item.is_under (point)) continue;
 
             on_ui = true;
 
@@ -169,6 +181,107 @@ namespace engine
 
         on_ui = menu != null_entity;
         return null_entity;
+    }
+
+    const Ui_Item * Ui_System::find_scroll_under (const glm::vec2 & point) const
+    {
+        for (const Ui_Item & item : std::views::reverse (screen.items))
+        {
+            if (menu != null_entity && item.canvas != menu) continue;
+
+            const bool stops = registry.has< Ui_Scroll >(item.entity) || registry.has< Ui_Button >(item.entity) || registry.has< Ui_Image >(item.entity) || registry.has< Ui_Bar >(item.entity);
+
+            if (!stops || !item.is_under (point)) continue;
+
+            // The frame where what is on top is: a panel over a list does not move it.
+            Entity entity = item.entity;
+
+            for (int depth = 0; depth < 32 && registry.has< Ui_Element >(entity); ++depth)
+            {
+                if (registry.has< Ui_Scroll >(entity)) return screen.find (entity);
+
+                entity = registry.get< Transform >(entity).parent;
+            }
+
+            return nullptr;
+        }
+
+        return nullptr;
+    }
+
+    void Ui_System::scroll (const glm::vec2 & mouse)
+    {
+        if (input.is_mouse_hidden ()) { scrolled = null_entity; return; }
+
+        const Ui_Item * under = find_scroll_under (mouse);
+
+        if (under) input.set_mouse_on_ui (true);
+
+        if (const float wheel = input.get_mouse_wheel (); under && wheel != 0.f)
+        {
+            Ui_Scroll & scroll = registry.get< Ui_Scroll >(under->entity);
+
+            // Down, unless it only goes across.
+            const int axis = under->scroll_max.y > 0.f ? 1 : 0;
+
+            scroll.offset       = under->scroll;
+            scroll.offset[axis] = std::clamp (scroll.offset[axis] - wheel * scroll.speed, 0.f, under->scroll_max[axis]);
+
+            input.consume_mouse_wheel ();                                   // not for the camera too
+        }
+
+        if (input.was_mouse_pressed (Mouse_Button::left))
+        {
+            // A bar that the player moves is not for dragging the list.
+            scrolled  = under && !registry.has< Ui_Bar >(pressed) ? under->entity : null_entity;
+            scrolling = false;
+            drag_mouse = mouse;
+            if (under) drag_offset = under->scroll;
+        }
+
+        if (!input.is_mouse_down (Mouse_Button::left)) { scrolled = null_entity; return; }
+
+        const Ui_Item * item = screen.find (scrolled);
+
+        if (!item || !registry.has< Ui_Scroll >(scrolled)) return;
+
+        const glm::vec2 moved = mouse - drag_mouse;
+
+        if (!scrolling && (item->scroll_max == glm::vec2(0.f) || glm::length (moved) < drag_start * item->scale)) return;
+
+        scrolling = true;
+        pressed   = null_entity;
+
+        registry.get< Ui_Scroll >(scrolled).offset = glm::clamp (drag_offset - moved / item->scale, glm::vec2(0.f), item->scroll_max);
+    }
+
+    void Ui_System::scroll_into_view (Entity entity)
+    {
+        const Ui_Item * item = screen.find (entity);
+
+        if (!item) return;
+
+        for (int depth = 0; depth < 32 && registry.has< Ui_Element >(entity); ++depth)
+        {
+            entity = registry.get< Transform >(entity).parent;
+
+            const Ui_Item * frame = screen.find (entity);
+
+            if (!frame || !registry.has< Ui_Scroll >(entity)) continue;
+
+            glm::vec2 offset = frame->scroll;
+
+            for (int axis = 0; axis < 2; ++axis)
+            {
+                const float before = item->rect.position[axis] - frame->rect.position[axis];
+                const float after  = item->rect.end ()[axis]   - frame->rect.end ()[axis];
+
+                if      (before < 0.f) offset[axis] += before / frame->scale;
+                else if (after  > 0.f) offset[axis] += after  / frame->scale;
+            }
+
+            registry.get< Ui_Scroll >(entity).offset = glm::clamp (offset, glm::vec2(0.f), frame->scroll_max);
+        }
     }
 
     glm::vec2 Ui_System::read_direction () const
@@ -212,7 +325,11 @@ namespace engine
         std::vector< Ui_Item > options;
         std::ranges::copy_if (screen.items, std::back_inserter (options), [this] (const Ui_Item & item) { return is_option (item); });
 
-        if (const Entity next = find_neighbour (options, *current, now); next != null_entity) focused = next;
+        if (const Entity next = find_neighbour (options, *current, now); next != null_entity)
+        {
+            focused = next;
+            scroll_into_view (next);
+        }
     }
 
     void Ui_System::click (Entity entity)

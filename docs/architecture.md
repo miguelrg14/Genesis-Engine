@@ -505,7 +505,10 @@ Dear ImGui is made for tools: it has the look of a tool, and what it draws is in
 | `Ui_Element` | A rectangle inside the one of its parent: anchors, pivot, position, size, opacity and order. |
 | `Ui_Image`, `Ui_Text`, `Ui_Bar` | What is seen. |
 | `Ui_Button` | Makes it react. In a `Ui_Bar`, the player can move it. |
-| `Ui_List` | Places its children one after another, and can be as long as them. |
+| `Ui_List` | Places its children one after another, vertically or horizontally, and can be as long as them. |
+| `Ui_Grid` | Places them in cells of the same size, by rows. |
+| `Ui_Scroll` | Cuts what is inside at its sides, and moves it. |
+| `Ui_Size`, `Ui_Fit` | What an element takes in a list, and an element as large as its text or its children. |
 | `Ui_Follow` | Keeps an element over something of the world. |
 
 **Where things are.** `lay_out_ui` goes through the tree from the parents to the children and returns a flat list of rectangles, sorted from back to front. It is a function without a window or OpenGL: the tests, the drawing, the mouse and the editor use the same list. The parent is the one of `Transform`, whose position is not used; having two hierarchies would be worse than a component with fields that do nothing.
@@ -518,7 +521,15 @@ Dear ImGui is made for tools: it has the look of a tool, and what it draws is in
 
 **Editing it.** The frame over an element moves it and changes its size, and stops at the sides and the middle of its parent and its siblings (`Alt` avoids it). A grid of sixteen places sets the anchors. What is hidden is shown while it is selected, so a menu that only appears at the end can be edited without leaving it visible by mistake.
 
-Limits: text goes from left to right and without ligatures; there are no fields to write in, no scrolling areas, and nothing is cut by its parent.
+### Layouts (phase 26)
+
+**Sizes.** `lay_out_ui` measures from the leaves up and in one direction at a time: widths first, because a text that wraps needs its width to know its height. An element says what it wants as a minimum, a preferred and a flexible length (`Ui_Size`); without it, the minimum and the preferred are its size, so scenes of before are placed as before. When there is not room in a list, its children shrink from preferred to minimum in proportion; when room is left, it goes to the flexible ones, or `align` places the group. The text is measured by a function given to `lay_out_ui`, so the tests need no font.
+
+**Scroll.** `Ui_Scroll` gives its descendants a clip rectangle, the offset is kept inside what there is, and a list with `fit` inside gives a list with scroll. The renderer starts another batch when the clip changes and uses the scissor test. The mouse does not reach what is cut. The wheel goes to the innermost frame under the mouse, and is not seen by the game; dragging moves it after a few units and cancels the click; the keyboard and the gamepad bring the focused button into view. The offset is part of the scene, so *Stop* puts it back.
+
+**Screens.** A canvas grows to fit its reference, to follow its width or height, between both, or not at all (`scaling`), and with `safe_area` it is anchored inside what a phone does not cover. The bar of the Scene window chooses a device (`editor/Devices.hpp`), and the device can be turned: the scene is drawn at its size and shown as large as it fits, with the safe area outlined. `View_Area::pixels` says how many pixels of the picture there are in one of the panel; the handles, the selection, what is dropped and the mouse of the game go through `to_view` and `from_view`, or through the size of the area. The choice is kept in `editor.ini`. A device is a size and margins: it does not imitate the density of its screen.
+
+Limits: text goes from left to right and without ligatures; there are no fields to write in; in a list or a grid, a child that follows something of the world does not.
 
 ## Editor for large scenes (phase 21)
 

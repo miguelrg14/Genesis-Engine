@@ -66,8 +66,8 @@ namespace engine
         const ImVec2    point = ImGui::GetIO ().MousePos;
         const glm::vec2 mouse (point.x, point.y);
 
-        const glm::vec2 from = area.position + item->rect.position;
-        const glm::vec2 to   = from + item->rect.size;
+        const glm::vec2 from = area.to_view (item->rect.position);
+        const glm::vec2 to   = area.to_view (item->rect.end ());
         const glm::vec2 half = (to - from) * 0.5f;
 
         const float radius = ui::em () * 0.32f;
@@ -101,7 +101,7 @@ namespace engine
             }
         }
 
-        const bool inside = can_start && item->rect.contains (mouse - area.position);
+        const bool inside = can_start && item->is_under (area.from_view (mouse));
 
         if (over || (drag && drag->side != glm::ivec2(0)))
         {
@@ -131,7 +131,7 @@ namespace engine
     void Ui_Handles::apply (Registry & registry, const Ui_Item & item, const std::vector< Entity > & together, const Ui_Screen & screen, const View_Area & area)
     {
         const ImGuiIO & io    = ImGui::GetIO ();
-        const glm::vec2 shift = glm::vec2(io.MousePos.x, io.MousePos.y) - drag->mouse;
+        const glm::vec2 shift = (glm::vec2(io.MousePos.x, io.MousePos.y) - drag->mouse) * area.pixels;
 
         Ui_Rect rect = drag->start;
 
@@ -169,13 +169,13 @@ namespace engine
             if (drag->side == glm::ivec2(0)) for (const float part : { 0.f, 0.5f, 1.f }) points.push_back (rect.position[axis] + rect.size[axis] * part);
             else if (side != 0)              points.push_back (rect.position[axis] + (side > 0 ? rect.size[axis] : 0.f));
 
-            const Ui_Snap snap = find_snap (points, lines, snap_reach * area.scale);
+            const Ui_Snap snap = find_snap (points, lines, snap_reach * area.scale * area.pixels);
 
             if (!snap.found) continue;
 
             displace (axis, snap.offset);
 
-            const float line = area.position[axis] + snap.line;
+            const float line = area.position[axis] + snap.line / area.pixels;
 
             if (axis == 0) ImGui::GetWindowDrawList ()->AddLine ({ line, area.position.y }, { line, area.position.y + area.size.y }, ui::color (Tint::yellow, 0.8f), 1.5f * area.scale);
             else           ImGui::GetWindowDrawList ()->AddLine ({ area.position.x, line }, { area.position.x + area.size.x, line }, ui::color (Tint::yellow, 0.8f), 1.5f * area.scale);

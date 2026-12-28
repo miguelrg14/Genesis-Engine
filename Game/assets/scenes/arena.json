@@ -840,7 +840,10 @@
           "reference": [1920.0,1080.0],
           "order": 0,
           "visible": true,
-          "menu": false
+          "menu": false,
+          "scaling": "mix",
+          "match": 0.5,
+          "safe_area": true
         },
         "Scripts": [
           {
@@ -2265,6 +2268,904 @@
           "look_at": 73,
           "left_hand": 73,
           "ik_weight": 1.0
+        }
+      }
+    },
+    {
+      "id": 79,
+      "components": {
+        "Name": {
+          "value": "Layout examples"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0]
+        },
+        "Ui_Canvas": {
+          "reference": [1920.0,1080.0],
+          "order": 5,
+          "visible": false,
+          "menu": false,
+          "scaling": "fit",
+          "match": 0.5,
+          "safe_area": true
+        }
+      }
+    },
+    {
+      "id": 80,
+      "components": {
+        "Name": {
+          "value": "Inventory grid"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 79
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [-320.0,0.0],
+          "size": [460.0,100.0],
+          "opacity": 1.0,
+          "order": 0,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.16,0.12,0.32],
+          "gradient": true,
+          "color_end": [0.08,0.06,0.18],
+          "opacity": 0.9,
+          "rounding": 28.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Grid": {
+          "cell": [130.0,130.0],
+          "spacing": [15.0,15.0],
+          "padding": 20.0,
+          "columns": 0,
+          "fit": true
+        }
+      }
+    },
+    {
+      "id": 81,
+      "components": {
+        "Name": {
+          "value": "Slot 1"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 80
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [200.0,60.0],
+          "opacity": 1.0,
+          "order": 0,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.98,0.42,0.55],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 22.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        }
+      }
+    },
+    {
+      "id": 82,
+      "components": {
+        "Name": {
+          "value": "Slot 2"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 80
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [200.0,60.0],
+          "opacity": 1.0,
+          "order": 1,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.98,0.72,0.25],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 22.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        }
+      }
+    },
+    {
+      "id": 83,
+      "components": {
+        "Name": {
+          "value": "Slot 3"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 80
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [200.0,60.0],
+          "opacity": 1.0,
+          "order": 2,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.4,0.85,0.5],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 22.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        }
+      }
+    },
+    {
+      "id": 84,
+      "components": {
+        "Name": {
+          "value": "Slot 4"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 80
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [200.0,60.0],
+          "opacity": 1.0,
+          "order": 3,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.3,0.65,0.95],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 22.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        }
+      }
+    },
+    {
+      "id": 85,
+      "components": {
+        "Name": {
+          "value": "Slot 5"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 80
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [200.0,60.0],
+          "opacity": 1.0,
+          "order": 4,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.65,0.45,0.9],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 22.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        }
+      }
+    },
+    {
+      "id": 86,
+      "components": {
+        "Name": {
+          "value": "Slot 6"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 80
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [200.0,60.0],
+          "opacity": 1.0,
+          "order": 5,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.25,0.8,0.75],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 22.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        }
+      }
+    },
+    {
+      "id": 87,
+      "components": {
+        "Name": {
+          "value": "Slot 7"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 80
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [200.0,60.0],
+          "opacity": 1.0,
+          "order": 6,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.95,0.55,0.3],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 22.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        }
+      }
+    },
+    {
+      "id": 88,
+      "components": {
+        "Name": {
+          "value": "Slot 8"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 80
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [200.0,60.0],
+          "opacity": 1.0,
+          "order": 7,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.85,0.85,0.9],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 22.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        }
+      }
+    },
+    {
+      "id": 89,
+      "components": {
+        "Name": {
+          "value": "Level list"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 79
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [320.0,0.0],
+          "size": [460.0,420.0],
+          "opacity": 1.0,
+          "order": 0,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.16,0.12,0.32],
+          "gradient": true,
+          "color_end": [0.08,0.06,0.18],
+          "opacity": 0.9,
+          "rounding": 28.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Scroll": {
+          "horizontal": false,
+          "vertical": true,
+          "offset": [0.0,0.0],
+          "speed": 60.0,
+          "bar": true
+        }
+      }
+    },
+    {
+      "id": 90,
+      "components": {
+        "Name": {
+          "value": "Content"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 89
+        },
+        "Ui_Element": {
+          "anchor_min": [0.0,0.0],
+          "anchor_max": [1.0,0.0],
+          "pivot": [0.5,0.0],
+          "position": [0.0,0.0],
+          "size": [0.0,100.0],
+          "opacity": 1.0,
+          "order": 0,
+          "visible": true
+        },
+        "Ui_List": {
+          "vertical": true,
+          "stretch": true,
+          "fit": true,
+          "spacing": 14.0,
+          "padding": 24.0,
+          "align": 0.0
+        }
+      }
+    },
+    {
+      "id": 91,
+      "components": {
+        "Name": {
+          "value": "Level 1"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 1,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 1",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 92,
+      "components": {
+        "Name": {
+          "value": "Level 2"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 2,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 2",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 93,
+      "components": {
+        "Name": {
+          "value": "Level 3"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 3,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 3",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 94,
+      "components": {
+        "Name": {
+          "value": "Level 4"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 4,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 4",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 95,
+      "components": {
+        "Name": {
+          "value": "Level 5"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 5,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 5",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 96,
+      "components": {
+        "Name": {
+          "value": "Level 6"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 6,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 6",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 97,
+      "components": {
+        "Name": {
+          "value": "Level 7"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 7,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 7",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 98,
+      "components": {
+        "Name": {
+          "value": "Level 8"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 8,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 8",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 99,
+      "components": {
+        "Name": {
+          "value": "Level 9"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 9,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 9",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 100,
+      "components": {
+        "Name": {
+          "value": "Level 10"
+        },
+        "Transform": {
+          "position": [0.0,0.0,0.0],
+          "rotation": [0.0,0.0,0.0,1.0],
+          "scale": [1.0,1.0,1.0],
+          "parent": 90
+        },
+        "Ui_Element": {
+          "anchor_min": [0.5,0.5],
+          "anchor_max": [0.5,0.5],
+          "pivot": [0.5,0.5],
+          "position": [0.0,0.0],
+          "size": [320.0,72.0],
+          "opacity": 1.0,
+          "order": 10,
+          "visible": true
+        },
+        "Ui_Image": {
+          "color": [0.45,0.32,0.85],
+          "gradient": false,
+          "color_end": [1.0,1.0,1.0],
+          "opacity": 1.0,
+          "rounding": 20.0,
+          "border": 0.0,
+          "border_color": [1.0,1.0,1.0],
+          "keep_aspect": false,
+          "slice": 0.0
+        },
+        "Ui_Text": {
+          "text": "Level 10",
+          "size": 32.0,
+          "color": [1.0,1.0,1.0],
+          "alignment": [0.5,0.5],
+          "wrap": false,
+          "outline": 0.0,
+          "outline_color": [0.0,0.0,0.0]
+        },
+        "Ui_Button": {
+          "action": "",
+          "enabled": true
         }
       }
     }

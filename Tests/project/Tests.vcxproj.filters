@@ -122,5 +122,8 @@
     <ClCompile Include="..\code\Test_Screen_Fit.cpp">
       <Filter>code</Filter>
     </ClCompile>
+    <ClCompile Include="..\code\Test_Ui_Layout_Groups.cpp">
+      <Filter>code</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

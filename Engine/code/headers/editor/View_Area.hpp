@@ -17,6 +17,11 @@ namespace engine
         bool      hovered  = false;             // the mouse is over the scene, not over something on top of it
         bool      focused  = false;             // the keys are for the scene
         float     scale    = 1.f;               // of the handles that are drawn over it
+        float     pixels   = 1.f;               // of the picture per pixel of the panel: a device shown smaller
+
+        /// The interface of the game is laid out in pixels of the picture, not of the panel.
+        glm::vec2 to_view   (const glm::vec2 & pixel) const { return position + pixel / pixels; }
+        glm::vec2 from_view (const glm::vec2 & point) const { return (point - position) * pixels; }
 
         /// From 0 to 1, from the top left corner.
         glm::vec2 to_unit   (const glm::vec2 & point) const { return (point - position) / size; }

@@ -95,6 +95,8 @@ self.entity:remove ("Light")
 
 The names of components and of their fields are the ones of the scene files; a wrong one answers with the ones there are. `self:get (name)` is `self.entity:get (name)`. Values are copies: write the field again to change it. Assets are their paths and choices their text. Curves and gradients cannot be read yet.
 
+The components of the layouts are reached the same way: `self.entity:get ("Ui_Scroll").offset = vec2 (0, 0)` goes back to the top of a list, and `scaling` of a `Ui_Canvas` is one of `"fit"`, `"width"`, `"height"`, `"mix"` or `"pixels"`.
+
 ## Events
 
 ```lua

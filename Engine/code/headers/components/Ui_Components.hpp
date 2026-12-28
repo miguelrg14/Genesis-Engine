@@ -22,6 +22,16 @@ namespace engine
     // The interface of the game: entities like any other, whose parent is the one of their
     // Transform (its position is not used). Lengths are in units of the canvas, with y downwards.
 
+    /// How the units of a canvas grow with the screen.
+    enum class Ui_Scaling
+    {
+        fit,                                        // the whole reference is always on the screen
+        width,                                      // the reference is as wide as the screen
+        height,
+        mix,                                        // between both, as `match` says
+        pixels,                                     // a unit is a pixel
+    };
+
     /// The root of a group of elements. Its lengths are the ones of a screen of `reference`
     /// units: on a larger or a smaller screen everything grows or shrinks by the same factor.
     struct Ui_Canvas
@@ -30,6 +40,10 @@ namespace engine
         int       order     = 0;                    // the ones with a higher number are drawn on top
         bool      visible   = true;
         bool      menu      = false;                // keyboard and gamepad move through its buttons, and nothing under it is clicked
+
+        Ui_Scaling scaling   = Ui_Scaling::fit;
+        float      match     = 0.5f;                // for `mix`: 0 follows the width, 1 the height
+        bool       safe_area = false;               // anchored inside what a phone does not cover
     };
 
     /// A rectangle placed in the one of its parent.
@@ -112,6 +126,43 @@ namespace engine
         bool  fit      = true;                      // the list is as long as what it has
         float spacing  = 12.f;
         float padding  = 16.f;
+        float align    = 0.f;                       // where the children go if room is left: 0 start, 1 end
+    };
+
+    /// What an element takes in a list: the LayoutElement of Unity. When there is not room for all,
+    /// they shrink from what they prefer to their minimum; when room is left, it is shared.
+    struct Ui_Size
+    {
+        glm::vec2 minimum   { 0.f  };
+        glm::vec2 preferred { -1.f };               // -1: its own
+        glm::vec2 flexible  { 0.f  };               // its share of the free room
+    };
+
+    /// The element takes the size of what it has: its text, or its children.
+    struct Ui_Fit
+    {
+        bool width  = false;
+        bool height = true;
+    };
+
+    /// Places its children in cells of the same size, by rows.
+    struct Ui_Grid
+    {
+        glm::vec2 cell    { 100.f };
+        glm::vec2 spacing { 10.f  };
+        float     padding = 10.f;
+        int       columns = 0;                      // 0: as many as fit
+        bool      fit     = true;                   // the grid is as high as its rows
+    };
+
+    /// What is inside is cut at its sides, and moved with the wheel or by dragging.
+    struct Ui_Scroll
+    {
+        bool      horizontal = false;
+        bool      vertical   = true;
+        glm::vec2 offset     { 0.f };               // units that are hidden above and at the left
+        float     speed      = 60.f;                // units of a step of the wheel
+        bool      bar        = true;
     };
 
     /// Keeps an element over something of the world: a name, the health of an enemy.

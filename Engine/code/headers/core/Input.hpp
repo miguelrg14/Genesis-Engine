@@ -142,6 +142,9 @@ namespace engine
         /// Wheel steps this frame: positive away from the user.
         float      get_mouse_wheel    () const { return mouse_wheel;    }
 
+        /// Something has used it: nothing else sees it in this frame.
+        void       consume_mouse_wheel ()      { mouse_wheel = 0.f;     }
+
         // The first gamepad connected. Without one, everything reads as released.
 
         bool       has_gamepad        () const { return pad_connected; }

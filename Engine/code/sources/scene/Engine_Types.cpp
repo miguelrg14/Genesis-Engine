@@ -227,6 +227,11 @@ namespace engine
         archive.field ("order",     canvas.order    );
         archive.field ("visible",   canvas.visible  );
         archive.field ("menu",      canvas.menu     );
+
+        choose (archive, "scaling", canvas.scaling, { "fit", "width", "height", "mix", "pixels" });
+
+        archive.field ("match",     canvas.match    );
+        archive.field ("safe_area", canvas.safe_area);
     }
 
     static void reflect (Archive & archive, Ui_Element & element)
@@ -291,6 +296,38 @@ namespace engine
         archive.field ("fit",      list.fit     );
         archive.field ("spacing",  list.spacing );
         archive.field ("padding",  list.padding );
+        archive.field ("align",    list.align   );
+    }
+
+    static void reflect (Archive & archive, Ui_Size & size)
+    {
+        archive.field ("minimum",   size.minimum  );
+        archive.field ("preferred", size.preferred);
+        archive.field ("flexible",  size.flexible );
+    }
+
+    static void reflect (Archive & archive, Ui_Fit & fit)
+    {
+        archive.field ("width",  fit.width );
+        archive.field ("height", fit.height);
+    }
+
+    static void reflect (Archive & archive, Ui_Grid & grid)
+    {
+        archive.field ("cell",    grid.cell   );
+        archive.field ("spacing", grid.spacing);
+        archive.field ("padding", grid.padding);
+        archive.field ("columns", grid.columns);
+        archive.field ("fit",     grid.fit    );
+    }
+
+    static void reflect (Archive & archive, Ui_Scroll & scroll)
+    {
+        archive.field ("horizontal", scroll.horizontal);
+        archive.field ("vertical",   scroll.vertical  );
+        archive.field ("offset",     scroll.offset    );
+        archive.field ("speed",      scroll.speed     );
+        archive.field ("bar",        scroll.bar       );
     }
 
     static void reflect (Archive & archive, Ui_Follow & follow)
@@ -405,6 +442,10 @@ namespace engine
         types.component< Ui_Bar           >("Ui_Bar");
         types.component< Ui_Button        >("Ui_Button");
         types.component< Ui_List          >("Ui_List");
+        types.component< Ui_Grid          >("Ui_Grid");
+        types.component< Ui_Scroll        >("Ui_Scroll");
+        types.component< Ui_Size          >("Ui_Size");
+        types.component< Ui_Fit           >("Ui_Fit");
         types.component< Ui_Follow        >("Ui_Follow");
 
         // The hierarchy shows them in its own way.
