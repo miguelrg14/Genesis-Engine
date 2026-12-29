@@ -5,8 +5,18 @@
 
 #include "../scene/Json_Archive.hpp"
 
+#include "components/Transform.hpp"
 #include "core/Log.hpp"
 #include "core/Platform.hpp"
+#include "ecs/Registry.hpp"
+#include "events/Animation_Events.hpp"
+#include "events/Collision_Events.hpp"
+#include "events/Ui_Events.hpp"
+#include "scripting/Cs_Script.hpp"
+#include "scripting/Script_Component.hpp"
+#include "systems/Script_System.hpp"
+
+#include <windows.h>
 
 #include <algorithm>
 #include <chrono>
@@ -138,7 +148,11 @@ namespace engine
             }
 
             // Its objects are still alive: each script takes their values before letting them go.
-            if (state.assembly) state.api->unload (state.assembly);
+            if (state.assembly)
+            {
+                state.api->reset ();                    // its coroutines, events and pending work
+                state.api->unload (state.assembly);
+            }
 
             state.assembly = assembly;
             ++state.generation;
@@ -179,12 +193,33 @@ namespace engine
             return true;
         }
 
+        /// Empty if it is not there; without waiting for it, as read_bytes does.
+        std::string read_bytes_of (const fs::path & file)
+        {
+            std::ifstream stream(file, std::ios::binary);
+            return { std::istreambuf_iterator< char >(stream), std::istreambuf_iterator< char >() };
+        }
+
         std::future< Cs_Build > start_build (Cs_Runtime::State & state, const Cs_Stamps & stamps, std::launch how)
         {
             std::vector< fs::path > sources;
             for (const auto & [file, stamp] : stamps) sources.push_back (platform::from_utf8 (state.assets + file));
 
             state.built = stamps;
+
+            // The components of the game, as classes of C#.
+            const fs::path    generated = state.project / ".genesis/csharp/Game_Components.g.cs";
+            const std::string classes   = state.types ? write_game_bindings (*state.types) : std::string{};
+
+            if (!classes.empty ())
+            {
+                std::error_code error;
+                fs::create_directories (generated.parent_path (), error);
+
+                if (read_bytes_of (generated) != classes) std::ofstream (generated, std::ios::binary) << classes;
+
+                sources.push_back (generated);
+            }
 
             return std::async (how, [root = find_dotnet_root (), project = state.project, scripting = state.scripting,
                                      sources = std::move(sources), assets = state.assets]
@@ -231,9 +266,130 @@ namespace engine
         return found == classes.end () || found->second.size () != 1 ? nullptr : &found->second.front ();
     }
 
+    void Cs_Runtime::State::listen (const std::string & event)
+    {
+        if (!events || !types) return;
+
+        // All the events without a type of C++ come in one subscription.
+        const Type_Registry::Event_Type * type = types->find_event (event);
+
+        if (!heard.insert (type ? event : "*").second) return;
+
+        const std::weak_ptr< bool > living = alive;
+
+        if (type)
+        {
+            type->subscribe (*events, [this, living, event] (const Type_Registry::Event_Visit & visit)
+            {
+                if (!living.expired ()) tell (event, cs_collect (visit));
+            });
+        }
+        else
+        {
+            events->subscribe< Script_Event >([this, living] (const Script_Event & sent)
+            {
+                if (!living.expired ()) tell (sent.name, sent.values);
+            });
+        }
+    }
+
+    void Cs_Runtime::State::tell (const std::string & event, const std::vector< std::pair< std::string, Script_Value > > & values)
+    {
+        if (!playing) return;
+
+        std::vector< Cs_Pair > pairs(values.size ());
+
+        for (std::size_t i = 0; i < values.size (); ++i)
+        {
+            pairs[i].name      = values[i].first.data ();
+            pairs[i].name_size = int(values[i].first.size ());
+            pairs[i].value     = to_cs (values[i].second);
+        }
+
+        const Cs_Scope scope (*this);
+
+        api->heard (event.data (), int(event.size ()), pairs.data (), int(pairs.size ()));
+    }
+
+    void Cs_Runtime::State::call_back (Entity entity, Cs_Method method, const std::vector< Script_Value > & arguments)
+    {
+        if (!assembly || !scripts) return;
+
+        // The component is looked for each time: what a script does can move it.
+        for (std::size_t i = 0; ; ++i)
+        {
+            Script_Component * component = registry->valid (entity) ? registry->try_get< Script_Component >(entity) : nullptr;
+
+            if (!component || i >= component->scripts.size ()) return;
+
+            if (auto * script = dynamic_cast< Cs_Script * >(component->scripts[i].get ()))
+            {
+                scripts->prepare (*script, entity);
+                script->callback (method, arguments);
+            }
+        }
+    }
+
+    void Cs_Runtime::State::subscribe ()
+    {
+        const std::weak_ptr< bool > living = alive;
+
+        events->subscribe< Trigger_Enter >([this, living] (const Trigger_Enter & event)
+        {
+            if (living.expired ()) return;
+
+            call_back (event.trigger, Cs_Method::trigger_enter, { Script_Link{ event.other   } });
+            call_back (event.other,   Cs_Method::trigger_enter, { Script_Link{ event.trigger } });
+        });
+
+        events->subscribe< Trigger_Exit >([this, living] (const Trigger_Exit & event)
+        {
+            if (living.expired ()) return;
+
+            call_back (event.trigger, Cs_Method::trigger_exit, { Script_Link{ event.other   } });
+            call_back (event.other,   Cs_Method::trigger_exit, { Script_Link{ event.trigger } });
+        });
+
+        events->subscribe< Collision_Enter >([this, living] (const Collision_Enter & event)
+        {
+            if (living.expired ()) return;
+
+            // The normal goes from the other one towards the object that is told.
+            const double speed = event.impact_speed;
+
+            call_back (event.a, Cs_Method::collision_enter, { Script_Link{ event.b },  event.normal, speed });
+            call_back (event.b, Cs_Method::collision_enter, { Script_Link{ event.a }, -event.normal, speed });
+        });
+
+        events->subscribe< Animation_Event >([this, living] (const Animation_Event & event)
+        {
+            if (living.expired ()) return;
+
+            // Also what it hangs from: the script is usually there, and the model below.
+            for (Entity entity = event.entity; registry->valid (entity); )
+            {
+                const Transform * const transform = registry->try_get< Transform >(entity);
+                const Entity            parent    = transform ? transform->parent : null_entity;
+
+                call_back (entity, Cs_Method::animation_event, { event.name });
+                entity = parent;
+            }
+        });
+
+        events->subscribe< Ui_Clicked >([this, living] (const Ui_Clicked & event)
+        {
+            if (!living.expired ()) call_back (event.button, Cs_Method::click, {});
+        });
+
+        events->subscribe< Ui_Changed >([this, living] (const Ui_Changed & event)
+        {
+            if (!living.expired ()) call_back (event.bar, Cs_Method::changed, { double(event.value) });
+        });
+    }
+
     Cs_Runtime::Cs_Runtime (std::string assets_folder, fs::path engine_folder)
     :
-        state(std::make_unique< State >())
+        state(std::make_unique< State >(*this))
     {
         std::error_code error;
 
@@ -251,13 +407,29 @@ namespace engine
     Cs_Runtime::~Cs_Runtime ()
     {
         if (state->building.valid ()) state->building.wait ();
-        if (state->assembly) state->api->unload (state->assembly);
+        if (state->assembly)
+        {
+            state->api->reset ();
+            state->api->unload (state->assembly);
+        }
+
+        if (state->watch) FindCloseChangeNotification (state->watch);
     }
 
-    void Cs_Runtime::connect (Registry & registry, Scene & scene)
+    void Cs_Runtime::connect (const Services & services)
     {
-        state->registry = &registry;
-        state->scene    = &scene;
+        state->registry  = &services.registry;
+        state->events    = &services.events;
+        state->types     = &services.types;
+        state->scene     = &services.scene;
+        state->input     = &services.input;
+        state->scripts   = &services.scripts;
+        state->resources = services.resources;
+        state->physics   = services.physics;
+        state->audio     = services.audio;
+        state->window    = services.window;
+
+        state->subscribe ();
     }
 
     const std::vector< Script_Field > & Cs_Runtime::fields_of (const std::string & file)
@@ -317,12 +489,32 @@ namespace engine
         }
         else
         {
-            Cs_Stamps now = scan (state->assets);
-
-            // Twice the same: an editor can be saving several files in a row.
-            if (now != state->built && !(now.empty () && !state->has_built))
+            // Windows says when something is written: the folder, which can be big, is only gone over then.
+            if (!state->watch)
             {
-                if (now == state->seen && prepare (*state)) state->building = start_build (*state, now, std::launch::async);
+                const HANDLE watch = FindFirstChangeNotificationW (platform::from_utf8 (state->assets).c_str (), TRUE,
+                    FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE);
+
+                if (watch != INVALID_HANDLE_VALUE) state->watch = watch;
+            }
+
+            if (!state->watch) state->dirty = true;
+            else if (WaitForSingleObject (state->watch, 0) == WAIT_OBJECT_0)
+            {
+                FindNextChangeNotification (state->watch);
+                state->dirty = true;
+            }
+
+            if (state->dirty)
+            {
+                Cs_Stamps now = scan (state->assets);
+
+                // Twice the same: an editor can be saving several files in a row.
+                if (now != state->built && !(now.empty () && !state->has_built))
+                {
+                    if (now == state->seen && prepare (*state)) state->building = start_build (*state, now, std::launch::async);
+                }
+                else state->dirty = false;
 
                 state->seen = std::move(now);
             }
@@ -356,11 +548,40 @@ namespace engine
 
         state->step = delta_time;
 
-        if (!state->api || !state->objects) return;
+        if (!state->api || !state->playing) return;
+
+        // The fixed steps have the rhythm of the physics. At most 8 in a frame, after a stop.
+        constexpr float fixed = 1.f / 60.f;
+
+        state->left_over  += delta_time;
+        state->fixed_steps = 0;
+
+        while (state->left_over >= fixed - 1e-6f && state->fixed_steps < 8)
+        {
+            state->left_over -= fixed;
+            ++state->fixed_steps;
+        }
+
+        if (state->fixed_steps == 8) state->left_over = 0.f;
+
+        const Cs_Scope scope (*state);
 
         state->time += delta_time;
         state->api->tick (delta_time, state->time, ++state->frame);
     }
+
+    void Cs_Runtime::stop ()
+    {
+        state->next_scene.reset ();
+
+        if (!std::exchange (state->playing, false)) return;
+
+        const Cs_Scope scope (*state);
+
+        state->api->reset ();
+    }
+
+    std::optional< std::string > Cs_Runtime::take_scene () { return std::exchange (state->next_scene, std::nullopt); }
 
     bool Cs_Runtime::has_started       () const { return state->needed;    }
     bool Cs_Runtime::is_missing_dotnet () const { return state->no_dotnet; }

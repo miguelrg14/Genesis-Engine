@@ -166,6 +166,9 @@ namespace engine
         method (L"Create",    api.create);
         method (L"Release",   api.release);
         method (L"Call",      api.call);
+        method (L"Send",      api.send);
+        method (L"Heard",     api.heard);
+        method (L"Reset",     api.reset);
         method (L"Tick",      api.tick);
         method (L"Get_Field", api.get_field);
         method (L"Set_Field", api.set_field);

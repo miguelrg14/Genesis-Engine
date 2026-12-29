@@ -68,6 +68,8 @@ namespace engine
               "local above = self.entity.parent" },
             { Group::object, "object:children", "", "Object[]", "The objects that hang from it.",
               "for _, child in ipairs (self.entity:children ()) do log (child.name) end" },
+            { Group::object, "object:send", "name: string, ...", "", "Calls the function or method of that name in every script of the object, also the ones in C#.",
+              "find (\"Door\"):send (\"open\", 2)" },
             { Group::object, "object:script", "name: string", "Script?", "The self of another script of the object, or nil.",
               "local door = find (\"Door\"):script (\"door\")" },
             { Group::object, "self:destroy", "", "", "Removes this object, and what hangs from it, when the scripts have run.",

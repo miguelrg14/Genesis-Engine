@@ -776,6 +776,30 @@ namespace engine
 
     // ------------------------------------------------------------------------
 
+    /// object:send ("Open", 3): to every script of the object, whatever its language.
+    int object_send (lua_State * lua)
+    {
+        const Entity      target = living (lua, 1);
+        const std::string name   = luaL_checkstring (lua, 2);
+
+        std::vector< Script_Value > values;
+        for (int i = 3; i <= lua_gettop (lua); ++i) values.push_back (value_of_event (lua, i, name));
+
+        playing (lua).scripts->send (target, name, values);
+        return 0;
+    }
+
+    void Lua_Script::receive (const std::string & name, std::span< const Script_Value > values)
+    {
+        if (!wake (entity ())) return;
+
+        callback (name.c_str (), [&] (lua_State * lua)
+        {
+            for (const Script_Value & value : values) push_event_value (lua, value);
+            return int(values.size ());
+        });
+    }
+
     bool stays_inside (const std::string & path)
     {
         return !path.empty () && path.front () != '/' && path.front () != '\\'

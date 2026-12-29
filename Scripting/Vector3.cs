@@ -62,6 +62,50 @@ namespace Genesis
             return length <= maxDistanceDelta || length == 0f ? target : current + way / length * maxDistanceDelta;
         }
 
+        /// <summary>Multiplies part by part.</summary>
+        public static Vector3 Scale(Vector3 a, Vector3 b) => new(a.x * b.x, a.y * b.y, a.z * b.z);
+        /// <summary>The smallest of each part.</summary>
+        public static Vector3 Min(Vector3 a, Vector3 b) => new(MathF.Min(a.x, b.x), MathF.Min(a.y, b.y), MathF.Min(a.z, b.z));
+        /// <summary>The largest of each part.</summary>
+        public static Vector3 Max(Vector3 a, Vector3 b) => new(MathF.Max(a.x, b.x), MathF.Max(a.y, b.y), MathF.Max(a.z, b.z));
+        /// <summary>The same with a length of maxLength at most.</summary>
+        public static Vector3 ClampMagnitude(Vector3 vector, float maxLength) =>
+            vector.sqrMagnitude > maxLength * maxLength ? vector.normalized * maxLength : vector;
+        /// <summary>The part of a vector along another.</summary>
+        public static Vector3 Project(Vector3 vector, Vector3 onNormal)
+        {
+            float length = onNormal.sqrMagnitude;
+            return length < 1e-10f ? zero : onNormal * (Dot(vector, onNormal) / length);
+        }
+        /// <summary>The part of a vector along a plane.</summary>
+        public static Vector3 ProjectOnPlane(Vector3 vector, Vector3 planeNormal) => vector - Project(vector, planeNormal);
+        /// <summary>Bounced off a surface.</summary>
+        public static Vector3 Reflect(Vector3 direction, Vector3 normal) => direction - normal * (2f * Dot(direction, normal));
+        /// <summary>Degrees between two directions.</summary>
+        public static float Angle(Vector3 from, Vector3 to)
+        {
+            float length = MathF.Sqrt(from.sqrMagnitude * to.sqrMagnitude);
+            return length < 1e-10f ? 0f : MathF.Acos(Math.Clamp(Dot(from, to) / length, -1f, 1f)) * Mathf.Rad2Deg;
+        }
+        /// <summary>Degrees between two directions, with the side as seen around an axis.</summary>
+        public static float SignedAngle(Vector3 from, Vector3 to, Vector3 axis) => Angle(from, to) * (Dot(axis, Cross(from, to)) < 0f ? -1f : 1f);
+        /// <summary>Turns a towards b, and goes from one length to the other.</summary>
+        public static Vector3 Slerp(Vector3 a, Vector3 b, float t)
+        {
+            t = Mathf.Clamp01(t);
+            Quaternion turn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(a, b), t);
+            return turn * a.normalized * Mathf.Lerp(a.magnitude, b.magnitude, t);
+        }
+        /// <summary>Goes to a target softly. `currentVelocity` is kept between calls.</summary>
+        public static Vector3 SmoothDamp(Vector3 current, Vector3 target, ref Vector3 currentVelocity, float smoothTime,
+                                         float maxSpeed = Mathf.Infinity) => new(
+            Mathf.SmoothDamp(current.x, target.x, ref currentVelocity.x, smoothTime, maxSpeed),
+            Mathf.SmoothDamp(current.y, target.y, ref currentVelocity.y, smoothTime, maxSpeed),
+            Mathf.SmoothDamp(current.z, target.z, ref currentVelocity.z, smoothTime, maxSpeed));
+
+        /// <summary>Gives it length 1.</summary>
+        public void Normalize() => this = normalized;
+
         /// <summary>Sum.</summary>
         public static Vector3 operator +(Vector3 a, Vector3 b) => new(a.x + b.x, a.y + b.y, a.z + b.z);
         /// <summary>Difference.</summary>

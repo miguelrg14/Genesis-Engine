@@ -83,6 +83,7 @@ What the file leaves in its table, apart from functions and names that start wit
 | `spawn ("coin.json", position, rotation)` | a copy of a prefab; the last two can be left out. It is not saved with the scene |
 | `destroy (object)`, `self:destroy ()` | the object and what is under it go away when the scripts have run |
 | `object:script ("door")` | the `self` of its script `door.lua`, or nil. Its `on_create` runs first |
+| `object:send ("name", ...)` | calls the function or method of that name in every script of the object, Lua and C# |
 
 `find` looks at every object: ask in `on_create` and keep it in `self`.
 
@@ -188,7 +189,7 @@ A file with a mistake leaves the last good version running. The console and the 
 
 ## Scripts in C#
 
-The first part of C# works: a script moves objects. The rest of the API, debugging with Visual Studio and exported games are not there yet.
+Scripts in C# can use the whole engine, with the names of Unity wherever the engine can do what Unity does. Debugging with Visual Studio and exported games are not there yet.
 
 It needs the [.NET SDK](https://dotnet.microsoft.com/download) 10 or later, only in projects that have `.cs` files. Without it the project opens, saves and runs its Lua and C++ as always, and says why C# does not.
 
@@ -197,9 +198,10 @@ It needs the [.NET SDK](https://dotnet.microsoft.com/download) 10 or later, only
 3. Press Play. Saving the file while the game runs compiles it again.
 
 ```csharp
+using System.Collections;
 using Genesis;
 
-public class Lift : Behaviour
+public class Lift : MonoBehaviour
 {
     public float height = 2f;               // public fields are in the inspector
     [SerializeField] private float speed = 1f;
@@ -209,27 +211,57 @@ public class Lift : Behaviour
     void Start() => start = transform.position;
 
     void Update() => transform.position = start + Vector3.up * Mathf.Abs(Mathf.Sin(Time.time * speed)) * height;
+
+    IEnumerator OnTriggerEnter(GameObject other)
+    {
+        yield return new WaitForSeconds(1f);
+        Audio.PlayAt("sounds/knock.wav", transform.position);
+    }
 }
 ```
 
-The class has to be called like its file and derive from `Behaviour`. All the `.cs` files of `assets` are one assembly: a mistake in one keeps the last good version of all of them, and the console says the file and the line.
+The class has to be called like its file and derive from `MonoBehaviour` (or `Behaviour`, the same). All the `.cs` files of `assets` are one assembly: a mistake in one keeps the last good version of all of them, and the console says the file and the line. The three scripts of the demo are written in C# in `Tests/csharp` (`Door.cs`, `Pickup.cs`, `Sentry.cs`), and a test checks that they do the same as the Lua ones.
 
 | There is | |
 | --- | --- |
-| Methods | `Awake`, `OnEnable`, `Start`, `Update`, `LateUpdate`, `OnDisable`, `OnDestroy`, private or not |
+| Methods | `Awake`, `OnEnable`, `Start`, `FixedUpdate`, `Update`, `LateUpdate`, `OnDisable`, `OnDestroy`, `OnTriggerEnter`, `OnTriggerExit` (`GameObject`), `OnCollisionEnter` (`Collision`), `OnClick`, `OnChanged` (`float`), `OnAnimationEvent` (`string`). Private or not |
+| Time | `Time.deltaTime`, `time`, `fixedDeltaTime`, `frameCount`; `StartCoroutine`, `WaitForSeconds`, `WaitUntil`, `WaitWhile`, `WaitForFixedUpdate`, `Invoke`, `InvokeRepeating`, `async` with `await` (back in the main thread, once a frame) |
+| Objects | `gameObject`, `transform`, `name`, `GameObject.Find`, `FindAll`, `Instantiate`, `Destroy` (also with a delay), `GetComponent`, `TryGetComponent`, `AddComponent`, `GetComponentInChildren`, `GetComponentInParent`, `SendMessage`, `foreach (Transform child in transform)` |
+| Components | every one of the engine, and those of the game written in C++, with a property for each value of the inspector (`Light`, `MeshRenderer`, `BoxCollider`, `Rigidbody`, `Animator`, `AudioSource`, `Camera`, ...) |
+| Input | `Input.GetKey`, `GetMouseButton`, `GetAxis`, `GetButton`, `GetDirection`, `mousePosition`, `mouseDelta`, `Cursor.lockState`, `Screen` |
+| Physics | `Physics.Raycast`, `OverlapSphere`, `OverlapSphereNonAlloc`; `Rigidbody.velocity`, `angularVelocity`, `AddForce`, `AddForceAtPosition` |
+| Sound and animation | `Audio.Play`, `PlayAt`, `volume`; `AudioSource.PlayOneShot`; `Animator.SetFloat`, `SetBool`, `SetTrigger`, `Play`, `CrossFade`, `GetState` |
+| Events and scenes | `Events.On`, `Events.Publish`, `SceneManager.LoadScene` |
+| Maths | `Vector2`, `Vector3`, `Quaternion`, `Color`, `Mathf`, `Random`, `Debug`, `print`, `Console.WriteLine` |
 | Fields | `bool`, `int`, `long`, `short`, `byte`, `float`, `double`, `string`, `Vector2`, `Vector3`, `Quaternion`, `Color` (the alpha is not kept), `GameObject`, `Transform`; private with `[SerializeField]`, not with `[NonSerialized]` |
-| Objects | `gameObject`, `transform`, `name`, `GameObject.Find`, `isAlive`; a destroyed one is equal to `null` |
-| `Transform` | `position`, `rotation`, `localPosition`, `localRotation`, `localScale`, `eulerAngles`, `localEulerAngles`, `forward`, `right`, `up`, `Translate`, `Rotate` |
-| Others | `Vector2`, `Vector3`, `Quaternion`, `Color`, `Mathf`, `Time`, `Debug`, `print`, `Console.WriteLine` |
 
-**Different from Unity**
+An asset is its path: `AudioClip`, `Prefab`, `Material`, `Mesh` and the others are made from a `string`, `Instantiate((Prefab)"prefabs/coin.json")`.
 
-- The engine is right-handed: `forward` is -Z. Code that uses `forward` and `right` works; signs written by hand may not.
-- After an error, the script stops in that object until a file is saved or the game stops.
+### If you come from Unity
+
+| Unity | Here |
+| --- | --- |
+| `forward` is +Z, left-handed | `forward` is -Z, right-handed. Code with `forward` and `right` works; signs written by hand may not |
+| `OnTriggerEnter(Collider)` | `OnTriggerEnter(GameObject)` |
+| `collision.contacts`, `relativeVelocity` | `collision.normal` and `speed`; `relativeVelocity` is only along the normal |
+| `RaycastHit.collider` is a `Collider` | it is the `GameObject`; layer masks do not exist, a `GameObject` to ignore can be given |
+| `Input.GetAxis` smooths, axes of the Input Manager | no smoothing. `"Horizontal"` and `"Vertical"` read the action `move`; another name is an action of the project |
+| `KeyCode` numbers | the same names, other numbers; keys are told by their place on the keyboard |
+| `AudioSource.Play`, `Stop`, `loop` | a sound plays once and cannot be stopped from a script |
+| `Destroy` of a `Transform` | destroy the `gameObject` |
+| `Instantiate(GameObject)` | `Instantiate(Prefab)`, a file of the project |
+| `transform.TransformPoint` | the same; the scale of parents that are turned and not uniform is not sheared |
+| `StopCoroutine("name")` | keep what `StartCoroutine` returns |
+| `FixedUpdate` of all scripts, then physics | each script runs its fixed steps just before its `Update`; a step is 1/60 s |
+| `[Range]`, `[Header]`, lists and enums in the inspector | not yet |
+
+- After an error, in a callback or a coroutine, that script stops in that object until a file is saved or the game stops. An error after an `await` or in an event handler is said and nothing stops.
 - After saving while playing, each script is a new object: it keeps the fields of the inspector and runs `Awake` and `Start` again. Private state is lost, and so is every `static`. A `static` does stay between one Play and the next.
-- A `Transform` is relative to its parent in Lua; in C# `position` is of the world, as in Unity.
+- `position` and `rotation` are of the world, `localPosition` of the parent. In Lua `position` is relative to the parent.
+- A value that travels in `SendMessage` or an event can be a number, a `bool`, a `string`, a vector, a colour, a rotation, an object or an asset; lists cannot. In an event, whole numbers arrive as `long` and the others as `double`: `e.Get<int>("points")` converts.
+- `SendMessage` reaches Lua scripts too, and `object:send ("name", ...)` in Lua reaches C# ones. `publish` and `Events.Publish` use the same bus.
 
-**Not yet**: components (`GetComponent`), input, physics, sound, `Instantiate`, `Destroy`, triggers and collisions, coroutines, `[Range]`, `[Header]`, `[Tooltip]`, lists, enums, assets as fields, a limit of time (an endless loop hangs the editor: save your scene), *Build game* (it refuses a project with C#).
+**Not yet**: a limit of time (an endless loop or an endless recursion hangs or closes the editor: save your scene), breakpoints, *Build game* (it refuses a project with C#).
 
 ## Completion in VS Code
 

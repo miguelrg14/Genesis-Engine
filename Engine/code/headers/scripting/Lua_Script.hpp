@@ -54,6 +54,7 @@ namespace engine
         void on_create  () override;
         void on_update  (float delta_time) override;
         void on_destroy () override;
+        void receive    (const std::string & name, std::span< const Script_Value > values) override;
 
         const std::string & get_file () const override { return file; }
 

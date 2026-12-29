@@ -5,9 +5,11 @@
 
 #include "ecs/Registry.hpp"
 #include "events/Event_Bus.hpp"
+#include "scripting/Script_Value.hpp"
 
 #include <glm/vec3.hpp>
 
+#include <span>
 #include <string>
 #include <vector>
 
@@ -68,8 +70,12 @@ namespace engine
         virtual void on_update  (float delta_time) { (void)delta_time; }
         virtual void on_destroy ()                 {}
 
-        /// After the on_update of every script.
-        virtual void on_late_update (float delta_time) { (void)delta_time; }
+        /// After the on_update of every script. The base one says that there is nothing to call again:
+        /// one that overrides it does not call it.
+        virtual void on_late_update (float delta_time) { (void)delta_time; late = false; }
+
+        /// A message by name, from a script or from C++: send ("Open", 3). Who does not expect it does nothing.
+        virtual void receive (const std::string & name, std::span< const Script_Value > values) { (void)name; (void)values; }
 
         /// Why it cannot run or has stopped, in plain words. Empty if it is fine.
         virtual std::string get_problem () { return {}; }
@@ -78,6 +84,8 @@ namespace engine
         virtual const std::string & get_file () const;
 
     protected:
+
+        bool late = true;                       // whether on_late_update is worth calling
 
         Entity             entity    () const { return self; }
         Registry         & registry  () const { return *registry_pointer;  }

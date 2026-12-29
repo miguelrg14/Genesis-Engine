@@ -5,7 +5,12 @@
 
 #include "System.hpp"
 #include "events/Event_Bus.hpp"
+#include "scripting/Script_Value.hpp"
 
+#include <functional>
+#include <span>
+#include <string>
+#include <utility>
 #include <vector>
 
 namespace engine
@@ -42,6 +47,8 @@ namespace engine
 
         std::vector< Entity > snapshot;
         std::vector< Entity > to_destroy;
+        std::vector< Entity > latecomers;           // those with a script for on_late_update
+        std::vector< std::function< void () > > later;
 
     public:
 
@@ -68,6 +75,15 @@ namespace engine
         /// The object and what is under it go away at the end of the pass.
         void request_destroy (Entity entity);
 
+        /// Script::receive of every script of the object, after its on_create.
+        void send (Entity entity, const std::string & message, std::span< const Script_Value > values);
+
+        /// Runs at the end of the pass, before what has to be destroyed.
+        void request_later (std::function< void () > work) { later.push_back (std::move(work)); }
+
+        /// Takes a script off its object, after its on_destroy. Not while it is running.
+        void remove (Entity entity, const Script * script);
+
         void execute  (float delta_time) override;
 
         /// Calls on_destroy on every created script (the game is ending).
@@ -76,6 +92,7 @@ namespace engine
     private:
 
         void destroy_requested ();
+        void load              (const std::string & path);
     };
 
 }

@@ -7,16 +7,22 @@
 
 #include "scripting/Cs_Runtime.hpp"
 #include "scripting/Cs_Tools.hpp"
+#include "events/Event_Bus.hpp"
+#include "scene/Type_Registry.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <future>
 #include <map>
+#include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
+#include <glm/vec2.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 namespace engine
@@ -31,13 +37,54 @@ namespace engine
         const void * data  = nullptr;                   // the text
 
         Cs_Value () : v{ 0.f, 0.f, 0.f, 0.f } {}
+
+        static constexpr std::int32_t empty = 12;       // nothing: after the kinds of a field
     };
 
     static_assert(sizeof(Cs_Value) == 32 && offsetof(Cs_Value, v) == 8 && offsetof(Cs_Value, data) == 24);
     static_assert(offsetof(glm::quat, x) == 0 && offsetof(glm::quat, w) == 12);        // as in Quaternion.cs
 
+    /// A value with its name: of an event.
+    struct Cs_Pair
+    {
+        const char * name      = nullptr;
+        std::int32_t name_size = 0;
+        std::int32_t unused    = 0;
+        Cs_Value     value;
+    };
+
+    /// What a ray hits: RaycastHit of C# starts the same.
+    struct Cs_Hit
+    {
+        Entity    entity   = null_entity;
+        float     distance = 0.f;
+        glm::vec3 point    { 0.f };
+        glm::vec3 normal   { 0.f };
+    };
+
+    struct Cs_Mouse
+    {
+        glm::vec2    position { 0.f };                  // from the top left
+        glm::vec2    delta    { 0.f };
+        glm::vec2    screen   { 0.f };
+        float        wheel    = 0.f;
+        std::int32_t menu     = 0;
+        std::int32_t captured = 0;
+    };
+
+    static_assert(sizeof(Cs_Pair) == 48 && sizeof(Cs_Hit) == 32 && sizeof(Cs_Mouse) == 36);
+
+    /// Between the values of the engine and the ones that cross. A text points into `value`.
+    Cs_Value     to_cs   (const Script_Value & value);
+    Script_Value from_cs (const Cs_Value & value);
+
+    /// Every field that `describe` shows, and an event with the ones that are given.
+    std::vector< std::pair< std::string, Script_Value > > cs_collect (const std::function< void (Archive &) > & describe);
+    void cs_publish (const Type_Registry::Event_Type & type, Event_Bus & events, std::vector< std::pair< std::string, Script_Value > > values);
+
     /// The methods that C++ calls: the order of Class_Info.Methods.
-    enum class Cs_Method { awake, on_enable, start, update, late_update, on_disable, on_destroy };
+    enum class Cs_Method : int { awake, on_enable, start, update, late_update, on_disable, on_destroy, fixed_update,
+                           trigger_enter, trigger_exit, collision_enter, click, changed, animation_event };
 
     /// What C# offers: the methods of Host.cs.
     struct Cs_Api
@@ -47,7 +94,10 @@ namespace engine
         void (* unload)    (int assembly);
         int  (* create)    (int assembly, const char * key, int key_size, std::uint32_t entity, int * methods);
         void (* release)   (int handle);
-        int  (* call)      (int handle, int method);
+        int  (* call)      (int handle, int method, const Cs_Value * arguments, int count);
+        int  (* send)      (int handle, const char * name, int name_size, const Cs_Value * arguments, int count);
+        void (* heard)     (const char * name, int name_size, const Cs_Pair * values, int count);
+        void (* reset)     ();
         void (* tick)      (float delta_time, float time, int frame);
         int  (* get_field) (int handle, const char * name, int name_size, Cs_Value * value);
         int  (* set_field) (int handle, const char * name, int name_size, const Cs_Value * value);
@@ -85,8 +135,20 @@ namespace engine
         std::filesystem::path project;                  // the folder above the assets
         std::filesystem::path scripting;                // csharp/Genesis.Scripting.dll
 
-        Registry * registry = nullptr;
-        Scene    * scene    = nullptr;
+        Cs_Runtime & runtime;
+
+        Registry            * registry  = nullptr;
+        Scene               * scene     = nullptr;
+        Event_Bus           * events    = nullptr;
+        const Type_Registry * types     = nullptr;
+        const Input         * input     = nullptr;
+        Script_System       * scripts   = nullptr;
+        Resource_Manager    * resources = nullptr;
+        Physics_System      * physics   = nullptr;
+        Audio               * audio     = nullptr;
+        const Window        * window    = nullptr;
+
+        explicit State (Cs_Runtime & given) : runtime(given) {}
 
         const Cs_Api * api        = nullptr;            // null until .NET starts
         int            assembly   = 0;
@@ -113,6 +175,24 @@ namespace engine
         float step  = 0.f;                              // of the last frame
         int   frame = 0;
         int   objects = 0;
+
+        bool  playing     = false;                      // there is a game with objects of C#
+        float left_over   = 0.f;                        // of the fixed steps
+        int   fixed_steps = 0;                          // in this frame
+
+        std::optional< std::string > next_scene;
+        std::set< std::string >      heard;             // events that are subscribed
+        std::shared_ptr< bool >      alive = std::make_shared< bool >(true);
+        std::string                  failure;           // why the last function of the table failed
+        Script_Value                 answer;            // a text that goes back is in it
+
+        void * watch = nullptr;                         // tells when something in the assets is written
+        bool   dirty = true;                            // the files have to be looked at
+
+        void listen    (const std::string & event);
+        void tell      (const std::string & event, const std::vector< std::pair< std::string, Script_Value > > & values);
+        void subscribe ();                              // to what the engine tells an object
+        void call_back (Entity entity, Cs_Method method, const std::vector< Script_Value > & arguments);
 
         std::map< std::string, Cs_Runtime::Cost > costs;
         std::map< std::string, float >            spent;

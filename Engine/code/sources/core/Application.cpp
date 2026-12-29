@@ -83,7 +83,7 @@ namespace engine
             [this] (const std::string & file) { return resources.find_file (file); }
         );
 
-        cs_runtime.connect (registry, scene);
+        cs_runtime.connect ({ registry, events, types, scene, input, script_system, &resources, &physics_system, &audio, &window });
         cs_runtime.set_forget ([this] (const std::vector< std::string > & texts) { log.forget (texts); });
 
         lua_runtime.connect ({ registry, events, types, scene, input, script_system, &resources, &physics_system, &audio });

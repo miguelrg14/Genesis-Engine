@@ -176,8 +176,10 @@ From inside a script: `entity()`, `registry()`, `get<T>()` / `try_get<T>()` / `h
 | `Cs_Runtime` | Watches the `.cs` files, compiles and loads them. Nothing of .NET is touched until a project has one |
 | `Dotnet_Host` | Finds .NET and starts it through `hostfxr` |
 | `Cs_Compiler` | Runs the `csc.dll` of the SDK (no `dotnet build`, no restore); `.genesis/csharp` keeps what it makes |
-| `Cs_Table` | The functions that C# calls. `Scripting/Generated/Native.g.cs` is written from them |
-| `Scripting/` | `Genesis.Scripting.dll`: `Behaviour`, `Transform`, vectors, and the methods that C++ calls |
+| `Cs_Table`, `Cs_Components`, `Cs_World` | The functions that C# calls. `Scripting/Generated/Native.g.cs` is written from them, and `Components.g.cs`, one class for each component, from their `reflect`; the components of the game get `Game_Components.g.cs` when its scripts are compiled |
+| `Scripting/` | `Genesis.Scripting.dll`: the API with the names of Unity, coroutines, and the methods that C++ calls. `Tests/csharp` has its tests |
+
+A function of the table answers 0, or a status that C# turns into an exception; no call allocates in the usual frame. `Script_System` runs `LateUpdate` only for objects whose script has one, and delivers `SendMessage` and `object:send` to every script of an object whatever its language.
 
 Each new version of the scripts is loaded in a collectible `AssemblyLoadContext`; each `Cs_Script` takes the values of its fields from the old object before letting it go.
 

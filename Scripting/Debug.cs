@@ -13,6 +13,13 @@ namespace Genesis
         /// <summary>A message.</summary>
         public static void Log(object message) => Write(0, message);
 
+        /// <summary>A message about an object.</summary>
+        public static void Log(object message, EngineObject context) => Write(0, message);
+        /// <summary>A warning about an object.</summary>
+        public static void LogWarning(object message, EngineObject context) => Write(1, message);
+        /// <summary>An error about an object.</summary>
+        public static void LogError(object message, EngineObject context) => Write(2, message);
+
         /// <summary>A warning, in yellow.</summary>
         public static void LogWarning(object message) => Write(1, message);
 

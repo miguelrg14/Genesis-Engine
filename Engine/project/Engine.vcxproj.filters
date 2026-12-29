@@ -615,6 +615,9 @@
     <ClInclude Include="..\code\sources\scripting\Script_Fields.hpp">
       <Filter>code\sources\scripting</Filter>
     </ClInclude>
+    <ClInclude Include="..\code\sources\scripting\Cs_Table.hpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClInclude>
     <ClInclude Include="..\code\sources\animation\Graph_Binding.hpp">
       <Filter>code\sources\animation</Filter>
     </ClInclude>
@@ -795,6 +798,12 @@
       <Filter>code\sources\scripting</Filter>
     </ClCompile>
     <ClCompile Include="..\code\sources\scripting\Script_Fields.cpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Cs_Components.cpp">
+      <Filter>code\sources\scripting</Filter>
+    </ClCompile>
+    <ClCompile Include="..\code\sources\scripting\Cs_World.cpp">
       <Filter>code\sources\scripting</Filter>
     </ClCompile>
     <ClCompile Include="..\code\sources\systems\Collision_System.cpp">

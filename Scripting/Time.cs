@@ -6,8 +6,11 @@ namespace Genesis
     /// <summary>The time of the game.</summary>
     public static class Time
     {
-        /// <summary>Seconds since the last frame.</summary>
-        public static float deltaTime { get; internal set; }
+        private static float frame;
+        internal static bool in_fixed_step;
+
+        /// <summary>Seconds since the last frame; in FixedUpdate, the fixed step.</summary>
+        public static float deltaTime { get => in_fixed_step ? fixedDeltaTime : frame; internal set => frame = value; }
 
         /// <summary>Seconds of game since it started.</summary>
         public static float time { get; internal set; }

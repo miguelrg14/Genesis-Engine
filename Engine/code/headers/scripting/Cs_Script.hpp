@@ -12,6 +12,9 @@
 namespace engine
 {
 
+    struct Cs_Value;
+    enum class Cs_Method : int;
+
     /// A script that is a file, "scripts/Door.cs", on one object. Its values are here while the game is
     /// stopped; once it runs, they are in its object of C#.
     class Cs_Script final : public Script
@@ -40,6 +43,16 @@ namespace engine
 
         const std::string & get_file () const override { return file; }
 
+        void receive (const std::string & name, std::span< const Script_Value > values) override;
+
+        /// Its object of C#, made now if it was not. It runs Awake and OnEnable.
+        void wake ();
+
+        /// Something that happens to its object, a value of Cs_Method. Start runs first.
+        void callback (Cs_Method method, const std::vector< Script_Value > & arguments);
+
+        int get_handle () const { return handle; }
+
         /// What the card says: the mistake of the file, or the error that stopped this object.
         std::string get_problem () override;
 
@@ -57,7 +70,8 @@ namespace engine
         void release ();
         void pull    ();                                // from the object to the slots
         void push    (const Script_Slot & slot);
-        void call    (int method);
+        void call    (int method, const Cs_Value * arguments = nullptr, int count = 0);
+        void fail    ();                                // with what C# said
     };
 
 }

@@ -9,20 +9,44 @@
 #include <filesystem>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 namespace engine
 {
 
+    class Audio;
+    class Event_Bus;
+    class Input;
+    class Physics_System;
     class Registry;
+    class Resource_Manager;
     class Scene;
+    class Script_System;
+    class Type_Registry;
+    class Window;
 
     /// The scripts of a project that are C# files. It compiles them with the .NET SDK when they change and runs
     /// them. .NET is not loaded until the project has one. It has to live longer than the scripts that use it.
     class Cs_Runtime
     {
     public:
+
+        /// What scripts reach. The last four can be null: then what needs them does nothing.
+        struct Services
+        {
+            Registry            & registry;
+            Event_Bus           & events;
+            const Type_Registry & types;
+            Scene               & scene;
+            const Input         & input;
+            Script_System       & scripts;
+            Resource_Manager    * resources = nullptr;
+            Physics_System      * physics   = nullptr;
+            Audio               * audio     = nullptr;
+            const Window        * window    = nullptr;
+        };
 
         struct State;                                   // private to the sources of the engine
 
@@ -41,7 +65,7 @@ namespace engine
         Cs_Runtime (const Cs_Runtime & ) = delete;
         Cs_Runtime & operator = (const Cs_Runtime & ) = delete;
 
-        void connect (Registry & registry, Scene & scene);
+        void connect (const Services & services);
 
         /// The fields of the class of the file, compiling the first time. Empty if it cannot be used.
         const std::vector< Script_Field > & fields_of (const std::string & file);
@@ -58,6 +82,12 @@ namespace engine
 
         /// The time of the game goes on.
         void advance (float delta_time);
+
+        /// The game has ended: coroutines, events, pending work and the clock are forgotten.
+        void stop ();
+
+        /// The scene that a script has asked to load, once.
+        std::optional< std::string > take_scene ();
 
         /// Whether .NET has been asked for: not in a project without C#.
         bool has_started () const;

@@ -42,6 +42,23 @@ namespace Genesis
         /// <summary>Between a (t = 0) and b (t = 1).</summary>
         public static Vector2 Lerp(Vector2 a, Vector2 b, float t) => a + (b - a) * Mathf.Clamp01(t);
 
+        /// <summary>From current to target, no more than maxDistanceDelta.</summary>
+        public static Vector2 MoveTowards(Vector2 current, Vector2 target, float maxDistanceDelta)
+        {
+            Vector2 way = target - current;
+            float length = way.magnitude;
+            return length <= maxDistanceDelta || length == 0f ? target : current + way / length * maxDistanceDelta;
+        }
+        /// <summary>The same with a length of maxLength at most.</summary>
+        public static Vector2 ClampMagnitude(Vector2 vector, float maxLength) =>
+            vector.sqrMagnitude > maxLength * maxLength ? vector.normalized * maxLength : vector;
+        /// <summary>Gives it length 1.</summary>
+        public void Normalize() => this = normalized;
+        /// <summary>In the plane XY.</summary>
+        public static implicit operator Vector3(Vector2 v) => new(v.x, v.y, 0f);
+        /// <summary>Forgets z.</summary>
+        public static implicit operator Vector2(Vector3 v) => new(v.x, v.y);
+
         /// <summary>Sum.</summary>
         public static Vector2 operator +(Vector2 a, Vector2 b) => new(a.x + b.x, a.y + b.y);
         /// <summary>Difference.</summary>

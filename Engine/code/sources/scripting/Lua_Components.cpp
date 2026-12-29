@@ -556,6 +556,7 @@ namespace engine
             { "get",    &guarded< object_get    > }, { "has",      &guarded< object_has      > },
             { "add",    &guarded< object_add    > }, { "remove",   &guarded< object_remove   > },
             { "script", &guarded< object_script > }, { "children", &guarded< object_children > },
+            { "send",   &guarded< object_send   > },
         };
 
     }

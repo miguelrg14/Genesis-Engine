@@ -18,13 +18,18 @@ int main (int count, char * arguments[])
     // Genesis_Engine_Tests.exe --write-bindings <Scripting folder>: after changing the table of Cs_Table.cpp.
     if (count == 3 && std::strcmp (arguments[1], "--write-bindings") == 0)
     {
-        std::ofstream file(std::filesystem::path(arguments[2]) / "Generated/Native.g.cs", std::ios::binary);
+        const auto write = [folder = std::filesystem::path(arguments[2])] (const char * name, const std::string & text)
+        {
+            std::ofstream file(folder / "Generated" / name, std::ios::binary);
+            file << text;
+            file.close ();
+            return bool(file);
+        };
 
-        file << engine::write_native_bindings ();
-        file.close ();
+        const bool good = write ("Native.g.cs", engine::write_native_bindings ()) && write ("Components.g.cs", engine::write_component_bindings ());
 
-        std::printf (file ? "written\n" : "cannot write it\n");
-        return file ? 0 : 1;
+        std::printf (good ? "written\n" : "cannot write them\n");
+        return good ? 0 : 1;
     }
 
     int failures = 0, skipped = 0;

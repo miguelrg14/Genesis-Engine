@@ -226,6 +226,7 @@ namespace engine
     void      open_api     (lua_State * lua, int globals);
     void      open_objects (lua_State * lua);                       // Lua_Components.cpp
     void      open_world   (lua_State * lua, int globals);          // Lua_World.cpp
+    int       object_send  (lua_State * lua);                       // Lua_World.cpp
 
     /// The functions of an object, by name: get, has, add...
     int       object_method (lua_State * lua);

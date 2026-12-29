@@ -33,6 +33,22 @@ namespace Genesis
         /// <summary>Yellow.</summary>
         public static Color yellow => new(1f, 0.92f, 0.016f);
 
+        /// <summary>Grey.</summary>
+        public static Color gray => new(0.5f, 0.5f, 0.5f);
+        /// <summary>Cyan.</summary>
+        public static Color cyan => new(0f, 1f, 1f);
+        /// <summary>Magenta.</summary>
+        public static Color magenta => new(1f, 0f, 1f);
+        /// <summary>Transparent black.</summary>
+        public static Color clear => new(0f, 0f, 0f, 0f);
+
+        /// <summary>Sum.</summary>
+        public static Color operator +(Color a, Color b) => new(a.r + b.r, a.g + b.g, a.b + b.b, a.a + b.a);
+        /// <summary>Scaled.</summary>
+        public static Color operator *(Color a, float s) => new(a.r * s, a.g * s, a.b * s, a.a * s);
+        /// <inheritdoc/>
+        public override readonly string ToString() => string.Format(System.Globalization.CultureInfo.InvariantCulture, "RGBA({0:F3}, {1:F3}, {2:F3}, {3:F3})", r, g, b, a);
+
         /// <summary>Between two colours.</summary>
         public static Color Lerp(Color from, Color to, float t)
         {

@@ -18,6 +18,14 @@ namespace engine
             input.mouse_current  = down ? Uint32(SDL_BUTTON_LMASK) : 0;
         }
 
+        /// A key and the left button at once, with how far the mouse has moved.
+        static void next_all (Input & input, Key key, bool left, const glm::ivec2 & moved)
+        {
+            next_key (input, key);
+            input.mouse_current = left ? Uint32(SDL_BUTTON_LMASK) : 0;
+            input.mouse_delta   = moved;
+        }
+
         static void wheel (Input & input, float steps) { input.mouse_wheel = steps; }
 
         static void next_key (Input & input, Key key)

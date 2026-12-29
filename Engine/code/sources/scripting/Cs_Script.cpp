@@ -81,10 +81,18 @@ namespace engine
         const Cs_Class * found = state.find_class (file);
         if (!found) return;
 
-        // The first one of a game: its clock starts with this frame.
-        if (state.objects == 0) { state.time = state.step; state.frame = 1; state.api->tick (state.step, state.time, state.frame); }
-
         const Cs_Scope scope (state);
+
+        // The first one of a game: its clock starts with this frame.
+        if (!state.playing)
+        {
+            state.playing     = true;
+            state.time        = state.step;
+            state.frame       = 1;
+            state.left_over   = 0.f;
+            state.fixed_steps = 0;
+            state.api->tick (state.step, state.time, state.frame);
+        }
 
         const int made = state.api->create (state.assembly, found->key.data (), int(found->key.size ()), entity (), &methods);
 
@@ -112,6 +120,7 @@ namespace engine
         handle  = 0;
         methods = 0;
         started = false;
+        late    = true;
         --state.objects;
         --state.costs[file].objects;
     }
@@ -181,17 +190,27 @@ namespace engine
     }
 
     /// A method of the script; -1 only says the error that C# left.
-    void Cs_Script::call (int method)
+    void Cs_Script::call (int method, const Cs_Value * arguments, int count)
     {
         Cs_Runtime::State & state = *runtime.state;
 
         if (method >= 0)
         {
-            if (stopped || !handle || !(methods & (1 << method))) return;
+            // Update also runs its coroutines, and FixedUpdate the ones that wait for it.
+            const bool always = method == int(Cs_Method::update) || method == int(Cs_Method::fixed_update);
+
+            if (stopped || !handle || !(always || (methods & (1 << method)))) return;
 
             const Cs_Scope scope (state);
-            if (state.api->call (handle, method) == 0) return;
+            if (state.api->call (handle, method, arguments, count) == 0) return;
         }
+
+        fail ();
+    }
+
+    void Cs_Script::fail ()
+    {
+        Cs_Runtime::State & state = *runtime.state;
 
         stopped = true;
 
@@ -208,6 +227,40 @@ namespace engine
         while (!trace.empty () && (trace.back () == '\n' || trace.back () == '\r')) trace.pop_back ();
 
         log_error ("Script: %s (on '%s'; it stops there until the file is saved)%s", error.c_str (), name ? name->value.c_str () : "an object", trace.c_str ());
+    }
+
+    void Cs_Script::wake ()
+    {
+        if (sync () && !stopped && !handle) create ();
+    }
+
+    void Cs_Script::callback (Cs_Method method, const std::vector< Script_Value > & arguments)
+    {
+        wake ();
+
+        if (!handle || stopped || !(methods & (1 << int(method)))) return;
+
+        if (!std::exchange (started, true)) call (int(Cs_Method::start));
+
+        std::vector< Cs_Value > values;
+        for (const Script_Value & argument : arguments) values.push_back (to_cs (argument));
+
+        call (int(method), values.data (), int(values.size ()));
+    }
+
+    void Cs_Script::receive (const std::string & name, std::span< const Script_Value > arguments)
+    {
+        wake ();
+
+        if (!handle || stopped) return;
+
+        std::vector< Cs_Value > values;
+        for (const Script_Value & argument : arguments) values.push_back (to_cs (argument));
+
+        Cs_Runtime::State & state = *runtime.state;
+        const Cs_Scope      scope (state);
+
+        if (state.api->send (handle, name.data (), int(name.size ()), values.data (), int(values.size ())) != 0) fail ();
     }
 
     void Cs_Script::on_create ()
@@ -227,6 +280,8 @@ namespace engine
         if (!handle) create ();
         if (handle && !std::exchange (started, true)) call (int(Cs_Method::start));
 
+        for (int i = 0; i < runtime.state->fixed_steps; ++i) call (int(Cs_Method::fixed_update));
+
         call (int(Cs_Method::update));
 
         if (spent) *spent += std::chrono::duration< float, std::milli >(std::chrono::steady_clock::now () - before).count ();
@@ -234,6 +289,8 @@ namespace engine
 
     void Cs_Script::on_late_update (float)
     {
+        if (handle && !(methods & (1 << int(Cs_Method::late_update)))) late = false;
+
         if (!started || !(methods & (1 << int(Cs_Method::late_update)))) return;
 
         const auto before = std::chrono::steady_clock::now ();

@@ -3,6 +3,7 @@
 
 // Scripts in C#. Those that need the .NET SDK go through the real compiler, and are skipped without it.
 
+#include "Input_Tester.hpp"
 #include "Test_Framework.hpp"
 
 #include <components.hpp>
@@ -11,6 +12,9 @@
 #include <core/Platform.hpp>
 #include <core/Project.hpp>
 #include <editor/Asset_Files.hpp>
+#include <events/Animation_Events.hpp>
+#include <events/Collision_Events.hpp>
+#include <events/Ui_Events.hpp>
 #include <resources/Resource_Manager.hpp>
 #include <scene/Scene.hpp>
 #include <scene/Type_Registry.hpp>
@@ -20,7 +24,10 @@
 #include <scripting/Lua_Runtime.hpp>
 #include <scripting/Lua_Script.hpp>
 #include <scripting/Script_Component.hpp>
+#include <systems/Collision_System.hpp>
+#include <systems/Physics_System.hpp>
 #include <systems/Script_System.hpp>
+#include <systems/Transform_System.hpp>
 
 #include <algorithm>
 #include <chrono>
@@ -30,8 +37,10 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <memory>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 using namespace engine;
@@ -94,7 +103,8 @@ namespace
     struct Cs_World
     {
         Kept_Log      log;                               // first: it is the last to go
-        Cs_Folder     folder;
+        std::unique_ptr< Cs_Folder > own;                // none with a folder that several share
+        Cs_Folder   & folder;
         Lua_Runtime   lua { folder.root () };
         Cs_Runtime    cs  { folder.root () };            // before the registry, as in Application
         Event_Bus     events;
@@ -104,10 +114,21 @@ namespace
         Scene         scene { registry, events, types, &resources };
         Input         input;
         Script_System scripts { registry, events, input, nullptr, &resources };
+        Transform_System transforms { registry };
+        Physics_System   physics    { registry, events, transforms };
+        Collision_System collisions { registry, events, transforms };
 
         explicit Cs_World (const std::string & folder_name = "genesis cs ")
         :
-            folder (folder_name)
+            own    (std::make_unique< Cs_Folder >(folder_name)),
+            folder (*own)
+        {
+            connect ();
+        }
+
+        explicit Cs_World (Cs_Folder & shared) : folder (shared) { connect (); }
+
+        void connect ()
         {
             register_engine_types (types);
 
@@ -125,7 +146,8 @@ namespace
             );
 
             lua.connect ({ registry, events, types, scene, input, scripts, &resources });
-            cs .connect (registry, scene);
+            cs .connect ({ registry, events, types, scene, input, scripts, &resources, &physics });
+            scripts.set_physics (physics);
             scripts.set_scene (scene);
             scripts.set_lua (lua);
             scripts.set_cs  (cs);
@@ -236,18 +258,25 @@ TEST (a_class_name_is_made_from_a_name)
 
 TEST (the_generated_files_are_up_to_date)
 {
-    std::ifstream file(platform::get_executable ().parent_path () / "../../Scripting/Generated/Native.g.cs", std::ios::binary);
+    const std::pair< const char *, std::string > generated[]
+    {
+        { "Native.g.cs", write_native_bindings () }, { "Components.g.cs", write_component_bindings () }
+    };
 
-    if (!file) SKIP ("the sources of the engine are not here");
+    for (auto [name, here] : generated)
+    {
+        std::ifstream file(platform::get_executable ().parent_path () / "../../Scripting/Generated" / name, std::ios::binary);
 
-    std::string there { std::istreambuf_iterator< char >(file), std::istreambuf_iterator< char >() };
-    std::string here = write_native_bindings ();
+        if (!file) SKIP ("the sources of the engine are not here");
 
-    std::erase (there, '\r');
-    std::erase (here,  '\r');
+        std::string there { std::istreambuf_iterator< char >(file), std::istreambuf_iterator< char >() };
 
-    // If it fails: Genesis_Engine_Tests.exe --write-bindings Scripting
-    CHECK (there == here);
+        std::erase (there, '\r');
+        std::erase (here,  '\r');
+
+        // If it fails: Genesis_Engine_Tests.exe --write-bindings Scripting
+        CHECK (there == here);
+    }
 }
 
 TEST (a_project_without_cs_never_starts_dotnet)
@@ -757,4 +786,387 @@ TEST (a_thousand_scripts_in_cs_and_in_lua)
 
     std::printf ("         1000 updates, best of 100 frames: C# %.3f ms, Lua %.3f ms\n", cs, lua);
     CHECK (cs < 20.0);
+}
+
+// The API, from scripts in Tests/csharp ------------------------------------------------------------------------
+
+namespace
+{
+
+    fs::path tests_in_cs () { return platform::get_executable ().parent_path () / "../../Tests/csharp"; }
+
+    /// All of Tests/csharp in one folder: the first test that needs it compiles it, once for all of them.
+    Cs_Folder & tests_folder ()
+    {
+        if (!fs::exists (tests_in_cs ())) SKIP ("the sources of the engine are not here");
+
+        static Cs_Folder folder;
+        static bool      filled = false;
+
+        if (!std::exchange (filled, true)) fs::copy (tests_in_cs (), folder.path / "assets/scripts");
+
+        return folder;
+    }
+
+    /// Frames of 0.1 seconds, with physics and events, until the script says it is done.
+    void run_until_done (Cs_World & world, Cs_Script & script, int frames = 100)
+    {
+        for (int i = 0; i < frames && !script.is_stopped () && number (script, "done") != 1.0; ++i)
+        {
+            world.frame ();
+            world.transforms.execute (0.1f);
+            for (int step = 0; step < 6; ++step)
+            {
+                world.physics   .execute (1.f / 60.f);
+                world.collisions.execute (1.f / 60.f);
+            }
+
+            world.events.dispatch ();
+        }
+
+        if (script.is_stopped ()) std::printf ("         %s\n", script.get_problem ().c_str ());
+
+        CHECK (!script.is_stopped ());
+        CHECK (number (script, "done") == 1.0);
+    }
+
+}
+
+TEST (cs_vectors_quaternions_and_mathf)
+{
+    needs_dotnet ();
+
+    Cs_World world { tests_folder () };
+
+    run_until_done (world, world.add (world.named ("box"), "Maths"));
+}
+
+TEST (cs_coroutines_invoke_and_async)
+{
+    needs_dotnet ();
+
+    Cs_World world { tests_folder () };
+
+    world.named ("victim");
+
+    run_until_done (world, world.add (world.named ("box"), "Waits"));
+}
+
+TEST (cs_objects_components_prefabs_messages_and_events)
+{
+    needs_dotnet ();
+
+    Cs_World world { tests_folder () };
+
+    fs::create_directories (world.folder.path / "assets/prefabs");
+    world.folder.write ("prefabs/coin.json", "{ \"entities\": [ { \"id\": 0, \"components\": { \"Name\": { \"value\": \"coin\" }, \"Transform\": {} } } ] }");
+
+    for (const char * name : { "box", "child", "shelf" }) world.named (name);
+
+    run_until_done (world, world.add (world.named ("tester"), "Objects"));
+}
+
+TEST (cs_physics_queries_bodies_triggers_and_collisions)
+{
+    needs_dotnet ();
+
+    Cs_World world { tests_folder () };
+
+    const Entity floor = world.named ("floor"), hoop = world.named ("hoop"), ball = world.named ("ball");
+
+    world.registry.add< Box_Collider >(floor).half_extents = { 5.f, 0.5f, 5.f };
+
+    Box_Collider & ring = world.registry.add< Box_Collider >(hoop);
+    ring.half_extents = { 1.f, 0.2f, 1.f };
+    ring.is_trigger   = true;
+    ring.is_static    = true;
+    world.registry.get< Transform >(hoop).position = { 0.f, 3.f, 0.f };
+
+    world.registry.add< Box_Collider >(ball);
+    world.registry.add< Rigid_Body   >(ball);
+    world.registry.get< Transform    >(ball).position = { 0.f, 6.f, 0.f };
+
+    world.transforms.execute (0.1f);
+    world.physics.execute (0.f);                           // the solids have to exist for the first ray
+
+    run_until_done (world, world.add (ball, "Bodies"));
+}
+
+TEST (cs_reads_keys_and_mouse)
+{
+    needs_dotnet ();
+
+    Cs_World world { tests_folder () };
+
+    Cs_Script & script = world.add (world.named ("box"), "Keys");
+
+    world.frame ();
+
+    Input_Tester::next_all (world.input, SDL_SCANCODE_W, true, { 10, 0 });
+    world.frame ();
+
+    Input_Tester::next_all (world.input, SDL_SCANCODE_UNKNOWN, false, { 0, 0 });
+    world.frame ();
+
+    CHECK (!script.is_stopped ());
+    CHECK (number (script, "done") == 1.0);
+}
+
+// The three scripts of the demo, and the two languages together ------------------------------------------------
+
+namespace
+{
+
+    /// What the demo does with its door, pickup and sentry, one line for each frame.
+    std::vector< glm::vec4 > play_the_demo (bool cs)
+    {
+        const fs::path demo = platform::get_executable ().parent_path () / "../../Game/assets/scripts";
+
+        if (!fs::exists (demo) || !fs::exists (tests_in_cs ())) SKIP ("the sources of the engine are not here");
+
+        Cs_World world;
+
+        for (const char * name : { "prefabs", "sounds" }) fs::create_directories (world.folder.path / "assets" / name);
+
+        world.folder.write ("prefabs/orb_burst.json", "{ \"entities\": [ { \"id\": 0, \"components\": { \"Name\": { \"value\": \"burst\" }, \"Transform\": {} } } ] }");
+        world.folder.write ("sounds/knock.wav", "not read without audio");
+        world.folder.write ("sounds/orb.wav",   "not read without audio");
+
+        for (const char * name : { "Door", "Pickup", "Sentry" })
+        {
+            std::string lua = name;
+            lua[0] = char(std::tolower (lua[0]));
+
+            if (cs) fs::copy_file (tests_in_cs () / (std::string(name) + ".cs"), world.folder.path / "assets/scripts" / (std::string(name) + ".cs"));
+            else    fs::copy_file (demo / (lua + ".lua"), world.folder.path / "assets/scripts" / (lua + ".lua"));
+        }
+
+        const auto script = [cs] (const std::string & lua, const std::string & name, const std::string & values)
+        {
+            return "\"Scripts\": [ { \"type\": \"scripts/" + (cs ? name + ".cs" : lua + ".lua") + "\"" + values + " } ]";
+        };
+
+        world.folder.write ("level.json",
+            "{ \"entities\": [ "
+            "{ \"id\": 0, \"components\": { \"Name\": { \"value\": \"panel\" }, \"Transform\": { \"position\": [20, 1, 0] } } },"
+            "{ \"id\": 1, \"components\": { \"Name\": { \"value\": \"zone\" }, \"Transform\": { \"position\": [20, 0, 0] }, " + script ("door", "Door", ", \"door\": { \"entity\": 0 }") + " } },"
+            "{ \"id\": 2, \"components\": { \"Name\": { \"value\": \"coin\" }, \"Transform\": { \"position\": [30, 1, 0] }, " + script ("pickup", "Pickup", "") + " } },"
+            "{ \"id\": 3, \"components\": { \"Name\": { \"value\": \"Player\" }, \"Transform\": { \"position\": [0, 0, 30] }, \"Box_Collider\": {} } },"
+            "{ \"id\": 4, \"components\": { \"Name\": { \"value\": \"sentry\" }, \"Transform\": {}, " + script ("sentry", "Sentry", "") + " } } ] }");
+
+        world.scene.load ("level.json");
+
+        const auto named = [&world] (const std::string & wanted)
+        {
+            Entity found = null_entity;
+            world.registry.view< Name >().each ([&] (Entity entity, const Name & name) { if (name.value == wanted) found = entity; });
+            return found;
+        };
+
+        const Entity panel = named ("panel"), zone = named ("zone"), coin = named ("coin"), player = named ("Player"), sentry = named ("sentry");
+
+        std::vector< glm::vec4 > seen;
+
+        for (int frame = 0; frame < 100; ++frame)
+        {
+            if (frame == 10) world.events.publish (Trigger_Enter{ zone, player });
+            if (frame == 30) world.events.publish (Trigger_Exit { zone, player });
+            if (frame == 40) world.events.publish (Trigger_Enter{ coin, player });
+            if (frame == 60) world.registry.get< Transform >(player).position = { 0.f, 0.f, -3.f };
+
+            world.transforms.execute (0.1f);
+            world.physics   .execute (0.f);
+            world.frame ();
+            world.events.dispatch ();
+
+            const glm::vec3 at     = world.position (sentry);
+            const Entity    burst  = named ("burst");
+            const float     turned = world.registry.valid (coin) ? world.registry.get< Transform >(coin).rotation.y : -9.f;
+
+            seen.emplace_back (world.position (panel).y, turned, at.x, at.z);
+            seen.emplace_back (world.registry.valid (coin) ? 1.f : 0.f, burst == null_entity ? 0.f : world.position (burst).x, 0.f, 0.f);
+        }
+
+        CHECK (!world.log.count ("Script: scripts/"));
+        CHECK (world.log.count ("picked up:") == 1);
+
+        return seen;
+    }
+
+}
+
+TEST (the_demo_scripts_in_cs_behave_as_in_lua)
+{
+    needs_dotnet ();
+
+    const std::vector< glm::vec4 > lua = play_the_demo (false);
+    const std::vector< glm::vec4 > cs  = play_the_demo (true);
+
+    float worst = 0.f;
+    int   where = 0;
+
+    for (std::size_t i = 0; i < std::min (lua.size (), cs.size ()); ++i)
+    {
+        const float apart = glm::length (lua[i] - cs[i]);
+        if (apart > worst) worst = apart, where = int(i / 2);
+    }
+
+    if (worst >= 0.01f) std::printf ("         apart by %.3f in frame %d\n", worst, where);
+
+    CHECK (lua.size () == 200 && cs.size () == 200);
+    CHECK (worst < 0.01f);
+
+    // And something did happen: the door went down and up, the coin went, the sentry walked and then stopped close.
+    CHECK (cs[2 * 29].x < -0.5f && std::abs (cs.back ().x) < 1.f);
+    CHECK (cs[2 * 45 + 1].x == 0.f && cs[2 * 45 + 1].y > 29.f);
+    CHECK (std::abs (cs[2 * 20].z) > 1.f);
+}
+
+TEST (cs_and_lua_send_messages_and_events_to_each_other)
+{
+    needs_dotnet ();
+
+    Cs_World world;
+
+    world.folder.script ("Talker",
+        "public string heard = \"\";\n"
+        "void Answer(string text, int number) { heard += text + number; }\n"
+        "void Start()\n"
+        "{\n"
+        "    Events.On(\"from_lua\", e => heard += \"|\" + e.Get<string>(\"word\") + e.Get<int>(\"count\"));\n"
+        "    SendMessage(\"ask\", \"cs\", 7, Vector3.up);\n"
+        "}\n"
+        "void Update() { if (Time.frameCount == 3) Events.Publish(\"from_cs\", (\"word\", \"yes\")); }");
+
+    world.folder.write ("scripts/listener.lua",
+        "local L = script ()\n"
+        "L.got = \"\"\n"
+        "function L:on_create () self:on (\"from_cs\", function (event) self.got = self.got .. \"|\" .. event.word end) end\n"
+        "function L:ask (text, number, up)\n"
+        "    self.got = self.got .. text .. number .. math.floor (up.y)\n"
+        "    self.entity:send (\"Answer\", \"lua\", 8)\n"
+        "end\n"
+        "function L:on_update () if not self.sent then self.sent = true; publish (\"from_lua\", { word = \"hi\", count = 2 }) end end\n");
+
+    const Entity both = world.named ("both");
+
+    world.registry.add< Script_Component >(both).bind< Lua_Script >(world.lua, "scripts/listener.lua");
+    Cs_Script &  talker   = world.add (both, "Talker");
+    Lua_Script & listener = *static_cast< Lua_Script * >(world.registry.get< Script_Component >(both).scripts[0].get ());
+
+    for (int i = 0; i < 5; ++i)
+    {
+        world.frame ();
+        world.events.dispatch ();
+    }
+
+    CHECK (!talker.is_stopped ());
+    CHECK (std::get< std::string >(talker.get_value ("heard")).find ("lua8") != std::string::npos);
+    CHECK (std::get< std::string >(listener.get_value ("got")) == "cs71|yes");
+}
+
+TEST (the_usual_cs_calls_leave_no_garbage)
+{
+    needs_dotnet ();
+
+    Cs_World world { tests_folder () };
+
+    world.registry.add< Box_Collider >(world.named ("floor")).half_extents = { 5.f, 0.5f, 5.f };
+    world.transforms.execute (0.1f);
+    world.physics.execute (0.f);
+
+    run_until_done (world, world.add (world.named ("box"), "Garbage"));
+
+    for (const std::string & line : world.log.lines) if (contains (line, "garbage of")) std::printf ("         %s\n", line.c_str ());
+}
+
+TEST (errors_in_coroutines_awaits_and_events_say_their_line)
+{
+    needs_dotnet ();
+
+    Cs_World world;
+
+    world.folder.script ("Waiter",                              // the body starts in line 6
+        "System.Collections.IEnumerator Start() { yield return null; throw new Exception(\"in a coroutine\"); }");
+    world.folder.script ("Awaiter",
+        "async void Start() { await System.Threading.Tasks.Task.Yield(); throw new Exception(\"after an await\"); }\n"
+        "void Update() { transform.Translate(1f, 0f, 0f); }");
+    world.folder.script ("Hearer",
+        "void Start() { Events.On(\"ping\", e => throw new Exception(\"in an event\")); Events.Publish(\"ping\"); }\n"
+        "void Update() { transform.Translate(1f, 0f, 0f); }");
+
+    const Entity waiter = world.named ("waiter"), awaiter = world.named ("awaiter"), hearer = world.named ("hearer");
+
+    Cs_Script & stops = world.add (waiter, "Waiter");
+    world.add (awaiter, "Awaiter");
+    world.add (hearer,  "Hearer");
+
+    for (int i = 0; i < 4; ++i)
+    {
+        world.frame ();
+        world.events.dispatch ();
+    }
+
+    // A coroutine stops its script; what comes from elsewhere is only said.
+    CHECK (stops.is_stopped () && contains (stops.get_problem (), "scripts/Waiter.cs:6:"));
+    CHECK (world.log.count ("scripts/Awaiter.cs:6: Exception: after an await") == 1);
+    CHECK (world.log.count ("scripts/Hearer.cs:6: Exception: in an event") == 1);
+    CHECK (near (world.position (awaiter), { 4.f, 0.f, 0.f }) && near (world.position (hearer), { 4.f, 0.f, 0.f }));
+}
+
+TEST (cs_animation_sound_scripts_added_and_scenes)
+{
+    needs_dotnet ();
+
+    Cs_World world { tests_folder () };
+
+    const fs::path demo = platform::get_executable ().parent_path () / "../../Game/assets/animations/fox.json";
+
+    if (!fs::exists (demo)) SKIP ("the sources of the engine are not here");
+
+    for (const char * name : { "animations", "sounds" }) fs::create_directories (world.folder.path / "assets" / name);
+
+    fs::copy_file (demo, world.folder.path / "assets/animations/fox.json");
+    fs::copy_file (demo.parent_path () / "../sounds/knock.wav", world.folder.path / "assets/sounds/knock.wav");
+    world.folder.write ("next.json", "{ \"entities\": [ { \"id\": 0, \"components\": { \"Name\": { \"value\": \"arrived\" }, \"Transform\": {} } } ] }");
+
+    world.named ("fox");
+    world.add (world.named ("tester"), "Others");
+
+    for (int i = 0; i < 5; ++i) world.frame ();
+
+    bool arrived = false;
+    world.registry.view< Name >().each ([&] (Entity, const Name & name) { arrived |= name.value == "arrived"; });
+
+    for (const std::string & line : world.log.lines) if (contains (line, "check failed") || contains (line, "Exception")) std::printf ("         %s\n", line.c_str ());
+
+    CHECK (arrived);
+}
+
+TEST (cs_hears_clicks_bars_and_animation_marks)
+{
+    needs_dotnet ();
+
+    Cs_World world;
+
+    world.folder.script ("Hears",
+        "public string heard = \"\";\n"
+        "void OnClick() => heard += \"click \";\n"
+        "void OnChanged(float value) => heard += value == 0.5f ? \"half \" : \"other \";\n"
+        "void OnAnimationEvent(string name) => heard += name;");
+
+    const Entity button = world.named ("button");
+    Cs_Script &  script = world.add (button, "Hears");
+
+    world.frame ();                                        // nothing is told before the scripts are compiled
+
+    world.events.publish (Ui_Clicked{ button, "go" });
+    world.events.publish (Ui_Changed{ button, 0.5f });
+    world.events.publish (Animation_Event{ button, "step", "Move" });
+    world.events.dispatch ();
+
+    const std::string heard = std::get< std::string >(script.get_value ("heard"));
+
+    // The bus does not say which kind of event goes first.
+    CHECK (contains (heard, "click ") && contains (heard, "half ") && contains (heard, "step"));
 }

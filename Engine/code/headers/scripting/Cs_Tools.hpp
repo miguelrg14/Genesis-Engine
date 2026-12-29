@@ -8,8 +8,11 @@
 #include <string>
 #include <string_view>
 
+
 namespace engine
 {
+
+    class Type_Registry;
 
     // The parts of the support of C# that need neither .NET nor a runtime.
 
@@ -38,5 +41,11 @@ namespace engine
 
     /// What Scripting/Generated/Native.g.cs has to say: the table of functions that C# calls.
     std::string write_native_bindings ();
+
+    /// What Scripting/Generated/Components.g.cs has to say: a class for each component of the engine.
+    std::string write_component_bindings ();
+
+    /// The same for the components that a game has added. Empty without any.
+    std::string write_game_bindings (const Type_Registry & types);
 
 }

@@ -83,6 +83,54 @@ namespace Genesis
             return new Quaternion(result.X, result.Y, result.Z, result.W);
         }
 
+        /// <summary>The turn that makes forward (-Z) look along `forwards`.</summary>
+        public static Quaternion LookRotation(Vector3 forwards) => LookRotation(forwards, Vector3.up);
+
+        /// <summary>The same with another top.</summary>
+        public static Quaternion LookRotation(Vector3 forwards, Vector3 upwards)
+        {
+            Vector3 back = -forwards.normalized;
+            if (back.sqrMagnitude < 0.5f) return identity;
+
+            Vector3 side = Vector3.Cross(upwards, back);
+            if (side.sqrMagnitude < 1e-8f) side = Vector3.Cross(MathF.Abs(back.y) < 0.9f ? Vector3.up : Vector3.right, back);
+            side = side.normalized;
+            Vector3 top = Vector3.Cross(back, side);
+
+            var matrix = new System.Numerics.Matrix4x4(side.x, side.y, side.z, 0f, top.x, top.y, top.z, 0f, back.x, back.y, back.z, 0f, 0f, 0f, 0f, 1f);
+            var turn = System.Numerics.Quaternion.CreateFromRotationMatrix(matrix);
+            return new Quaternion(turn.X, turn.Y, turn.Z, turn.W);
+        }
+
+        /// <summary>The shortest turn that takes a direction to another.</summary>
+        public static Quaternion FromToRotation(Vector3 from, Vector3 to)
+        {
+            Vector3 a = from.normalized, b = to.normalized;
+            float dot = Vector3.Dot(a, b);
+
+            if (dot < -0.999999f) return AngleAxis(180f, Vector3.Cross(MathF.Abs(a.x) < 0.9f ? Vector3.right : Vector3.up, a));
+
+            Vector3 axis = Vector3.Cross(a, b);
+            return new Quaternion(axis.x, axis.y, axis.z, 1f + dot).normalized;
+        }
+
+        /// <summary>Degrees between two turns.</summary>
+        public static float Angle(Quaternion a, Quaternion b)
+        {
+            float dot = MathF.Abs(a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w);
+            return dot > 0.999999f ? 0f : 2f * MathF.Acos(MathF.Min(dot, 1f)) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>From one turn to another, no more than maxDegreesDelta.</summary>
+        public static Quaternion RotateTowards(Quaternion from, Quaternion to, float maxDegreesDelta)
+        {
+            float angle = Angle(from, to);
+            return angle == 0f ? to : Slerp(from, to, Mathf.Clamp01(maxDegreesDelta / angle));
+        }
+
+        /// <summary>The same as Slerp.</summary>
+        public static Quaternion Lerp(Quaternion a, Quaternion b, float t) => Slerp(a, b, t);
+
         /// <summary>Two turns, the right one first.</summary>
         public static Quaternion operator *(Quaternion a, Quaternion b) => new(
             a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,

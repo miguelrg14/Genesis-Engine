@@ -258,6 +258,7 @@ namespace engine
         debug_ui.set_visible (true);
 
         if (scripts) (void) scripts->take_scene ();             // one asked for and not loaded yet
+        if (cs)      cs->stop ();
 
         next_frame = [this, path = std::exchange (edited_path, {})]
         {
